@@ -41,7 +41,7 @@ two('Dad sings', 'q1');
 add('Family', [{ id: 'a3', at: 2 }], { drums: 0 });
 hook({ horn: 14 });
 add('Outro', ['clip_beatit', { id: 'a4', at: 8 }], { drums: 0 });
-add('Outro', ['clip_max'], { drums: 0 });
+add('Outro', ['clip_max', { id: 'out1', at: 7 }], { drums: 0 });
 export const SONG = bars;
 
 const v = builder();
@@ -60,4 +60,4 @@ export const PADS = [
   ['clip_coming', 'Coming at you', 'a'], ['clip_usaco', 'USACO!', 's'], ['clip_getaway', 'Get away from me!', 'd'], ['clip_do', 'Do.', 'f'],
   ['clip_no', 'No Jacob', 'z'], ['clip_quicksilver', 'Read Quicksilver', 'x'], ['clip_faith', 'I have faith', 'c'], ['fx_airhorn', 'Air horn', 'v'],
 ];
-export const NAGS = ['n1', 'n2', 'a4', 'n3', 'n4', 'n5', 'a2', 'n6', 'n7', 'n8'];
+export const NAGS = ['n1', 'n2', 'a4', 'n9', 'n3', 'n4', 'n5', 'a2', 'n10', 'n6', 'n7', 'n8'];

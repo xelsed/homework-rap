@@ -30,7 +30,7 @@
 - [x] Lisa answers back between verses (cloned from "Get away from me")
 - [x] Real public-domain kick, snare and hi-hat under the synth drums
 - [x] Arrangement: singing cut from 32 bars to 6; 57 bars in all
-- [ ] Nags and victory lines in the new voice; bars with a wrong word redone
-- [ ] Second pass on the lyrics and jokes
+- [x] Nags and victory lines in the new voice; bars with a wrong word redone
+- [x] Second pass on the lyrics and jokes (debugging couplet, mic-drop ending, two new nags)
 - [ ] Listen and tune: voice likeness, flow, loudness of the crew, which bars to redo
 - [ ] Try it on the real iPhone 12

@@ -565,27 +565,27 @@
   },
   "r13": {
    "src": "audio/r13.mp3",
-   "dur": 2.688,
-   "text": "Read the problem, then read it twice",
+   "dur": 2.3893,
+   "text": "Print your variables, I won't judge",
    "lead": 0.14
   },
   "r13_t": {
    "src": "audio/r13_t.mp3",
-   "dur": 2.688,
-   "text": "Read the problem, then read it twice",
+   "dur": 2.3893,
+   "text": "Print your variables, I won't judge",
    "lead": 0.14,
    "lazy": true
   },
   "r14": {
    "src": "audio/r14.mp3",
-   "dur": 2.6453,
-   "text": "Off by one? Take your dad's advice",
+   "dur": 2.3893,
+   "text": "That infinite loop is not gonna budge",
    "lead": 0.14
   },
   "r14_t": {
    "src": "audio/r14_t.mp3",
-   "dur": 2.6453,
-   "text": "Off by one? Take your dad's advice",
+   "dur": 2.3893,
+   "text": "That infinite loop is not gonna budge",
    "lead": 0.14,
    "lazy": true
   },
@@ -807,8 +807,23 @@
   },
   "proud": {
    "src": "audio/proud.mp3",
-   "dur": 3.2853,
+   "dur": 3.4133,
    "text": "Homework complete! Dad is proud of you. Victory remix unlocked."
+  },
+  "n9": {
+   "src": "audio/n9.mp3",
+   "dur": 3.2,
+   "text": "I have forty-seven more verses. Forty-eight now."
+  },
+  "n10": {
+   "src": "audio/n10.mp3",
+   "dur": 2.9867,
+   "text": "This is the part where you say: fine, I'll do it."
+  },
+  "out1": {
+   "src": "audio/out1.mp3",
+   "dur": 2.2187,
+   "text": "That's my time. Dad, out!"
   },
   "inst_smeetha": {
    "src": "audio/inst_smeetha.flac",

@@ -86,16 +86,16 @@
  "r13": {
   "take": 1,
   "match": 1.0,
-  "voice_match": 0.8,
+  "voice_match": 0.79,
   "dur": 2.48,
-  "heard": "Read the problem, then read it twice."
+  "heard": "Print your variables. I won't judge."
  },
  "r14": {
   "take": 0,
   "match": 1.0,
-  "voice_match": 0.78,
-  "dur": 2.92,
-  "heard": "Off by one, take your dad's advice."
+  "voice_match": 0.83,
+  "dur": 2.84,
+  "heard": "that infinite loop is not gonna budge."
  },
  "r15": {
   "take": 0,
@@ -268,8 +268,29 @@
  "proud": {
   "take": 0,
   "match": 0.9,
-  "voice_match": 0.84,
+  "voice_match": 0.83,
   "dur": 3.48,
-  "heard": "Homework complete, that is proud of you. Victory remix unlocked."
+  "heard": "Homework complete. That is proud of you. Victory remix unlocked."
+ },
+ "n9": {
+  "take": 0,
+  "match": 0.833,
+  "voice_match": 0.79,
+  "dur": 3.24,
+  "heard": "I have 47 more verses, 48 now."
+ },
+ "n10": {
+  "take": 2,
+  "match": 1.0,
+  "voice_match": 0.83,
+  "dur": 3.16,
+  "heard": "This is the part where you say, fine, I'll do it."
+ },
+ "out1": {
+  "take": 1,
+  "match": 1.0,
+  "voice_match": 0.78,
+  "dur": 2.52,
+  "heard": "That's my time. Dad, out!"
  }
 }

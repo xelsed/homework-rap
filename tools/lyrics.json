@@ -175,17 +175,17 @@
    "id": "r13",
    "kind": "rap",
    "voice": "dad",
-   "text": "Read the problem, then read it twice",
-   "say": "Read the problem, then read it twice!",
-   "shout": "twice"
+   "text": "Print your variables, I won't judge",
+   "say": "Print your variables, I won't judge!",
+   "shout": "judge"
   },
   {
    "id": "r14",
    "kind": "rap",
    "voice": "dad",
-   "text": "Off by one? Take your dad's advice",
-   "say": "Off by one? Take your dad's advice!",
-   "shout": "advice"
+   "text": "That infinite loop is not gonna budge",
+   "say": "That infinite loop is not gonna budge!",
+   "shout": "budge"
   },
   {
    "id": "r15",
@@ -373,6 +373,27 @@
    "voice": "dad",
    "text": "Homework complete! Dad is proud of you. Victory remix unlocked.",
    "say": "Homework complete! Dad is proud of you. Victory remix, unlocked."
+  },
+  {
+   "id": "n9",
+   "kind": "spoken",
+   "voice": "dad",
+   "text": "I have forty-seven more verses. Forty-eight now.",
+   "say": "I have forty-seven more verses. Forty-eight, now."
+  },
+  {
+   "id": "n10",
+   "kind": "spoken",
+   "voice": "dad",
+   "text": "This is the part where you say: fine, I'll do it.",
+   "say": "This is the part where you say, fine, I'll do it."
+  },
+  {
+   "id": "out1",
+   "kind": "spoken",
+   "voice": "dad",
+   "text": "That's my time. Dad, out!",
+   "say": "That's my time. Dad, out!"
   }
  ]
 }
