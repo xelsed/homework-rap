@@ -277,6 +277,21 @@ def resample(x, ratio):
     return np.interp(np.arange(n) * ratio, np.arange(len(x)), x).astype(np.float32)
 
 
+def save_mp3(path, x, sr=SR, kbps=64):
+    """MP3: the one compressed format every phone browser decodes in Web Audio (AAC failed on Android)."""
+    x = np.clip(np.asarray(x, np.float32), -1, 1)
+    with av.open(str(path), "w", format="mp3") as c:
+        st = c.add_stream("libmp3lame", rate=sr)
+        st.codec_context.layout = "mono"
+        st.codec_context.bit_rate = kbps * 1000
+        fr = av.AudioFrame.from_ndarray(x[None, :], format="fltp", layout="mono")
+        fr.sample_rate = sr
+        for p in st.encode(fr):
+            c.mux(p)
+        for p in st.encode(None):
+            c.mux(p)
+
+
 def save_m4a(path, x, sr=SR, kbps=64):
     """AAC in an .m4a (small, plays everywhere). Length is padded to whole 1024-sample frames so the app
     can tell whether a browser left the encoder's 1024-sample lead-in in place and skip it."""

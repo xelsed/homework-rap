@@ -115,8 +115,9 @@ export class Engine {
       let b = await new Promise((ok, no) => this.ctx.decodeAudioData(data, ok, no));
       // Some browsers keep the AAC encoder's 1024-sample lead-in at the front of the sound. The build pads every
       // .m4a to whole frames, so a decoded file longer than the manifest says still has it: cut it to stay on the beat.
-      if (f.src.endsWith('.m4a') && b.duration - f.dur > 0.02) {
-        const cut = Math.round((1024 / 24000) * b.sampleRate), t = this.ctx.createBuffer(b.numberOfChannels, b.length - cut, b.sampleRate);
+      const head = f.src.endsWith('.m4a') ? 1024 : f.src.endsWith('.mp3') ? 1105 : 0;
+      if (head && b.duration - f.dur > 0.02) {
+        const cut = Math.round((head / 24000) * b.sampleRate), t = this.ctx.createBuffer(b.numberOfChannels, b.length - cut, b.sampleRate);
         for (let ch = 0; ch < b.numberOfChannels; ch++) t.copyToChannel(b.getChannelData(ch).subarray(cut), ch);
         b = t; this.trimmed = (this.trimmed || 0) + 1;
       }

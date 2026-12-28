@@ -18,7 +18,7 @@ words = json.load(open(os.path.join(ROOT, "tools", "analysis", "words.json")))
 lyrics = json.load(open(os.path.join(ROOT, "tools", "lyrics.json"), encoding="utf-8"))
 files, log = {}, []
 
-for f in glob.glob(os.path.join(OUT, "*.m4a")) + glob.glob(os.path.join(OUT, "*.flac")):
+for f in glob.glob(os.path.join(OUT, "*.m4a")) + glob.glob(os.path.join(OUT, "*.mp3")) + glob.glob(os.path.join(OUT, "*.flac")):
     os.remove(f)
 raw = lambda name: dsp.load(os.path.join(RAW, name + ".m4a"))
 cut = lambda x, a, b: x[max(0, int(a * SR)): int(b * SR)]
@@ -28,8 +28,8 @@ def put(id, x, text=None, lead=None, lossless=False, lazy=False):
     x = np.asarray(x, np.float32)
     if not lossless:
         x = np.concatenate([x, np.zeros((-len(x)) % 1024, np.float32)])
-    ext = "flac" if lossless else "m4a"
-    (dsp.save_flac if lossless else dsp.save_m4a)(os.path.join(OUT, f"{id}.{ext}"), x)
+    ext = "flac" if lossless else "mp3"
+    (dsp.save_flac if lossless else dsp.save_mp3)(os.path.join(OUT, f"{id}.{ext}"), x)
     e = dict(src=f"audio/{id}.{ext}", dur=round(len(x) / SR, 4))
     if text: e["text"] = text
     if lead: e["lead"] = lead
