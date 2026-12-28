@@ -4,8 +4,8 @@
 // Preview without sound: ?stagedemo=1 cycles every scene; ?stagedemo=Hook (or idle, Victory, ...) holds one; ?stagedemo=postcards holds the postcard set; &nag=0-4.
 // ?skin=icons adds the band rail and the lyric icons (icons/, built by tools/build_iconset.py). There a held scene plays the real bars of that section
 // (?skin=icons&stagedemo=Hook, Family, Dad sings, Victory...); &line=12 holds one rap line, or that bar of another section; &say=n1 shows a nag slip; &pad=clip_do a pad hit.
-import { hitsAt } from './engine.js?v=16';
-import { SONG, VICTORY } from './song.js?v=16';
+import { hitsAt } from './engine.js?v=17';
+import { SONG, VICTORY } from './song.js?v=17';
 const N = 96, TAU = Math.PI * 2;
 const RAMP = {
   dad: [[29, 42, 91], [210, 35, 31], [247, 196, 72], [255, 246, 207]],

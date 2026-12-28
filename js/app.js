@@ -1,6 +1,6 @@
-import { Engine, STYLES } from './engine.js?v=16';
-import { SONG, VICTORY, PADS, NAGS } from './song.js?v=16';
-import { createStage, sticker, query, sync, nudged } from './stage.js?v=16';
+import { Engine, STYLES } from './engine.js?v=17';
+import { SONG, VICTORY, PADS, NAGS } from './song.js?v=17';
+import { createStage, sticker, query, sync, nudged } from './stage.js?v=17';
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
 const DEFAULT_SKIN = 'icons'; // what a first visit shows: 'classic' or 'icons'
 const E = new Engine(); E.song = SONG; window.E = E;

@@ -14,18 +14,18 @@
   "heard": "That problem set won't solve on its own."
  },
  "r5": {
-  "take": 2,
+  "take": 4,
   "match": 1.0,
-  "voice_match": 0.74,
-  "dur": 2.96,
+  "voice_match": 0.77,
+  "dur": 3.08,
   "heard": "Scrolling and scrolling, your thumb's getting strong."
  },
  "r6": {
-  "take": 0,
+  "take": 5,
   "match": 1.0,
-  "voice_match": 0.76,
-  "dur": 2.6,
-  "heard": "But the code's not written and the output's wrong."
+  "voice_match": 0.81,
+  "dur": 3.0,
+  "heard": "But the code's not written, and the output's wrong."
  },
  "r3": {
   "take": 1,
@@ -35,10 +35,10 @@
   "heard": "Five more minutes? That was an hour ago."
  },
  "r4": {
-  "take": 0,
+  "take": 1,
   "match": 0.842,
-  "voice_match": 0.84,
-  "dur": 3.2,
+  "voice_match": 0.82,
+  "dur": 2.96,
   "heard": "Your screen time is high and your progress is low."
  },
  "r7": {
@@ -51,35 +51,35 @@
  "r8": {
   "take": 0,
   "match": 1.0,
-  "voice_match": 0.75,
+  "voice_match": 0.78,
   "dur": 2.88,
   "heard": "Now dad is rapping, so pay the price."
  },
  "r9": {
-  "take": 0,
-  "match": 0.769,
-  "voice_match": 0.71,
-  "dur": 3.36,
-  "heard": "You suck-o! Bronze is coming up fast!"
+  "take": 4,
+  "match": 0.833,
+  "voice_match": 0.78,
+  "dur": 3.52,
+  "heard": "Yusako, bronze is coming up fast!"
  },
  "r10": {
-  "take": 1,
+  "take": 3,
   "match": 0.933,
-  "voice_match": 0.8,
-  "dur": 2.88,
-  "heard": "10 test cases, and you've got to pass!"
+  "voice_match": 0.81,
+  "dur": 2.56,
+  "heard": "10 test cases and you've got to pass."
  },
  "r11": {
-  "take": 1,
+  "take": 4,
   "match": 1.0,
-  "voice_match": 0.77,
-  "dur": 2.76,
-  "heard": "Farmer John's cows are counting on you."
+  "voice_match": 0.81,
+  "dur": 2.96,
+  "heard": "Farmer John's cows are counting on you!"
  },
  "r12": {
   "take": 0,
   "match": 1.0,
-  "voice_match": 0.72,
+  "voice_match": 0.75,
   "dur": 2.32,
   "heard": "Bessie's stuck till your loop gets through."
  },
@@ -98,11 +98,11 @@
   "heard": "that infinite loop is not gonna budge."
  },
  "r15": {
-  "take": 0,
+  "take": 4,
   "match": 1.0,
-  "voice_match": 0.76,
-  "dur": 2.36,
-  "heard": "Time limit exceeded? Don't you cry."
+  "voice_match": 0.83,
+  "dur": 3.0,
+  "heard": "Time limit exceeded. Don't you cry."
  },
  "r16": {
   "take": 3,
@@ -112,18 +112,18 @@
   "heard": "It works on my machine. That won't fly."
  },
  "r17": {
-  "take": 1,
+  "take": 0,
   "match": 1.0,
-  "voice_match": 0.74,
-  "dur": 2.92,
+  "voice_match": 0.82,
+  "dur": 3.08,
   "heard": "Smitha's coming at the top of the hour!"
  },
  "r18": {
-  "take": 0,
+  "take": 1,
   "match": 1.0,
-  "voice_match": 0.75,
-  "dur": 2.88,
-  "heard": "Show her that problem set, show her your power."
+  "voice_match": 0.8,
+  "dur": 3.24,
+  "heard": "Show her that problem set. Show her your power."
  },
  "r19": {
   "take": 0,
@@ -133,32 +133,32 @@
   "heard": "Max and Jacob, they can wait."
  },
  "r20": {
-  "take": 0,
+  "take": 5,
   "match": 1.0,
-  "voice_match": 0.71,
-  "dur": 2.44,
+  "voice_match": 0.8,
+  "dur": 2.6,
   "heard": "Those group chat memes are second rate."
  },
  "r21": {
-  "take": 0,
+  "take": 5,
   "match": 1.0,
-  "voice_match": 0.74,
-  "dur": 3.0,
+  "voice_match": 0.81,
+  "dur": 3.4,
   "heard": "The turtle is slow, but he gets it done."
  },
  "r22": {
-  "take": 0,
+  "take": 3,
   "match": 1.0,
-  "voice_match": 0.75,
-  "dur": 2.6,
-  "heard": "Be like the turtle, then go have fun."
+  "voice_match": 0.81,
+  "dur": 2.72,
+  "heard": "Be like the turtle, then go have fun!"
  },
  "r23": {
-  "take": 0,
+  "take": 2,
   "match": 1.0,
-  "voice_match": 0.75,
-  "dur": 2.64,
-  "heard": "And when you're finished, here's the deal!"
+  "voice_match": 0.81,
+  "dur": 2.68,
+  "heard": "And when you're finished, here's the deal."
  },
  "r24": {
   "take": 3,
@@ -168,45 +168,45 @@
   "heard": "you still have to read Quicksilver, for real!"
  },
  "a1": {
-  "take": 0,
+  "take": 2,
   "match": 1.0,
-  "voice_match": 0.62,
-  "dur": 2.44,
-  "heard": "Dad, please stop!"
+  "voice_match": 0.64,
+  "dur": 2.12,
+  "heard": "Dad! Please! Stop!"
  },
  "a2": {
-  "take": 0,
+  "take": 1,
   "match": 1.0,
-  "voice_match": 0.51,
-  "dur": 1.8,
+  "voice_match": 0.63,
+  "dur": 1.88,
   "heard": "Nobody asked for this!"
  },
  "a3": {
-  "take": 0,
+  "take": 3,
   "match": 1.0,
-  "voice_match": 0.56,
-  "dur": 2.52,
+  "voice_match": 0.62,
+  "dur": 2.72,
   "heard": "Okay, that one was kind of good."
  },
  "a4": {
   "take": 0,
   "match": 1.0,
-  "voice_match": 0.57,
+  "voice_match": 0.62,
   "dur": 2.68,
-  "heard": "Just do the homework, so he stops!"
+  "heard": "Just do the homework so he stops!"
  },
  "win1": {
-  "take": 1,
+  "take": 0,
   "match": 1.0,
-  "voice_match": 0.77,
+  "voice_match": 0.81,
   "dur": 2.8,
-  "heard": "Homework's done. Look at you go."
+  "heard": "Homework's done. Look at you go!"
  },
  "win2": {
-  "take": 1,
+  "take": 4,
   "match": 1.0,
-  "voice_match": 0.75,
-  "dur": 2.64,
+  "voice_match": 0.81,
+  "dur": 3.28,
   "heard": "Bronze medal today, gold tomorrow."
  },
  "n1": {
@@ -266,18 +266,18 @@
   "heard": "Your father loves you. Your father also has more verses."
  },
  "proud": {
-  "take": 0,
-  "match": 0.9,
+  "take": 2,
+  "match": 1.0,
   "voice_match": 0.83,
-  "dur": 3.48,
-  "heard": "Homework complete. That is proud of you. Victory remix unlocked."
+  "dur": 4.2,
+  "heard": "Homework complete. Your dad is proud of you. Victory remix unlocked."
  },
  "n9": {
-  "take": 0,
+  "take": 3,
   "match": 0.833,
   "voice_match": 0.79,
-  "dur": 3.24,
-  "heard": "I have 47 more verses, 48 now."
+  "dur": 3.12,
+  "heard": "I have 47 more verses. 48 now."
  },
  "n10": {
   "take": 2,

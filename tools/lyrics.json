@@ -371,8 +371,8 @@
    "id": "proud",
    "kind": "spoken",
    "voice": "dad",
-   "text": "Homework complete! Dad is proud of you. Victory remix unlocked.",
-   "say": "Homework complete! Dad is proud of you. Victory remix, unlocked."
+   "text": "Homework complete! Your dad is proud of you. Victory remix unlocked.",
+   "say": "Homework complete! Your dad is proud of you. Victory remix, unlocked."
   },
   {
    "id": "n9",

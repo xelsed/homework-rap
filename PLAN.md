@@ -52,5 +52,5 @@
 
 - [x] Icon look tidy-up: victory pile capped at 12 and dimmer, pops kept clear of the band row, laptop-width layout and reduced motion looked at
 - [x] Icon timing nudge under How it works (Earlier / Later in 20 ms steps, saved on the device; not yet judged by ear)
-- [ ] Voice push: more takes for every line whose voice match was under 0.78 or whose words were not exact, and for Lisa's four lines; keep the best
-- [ ] Rebuild the audio with the better takes and publish
+- [x] Voice push: six takes for the 23 weakest lines, exact words first, then the closest voice. Rap bars now 0.75-0.84 voice match (were 0.71-0.84), Lisa 0.62-0.64 (was 0.51-0.62); "Your dad is proud of you" replaces a line the model kept getting wrong
+- [x] Audio rebuilt with the better takes and published (version 17)

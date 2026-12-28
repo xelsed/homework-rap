@@ -2095,9 +2095,9 @@
    "syl": [
     1,
     2,
-    3,
     4,
     5,
+    7,
     8,
     9,
     10,
@@ -2118,17 +2118,17 @@
     [
      "time's",
      2.0,
-     2.0
+     3.0
     ],
     [
      "high",
-     4.0,
-     1.0
+     5.0,
+     2.0
     ],
     [
      "and",
-     5.0,
-     3.0
+     7.0,
+     1.0
     ],
     [
      "your",
@@ -2166,45 +2166,46 @@
    "lead": 0.14,
    "steps": 16,
    "syl": [
+    0,
     1,
-    3,
+    2,
     4,
+    5,
     7,
     8,
     10,
-    11,
     12
    ],
    "words": [
     [
      "Scrolling",
-     1.0,
-     2.0
+     0.0,
+     1.0
     ],
     [
      "and",
-     3.0,
+     1.0,
      1.0
     ],
     [
      "scrolling,",
-     4.0,
-     4.0
+     2.0,
+     3.0
     ],
     [
      "your",
-     8.0,
-     1.0
+     5.0,
+     2.0
     ],
     [
      "thumb's",
-     9.0,
+     7.0,
      1.0
     ],
     [
      "getting",
-     10.0,
-     2.0
+     8.0,
+     4.0
     ],
     [
      "strong",
@@ -2222,51 +2223,51 @@
   },
   "r6": {
    "src": "audio/r6.mp3",
-   "dur": 2.688,
+   "dur": 2.7307,
    "text": "But the code's not written and the output's wrong",
    "lead": 0.14,
    "steps": 16,
    "syl": [
     0,
+    1,
     2,
-    3,
     4,
     6,
-    7,
+    8,
     9,
-    10,
+    11,
     12
    ],
    "words": [
     [
      "But",
      0.0,
-     1.0
+     0.5
     ],
     [
      "the",
-     1.0,
-     1.0
+     0.5,
+     0.5
     ],
     [
      "code's",
-     2.0,
-     2.0
+     1.0,
+     3.0
     ],
     [
      "not",
      4.0,
-     1.5
+     2.0
     ],
     [
      "written",
-     5.5,
-     1.5
+     6.0,
+     2.0
     ],
     [
      "and",
-     7.0,
-     2.0
+     8.0,
+     1.0
     ],
     [
      "the",
@@ -2287,7 +2288,7 @@
   },
   "r6_t": {
    "src": "audio/r6_t.mp3",
-   "dur": 2.688,
+   "dur": 2.7307,
    "text": "But the code's not written and the output's wrong",
    "lead": 0.14,
    "lazy": true
@@ -2369,7 +2370,6 @@
    "syl": [
     2,
     4,
-    5,
     6,
     7,
     8,
@@ -2381,17 +2381,17 @@
     [
      "Now",
      2.0,
-     2.0
+     1.0
     ],
     [
      "Dad",
-     4.0,
+     3.0,
      1.0
     ],
     [
      "is",
-     5.0,
-     1.0
+     4.0,
+     2.0
     ],
     [
      "rapping,",
@@ -2435,11 +2435,12 @@
    "steps": 16,
    "syl": [
     0,
-    2,
+    1,
     3,
     6,
     8,
     9,
+    10,
     11,
     12
    ],
@@ -2447,22 +2448,22 @@
     [
      "USACO",
      0.0,
-     3.0
+     6
     ],
     [
      "Bronze",
-     3.0,
-     3.0
-    ],
-    [
-     "is",
      6.0,
      2.0
     ],
     [
-     "coming",
+     "is",
      8.0,
-     3.0
+     1.0
+    ],
+    [
+     "coming",
+     9.0,
+     2.0
     ],
     [
      "up",
@@ -2485,11 +2486,12 @@
   },
   "r10": {
    "src": "audio/r10.mp3",
-   "dur": 2.56,
+   "dur": 2.688,
    "text": "Ten test cases and you've got to pass",
    "lead": 0.14,
    "steps": 16,
    "syl": [
+    2,
     3,
     5,
     6,
@@ -2502,13 +2504,13 @@
    "words": [
     [
      "Ten",
-     3.0,
+     2.0,
      1.0
     ],
     [
      "test",
-     4.0,
-     1.0
+     3.0,
+     2.0
     ],
     [
      "cases",
@@ -2544,7 +2546,7 @@
   },
   "r10_t": {
    "src": "audio/r10_t.mp3",
-   "dur": 2.56,
+   "dur": 2.688,
    "text": "Ten test cases and you've got to pass",
    "lead": 0.14,
    "lazy": true
@@ -2559,11 +2561,11 @@
     0,
     1,
     2,
-    3,
+    4,
     5,
-    6,
     7,
     8,
+    9,
     10,
     11,
     12
@@ -2577,22 +2579,22 @@
     [
      "John's",
      2.0,
-     1.0
+     2.0
     ],
     [
      "cows",
-     3.0,
-     2.0
+     4.0,
+     1.0
     ],
     [
      "are",
      5.0,
-     2.0
+     3.0
     ],
     [
      "counting",
-     7.0,
-     3.0
+     8.0,
+     2.0
     ],
     [
      "on",
@@ -2795,7 +2797,7 @@
   },
   "r15": {
    "src": "audio/r15.mp3",
-   "dur": 2.7307,
+   "dur": 2.6453,
    "text": "Time limit exceeded? Don't you cry",
    "lead": 0.14,
    "steps": 16,
@@ -2805,7 +2807,6 @@
     7,
     9,
     10,
-    11,
     12
    ],
    "words": [
@@ -2843,7 +2844,7 @@
   },
   "r15_t": {
    "src": "audio/r15_t.mp3",
-   "dur": 2.7307,
+   "dur": 2.6453,
    "text": "Time limit exceeded? Don't you cry",
    "lead": 0.14,
    "lazy": true
@@ -2918,53 +2919,53 @@
   },
   "r17": {
    "src": "audio/r17.mp3",
-   "dur": 2.4747,
+   "dur": 2.6027,
    "text": "Smitha's coming at the top of the hour",
    "lead": 0.14,
    "steps": 16,
    "syl": [
     0,
     1,
-    2,
     3,
     4,
     5,
     6,
     7,
+    8,
     9,
-    11,
+    10,
     12
    ],
    "words": [
     [
      "Smitha's",
      0.0,
-     2.0
+     3.0
     ],
     [
      "coming",
-     2.0,
+     3.0,
      2.0
     ],
     [
      "at",
-     4.0,
-     1.0
-    ],
-    [
-     "the",
      5.0,
      1.0
     ],
     [
-     "top",
+     "the",
      6.0,
      1.0
     ],
     [
-     "of",
+     "top",
      7.0,
-     2.0
+     1.0
+    ],
+    [
+     "of",
+     8.0,
+     1.0
     ],
     [
      "the",
@@ -2980,19 +2981,18 @@
   },
   "r17_t": {
    "src": "audio/r17_t.mp3",
-   "dur": 2.4747,
+   "dur": 2.6027,
    "text": "Smitha's coming at the top of the hour",
    "lead": 0.14,
    "lazy": true
   },
   "r18": {
    "src": "audio/r18.mp3",
-   "dur": 2.688,
+   "dur": 2.7307,
    "text": "Show her that problem set, show her your power",
    "lead": 0.14,
    "steps": 16,
    "syl": [
-    1,
     2,
     3,
     4,
@@ -3002,59 +3002,60 @@
     9,
     10,
     11,
-    12
+    12,
+    13
    ],
    "words": [
     [
      "Show",
-     1.0,
-     1.0
-    ],
-    [
-     "her",
      2.0,
      1.0
     ],
     [
-     "that",
+     "her",
      3.0,
      1.0
     ],
     [
-     "problem",
+     "that",
      4.0,
+     1.0
+    ],
+    [
+     "problem",
+     5.0,
      2.0
     ],
     [
      "set,",
-     6.0,
-     1.0
-    ],
-    [
-     "show",
      7.0,
      2.0
     ],
     [
-     "her",
+     "show",
      9.0,
      1.0
     ],
     [
-     "your",
+     "her",
      10.0,
      1.0
     ],
     [
-     "power",
+     "your",
      11.0,
+     1.0
+    ],
+    [
+     "power",
+     12.0,
      3.0
     ]
    ]
   },
   "r18_t": {
    "src": "audio/r18_t.mp3",
-   "dur": 2.688,
+   "dur": 2.7307,
    "text": "Show her that problem set, show her your power",
    "lead": 0.14,
    "lazy": true
@@ -3121,10 +3122,10 @@
    "lead": 0.14,
    "steps": 16,
    "syl": [
+    0,
     2,
     4,
-    5,
-    7,
+    6,
     8,
     10,
     11,
@@ -3133,23 +3134,23 @@
    "words": [
     [
      "Those",
-     2.0,
+     0.0,
      1.0
     ],
     [
      "group",
-     3.0,
+     1.0,
      1.0
     ],
     [
      "chat",
-     4.0,
-     1.0
+     2.0,
+     2.0
     ],
     [
      "memes",
-     5.0,
-     3.0
+     4.0,
+     4.0
     ],
     [
      "are",
@@ -3177,7 +3178,7 @@
   },
   "r21": {
    "src": "audio/r21.mp3",
-   "dur": 2.6027,
+   "dur": 2.6453,
    "text": "The turtle is slow, but he gets it done",
    "lead": 0.14,
    "steps": 16,
@@ -3185,9 +3186,8 @@
     2,
     3,
     4,
-    6,
+    7,
     8,
-    9,
     10,
     11,
     12
@@ -3196,32 +3196,32 @@
     [
      "The",
      2.0,
-     1.0
+     0.5
     ],
     [
      "turtle",
+     2.5,
+     0.5
+    ],
+    [
+     "is",
      3.0,
      1.0
     ],
     [
-     "is",
-     4.0,
-     2.0
-    ],
-    [
      "slow,",
-     6.0,
-     2.0
+     4.0,
+     3.0
     ],
     [
      "but",
-     8.0,
+     7.0,
      1.0
     ],
     [
      "he",
-     9.0,
-     1.0
+     8.0,
+     2.0
     ],
     [
      "gets",
@@ -3242,19 +3242,18 @@
   },
   "r21_t": {
    "src": "audio/r21_t.mp3",
-   "dur": 2.6027,
+   "dur": 2.6453,
    "text": "The turtle is slow, but he gets it done",
    "lead": 0.14,
    "lazy": true
   },
   "r22": {
    "src": "audio/r22.mp3",
-   "dur": 2.6027,
+   "dur": 2.7307,
    "text": "Be like the turtle, then go have fun",
    "lead": 0.14,
    "steps": 16,
    "syl": [
-    2,
     3,
     4,
     5,
@@ -3267,38 +3266,38 @@
    "words": [
     [
      "Be",
-     2.0,
-     1.0
-    ],
-    [
-     "like",
      3.0,
      1.0
     ],
     [
-     "the",
+     "like",
      4.0,
      1.0
     ],
     [
-     "turtle,",
+     "the",
      5.0,
      1.0
     ],
     [
-     "then",
+     "turtle,",
      6.0,
      2.0
     ],
     [
-     "go",
+     "then",
      8.0,
      2.0
     ],
     [
-     "have",
+     "go",
      10.0,
-     2.0
+     1.0
+    ],
+    [
+     "have",
+     11.0,
+     1.0
     ],
     [
      "fun",
@@ -3309,53 +3308,52 @@
   },
   "r22_t": {
    "src": "audio/r22_t.mp3",
-   "dur": 2.6027,
+   "dur": 2.7307,
    "text": "Be like the turtle, then go have fun",
    "lead": 0.14,
    "lazy": true
   },
   "r23": {
    "src": "audio/r23.mp3",
-   "dur": 2.432,
+   "dur": 2.816,
    "text": "And when you're finished, here's the deal",
    "lead": 0.14,
    "steps": 16,
    "syl": [
-    0,
-    2,
-    3,
     4,
     5,
     6,
+    7,
     8,
+    9,
     11,
     12
    ],
    "words": [
     [
      "And",
-     0.0,
-     1.0
+     4.0,
+     0.5
     ],
     [
      "when",
-     1.0,
-     1.0
+     4.5,
+     0.5
     ],
     [
      "you're",
-     2.0,
+     5.0,
      1.0
     ],
     [
      "finished,",
-     3.0,
-     3.0
+     6.0,
+     2.0
     ],
     [
      "here's",
-     6.0,
-     5.0
+     8.0,
+     3.0
     ],
     [
      "the",
@@ -3371,7 +3369,7 @@
   },
   "r23_t": {
    "src": "audio/r23_t.mp3",
-   "dur": 2.432,
+   "dur": 2.816,
    "text": "And when you're finished, here's the deal",
    "lead": 0.14,
    "lazy": true
@@ -3449,40 +3447,39 @@
    "lead": 0.14,
    "steps": 16,
    "syl": [
-    1,
-    2,
     4,
-    7,
-    8,
+    5,
+    6,
     9,
     10,
+    11,
     12
    ],
    "words": [
     [
      "Homework's",
-     1.0,
-     6
+     4.0,
+     2.0
     ],
     [
      "done,",
-     7.0,
-     1.0
+     6.0,
+     3.0
     ],
     [
      "look",
-     8.0,
-     1.0
-    ],
-    [
-     "at",
      9.0,
      1.0
     ],
     [
-     "you",
+     "at",
      10.0,
-     2.0
+     1.0
+    ],
+    [
+     "you",
+     11.0,
+     1.0
     ],
     [
      "go!",
@@ -3500,183 +3497,183 @@
   },
   "win2": {
    "src": "audio/win2.mp3",
-   "dur": 2.816,
+   "dur": 2.9013,
    "text": "Bronze today, gold tomorrow!",
    "lead": 0.14,
    "steps": 16,
    "syl": [
+    0,
+    3,
     4,
     6,
-    7,
     8,
-    10,
-    12,
-    13
+    11,
+    12
    ],
    "words": [
     [
      "Bronze",
-     4.0,
-     2.0
+     0.0,
+     3.0
     ],
     [
      "today,",
+     3.0,
+     3.0
+    ],
+    [
+     "gold",
      6.0,
      2.0
     ],
     [
-     "gold",
-     8.0,
-     2.0
-    ],
-    [
      "tomorrow!",
-     10.0,
+     8.0,
      3.0
     ]
    ]
   },
   "win2_t": {
    "src": "audio/win2_t.mp3",
-   "dur": 2.816,
+   "dur": 2.9013,
    "text": "Bronze today, gold tomorrow!",
    "lead": 0.14,
    "lazy": true
   },
   "a1": {
    "src": "audio/a1.mp3",
-   "dur": 2.048,
+   "dur": 1.8347,
    "text": "Dad. Please. Stop.",
    "free": true,
    "words": [
     [
      "Dad.",
      0.18,
-     3.81
+     3.42
     ],
     [
      "Please.",
-     4.0,
-     3.81
+     3.61,
+     3.42
     ],
     [
      "Stop.",
-     7.81,
-     3.81
+     7.03,
+     3.42
     ]
    ]
   },
   "a2": {
    "src": "audio/a2.mp3",
-   "dur": 1.5787,
+   "dur": 1.664,
    "text": "Nobody asked for this!",
    "free": true,
    "words": [
     [
      "Nobody",
      0.18,
-     3.68
+     3.96
     ],
     [
      "asked",
-     3.86,
-     2.45
+     4.14,
+     2.64
     ],
     [
      "for",
-     6.32,
-     1.23
+     6.78,
+     1.32
     ],
     [
      "this!",
-     7.54,
-     1.23
+     8.1,
+     1.32
     ]
    ]
   },
   "a3": {
    "src": "audio/a3.mp3",
-   "dur": 2.2613,
+   "dur": 2.2187,
    "text": "Okay, that one was kind of good.",
    "free": true,
    "words": [
     [
      "Okay,",
      0.18,
-     3.2
+     3.13
     ],
     [
      "that",
-     3.38,
-     1.6
+     3.31,
+     1.56
     ],
     [
      "one",
-     4.98,
-     1.6
+     4.88,
+     1.56
     ],
     [
      "was",
-     6.58,
-     1.6
+     6.44,
+     1.56
     ],
     [
      "kind",
-     8.18,
-     1.6
+     8.0,
+     1.56
     ],
     [
      "of",
-     9.78,
-     1.6
+     9.57,
+     1.56
     ],
     [
      "good.",
-     11.37,
-     1.6
+     11.13,
+     1.56
     ]
    ]
   },
   "a4": {
    "src": "audio/a4.mp3",
-   "dur": 2.3467,
+   "dur": 2.3893,
    "text": "Just do the homework so he stops!",
    "free": true,
    "words": [
     [
      "Just",
      0.18,
-     1.49
+     1.5
     ],
     [
      "do",
-     1.67,
-     1.49
+     1.68,
+     1.5
     ],
     [
      "the",
-     3.16,
-     1.49
+     3.18,
+     1.5
     ],
     [
      "homework",
-     4.65,
-     4.47
+     4.68,
+     4.5
     ],
     [
      "so",
-     9.12,
-     1.49
+     9.18,
+     1.5
     ],
     [
      "he",
-     10.61,
-     1.49
+     10.68,
+     1.5
     ],
     [
      "stops!",
-     12.1,
-     1.49
+     12.18,
+     1.5
     ]
    ]
   },
@@ -4131,102 +4128,107 @@
   },
   "proud": {
    "src": "audio/proud.mp3",
-   "dur": 3.4133,
-   "text": "Homework complete! Dad is proud of you. Victory remix unlocked.",
+   "dur": 4.1387,
+   "text": "Homework complete! Your dad is proud of you. Victory remix unlocked.",
    "free": true,
    "words": [
     [
      "Homework",
      0.18,
-     3.3
+     3.84
     ],
     [
      "complete!",
-     3.48,
-     2.2
+     4.02,
+     2.56
     ],
     [
-     "Dad",
-     5.68,
-     1.1
+     "Your",
+     6.58,
+     1.28
+    ],
+    [
+     "dad",
+     7.86,
+     1.28
     ],
     [
      "is",
-     6.78,
-     1.1
+     9.14,
+     1.28
     ],
     [
      "proud",
-     7.88,
-     1.1
+     10.42,
+     1.28
     ],
     [
      "of",
-     8.98,
-     1.1
+     11.7,
+     1.28
     ],
     [
      "you.",
-     10.07,
-     1.1
+     12.98,
+     1.28
     ],
     [
      "Victory",
-     11.17,
-     3.3
+     14.26,
+     3.84
     ],
     [
      "remix",
-     14.47,
-     2.2
+     18.1,
+     2.56
     ],
     [
      "unlocked.",
-     16.67,
-     3.3
+     20.66,
+     3.84
     ]
    ]
   },
   "n9": {
    "src": "audio/n9.mp3",
-   "dur": 3.2,
+   "dur": 3.072,
    "text": "I have forty-seven more verses. Forty-eight now.",
    "free": true,
    "words": [
     [
      "I",
-     0.12,
-     1.55
+     0.18,
+     1.47
     ],
     [
      "have",
-     1.67,
-     1.55
+     1.66,
+     1.47
     ],
     [
      "forty-seven",
-     3.22,
-     6.19
+     3.13,
+     5.89
     ],
     [
      "more",
-     9.41,
-     1.55
+     9.02,
+     1.47
     ],
     [
      "verses.",
-     10.96,
-     3.1
+     10.49,
+     2.94
     ],
     [
      "Forty-eight",
-     14.06,
-     3.1
+     13.43,
+     2.94
     ],
     [
      "now.",
-     17.16,
-     1.55
+     16.38,
+     1.47
     ]
    ]
   },

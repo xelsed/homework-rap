@@ -1,7 +1,7 @@
 """Generate the AI lines in the cloned voice, several takes each, and keep the best take.
 
 Nobody listens during this step. Each take is checked by a second local model (Whisper):
-the take whose transcript is closest to the intended words wins; ties go to the tighter take.
+takes with exactly the intended words come first; among those the one closest to the real voice wins.
 usage: python tools/make_ai_lines.py [takes=2] [only-id ...]
 """
 import sys, os, json, re, wave, time, difflib
@@ -48,7 +48,7 @@ for ln in cfg["lines"]:
         heard = " ".join(s.text.strip() for s in segs)
         sim = difflib.SequenceMatcher(None, norm(ln["say"]), norm(heard)).ratio()
         like = float(emb(y) @ V["emb"])                     # how much the take sounds like the real person
-        cand = (round(sim + 0.5 * like, 3), k, heard, y, sim, like)
+        cand = (round((sim > 0.99) + sim + 0.5 * like, 3), k, heard, y, sim, like)
         if best is None or cand[0] > best[0]: best = cand
     score, k, heard, y, sim, like = best
     with wave.open(os.path.join(OUT, ln["id"] + ".wav"), "wb") as w:
