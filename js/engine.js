@@ -50,7 +50,7 @@ export class Engine {
     const c = this.ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
     const g = (v = 1) => { const n = c.createGain(); n.gain.value = v; return n; };
     // Levels set from measurement (tools note in README): voices sit about 4 dB above the band.
-    this.drums = g(0.7); this.bassBus = g(0.5); this.synth = g(0.4); this.vox = g(1.9); this.pads = g(1.5);
+    this.voxLevel = 2.6; this.drums = g(0.5); this.bassBus = g(0.36); this.synth = g(0.3); this.vox = g(this.voxLevel); this.pads = g(1.7);
     const mix = g(0.8);
 
     // Robot: ring modulator across all voices.

@@ -1,6 +1,6 @@
-import { Engine, STYLES } from './engine.js';
-import { SONG, VICTORY, PADS, NAGS } from './song.js';
-import { createStage } from './stage.js';
+import { Engine, STYLES } from './engine.js?v=4';
+import { SONG, VICTORY, PADS, NAGS } from './song.js?v=4';
+import { createStage } from './stage.js?v=4';
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
 const E = new Engine(); E.song = SONG; window.E = E;
 const calmMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -10,7 +10,7 @@ let manifest, ready = false, toastT;
 const toast = (m) => { $('#toast').textContent = m; $('#toast').classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => $('#toast').classList.remove('show'), 2600); };
 
 // ---------- loading: fetch the list now, decode after the first tap (iPhone rule) ----------
-fetch('audio/manifest.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((m) => {
+fetch('audio/manifest.json', { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((m) => {
   manifest = m; if (m.rootHz) E.rootHz = m.rootHz; buildDemos(); $('#start').disabled = false; $('#start').textContent = 'Press if homework is done';
 }).catch(() => { $('#start').textContent = 'Could not load. Refresh the page.'; });
 let loading = null;
@@ -42,7 +42,7 @@ for (const n of ['touchend', 'click']) addEventListener(n, () => E.wake(), { cap
 // ---------- transport ----------
 $('#play').onclick = () => { clearTimeout(victoryT); E.wake(); E.playing ? E.stop() : E.start(E.bar); };
 E.on('state', (p) => {
-  if (p && !deadline) setDeadline(+$('#mins').value);
+  if (p && !deadline) setDeadline(+$('#mins').value, hourEnd);
   if (!p) unduck();
   $('#play').textContent = p ? 'Pause' : 'Play'; $('#play').setAttribute('aria-label', p ? 'Pause' : 'Play'); });
 let dodges = 0;
@@ -67,9 +67,13 @@ $$('nav button').forEach((b) => { b.onclick = () => { $$('nav button').forEach((
 // ---------- homework and nagging ----------
 let tasks = store.get('tasks', ['Problem set for Smitha', 'USACO Bronze practice', 'Fix every failing test case'].map((t) => ({ t, done: false })));
 let deadline = 0, nextNag = 0, nagI = 0, nagging = 0, won = false, victoryT = 0;
-const setDeadline = (m) => { deadline = Date.now() + Math.max(1, m || 60) * 60000; startAt = Date.now(); nextNag = Date.now() + 25000; };
+const setDeadline = (m, at) => { deadline = at || Date.now() + Math.max(1, m || 60) * 60000; startAt = Date.now(); nextNag = Date.now() + 45000; timeUp = false; };
+// By default the countdown runs to the next full hour, when tutoring starts.
+let timeUp = false, hourEnd = new Date().setMinutes(60, 0, 0);
+if (hourEnd - Date.now() < 120000) hourEnd += 3600000;
+$('#mins').value = Math.ceil((hourEnd - Date.now()) / 60000);
 let startAt = Date.now();
-$('#mins').onchange = (e) => setDeadline(+e.target.value);
+$('#mins').onchange = (e) => { hourEnd = 0; setDeadline(+e.target.value); };
 function renderTasks() {
   store.set('tasks', tasks);
   $('#tasks').replaceChildren(...tasks.map((k, i) => {
@@ -102,17 +106,18 @@ function leaveVictory() {
 }
 const MOODS = ['Dad is warming up', 'Dad cleared his throat', 'Dad found the chorus', 'Dad is doing the hand moves', 'Dad is calling your friends'];
 let duckT = 0;
-function unduck() { clearTimeout(duckT); nagging = 0; if (E.ctx) E.ramp(E.vox.gain, 1.15, 0.1); }
+function unduck() { clearTimeout(duckT); nagging = 0; if (E.ctx) E.ramp(E.vox.gain, E.voxLevel, 0.1); }
 setInterval(() => {
-  const now = Date.now(), left = deadline ? Math.max(0, deadline - now) : +$('#mins').value * 60000, s = Math.ceil(left / 1000);
+  const now = Date.now(), left = deadline ? Math.max(0, deadline - now) : hourEnd ? Math.max(0, hourEnd - now) : +$('#mins').value * 60000, s = Math.ceil(left / 1000);
+  if (deadline && !left && !timeUp) { timeUp = true; if (E.playing && !won) { E.stop(); E.airhorn?.(); $('#sec').textContent = 'Time is up'; $('#lyric').textContent = 'Song over. Go see Smitha!'; } }
   $('#count').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
   const open = tasks.filter((t) => !t.done).length, frac = tasks.length ? open / tasks.length : 0;
   const elapsed = deadline ? (now - startAt) / Math.max(1, deadline - startAt) : 0;
   const lvl = won || !open ? 0 : Math.min(4, (0.25 + elapsed * 1.6) * 4 * frac);
   E.nag = lvl; $('#meter').style.width = lvl * 25 + '%'; $('#mood').textContent = won ? 'Dad is proud of you' : MOODS[Math.min(4, Math.floor(lvl))];
   if (E.playing && open && deadline && now > nextNag) {
-    nextNag = now + (40 - lvl * 7) * 1000; const id = NAGS[nagI++ % NAGS.length], b = E.buffers[id];
-    if (b) { E.ramp(E.vox.gain, 0.15, 0.05); E.play(id, { gain: 1.2, bus: E.pads }); nagging = now + b.duration * 1000; $('#sec').textContent = 'Interruption'; $('#lyric').textContent = manifest.files[id].text || 'Do your homework.'; clearTimeout(duckT); duckT = setTimeout(unduck, b.duration * 1000); }
+    nextNag = now + (55 - lvl * 7) * 1000; const id = NAGS[nagI++ % NAGS.length], b = E.buffers[id];
+    if (b) { E.ramp(E.vox.gain, E.voxLevel * 0.25, 0.05); E.play(id, { gain: 1.2, bus: E.pads }); nagging = now + b.duration * 1000; $('#sec').textContent = 'Interruption'; $('#lyric').textContent = manifest.files[id].text || 'Do your homework.'; clearTimeout(duckT); duckT = setTimeout(unduck, b.duration * 1000); }
   }
 }, 500);
 renderTasks();
