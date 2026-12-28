@@ -1,13 +1,28 @@
-import { Engine, STYLES } from './engine.js?v=13';
-import { SONG, VICTORY, PADS, NAGS } from './song.js?v=13';
-import { createStage } from './stage.js?v=13';
+import { Engine, STYLES } from './engine.js?v=14';
+import { SONG, VICTORY, PADS, NAGS } from './song.js?v=14';
+import { createStage, sticker, query } from './stage.js?v=14';
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+const DEFAULT_SKIN = 'classic'; // what a first visit shows: 'classic' or 'icons'
 const E = new Engine(); E.song = SONG; window.E = E;
 const calmMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const stage = createStage($('#screen'), E);
 const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
 let manifest, ready = false, toastT;
 const toast = (m) => { $('#toast').textContent = m; $('#toast').classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => $('#toast').classList.remove('show'), 2600); };
+
+const lyricText = (t) => { $('#lyric').textContent = t; $('#lyric').classList.toggle('long', t.length > 38); }; // `long`: the icon skin shrinks it to leave room for the icons
+
+// ---------- look: the classic stage, or the icon skin with stickers ----------
+let atlas = null;
+const stickers = []; // [canvas, () => icon name]
+const newSticker = (name) => { const c = document.createElement('canvas'); c.className = 'stk'; c.hidden = true; c.setAttribute('aria-hidden', 'true'); stickers.push([c, name]); return c; };
+const paint = ([c, name]) => { const d = document.documentElement.dataset; if (atlas && d.skin === 'icons') sticker(c, atlas.icons[name()], d.victory ? 'win' : d.style); };
+function setSkin(name) {
+  document.documentElement.dataset.skin = name; $$('.looks button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.k === name));
+  stage.setSkin(name).then((a) => { if (a) { atlas = a; stickers.forEach(paint); } });
+}
+$$('.looks button').forEach((b) => { b.onclick = () => { store.set('skin', b.dataset.k); setSkin(b.dataset.k); }; });
+setSkin([query('skin'), store.get('skin', null), DEFAULT_SKIN].find((s) => s === 'icons' || s === 'classic'));
 
 // ---------- loading: fetch the list now, decode after the first tap (iPhone rule) ----------
 fetch('audio/manifest.json', { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((m) => {
@@ -62,7 +77,7 @@ $('#progress').onclick = (e) => { if (!ready) return; const r = e.currentTarget.
 $('#progress').onkeydown = (e) => { if (!ready) return; const d = { ArrowRight: 2, ArrowLeft: -2 }[e.key]; if (d) seek((E.bar + d + 0.01) / E.song.length); };
 const showProgress = (b, s) => { const p = ((b + s / 16) / E.song.length) * 100; $('#progress i').style.width = p + '%'; $('#progress').setAttribute('aria-valuenow', Math.round(p)); };
 $$('.styles button').forEach((b) => { b.onclick = () => E.setStyle(b.dataset.s); });
-E.on('style', (s) => { document.documentElement.dataset.style = s; $$('.styles button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.s === s)); $('meta[name=theme-color]').content = { dad: '#f7dc6a', trap: '#20382f', hyper: '#ff9ad5', win: '#2450cf' }[s]; });
+E.on('style', (s) => { document.documentElement.dataset.style = s; $$('.styles button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.s === s)); $('meta[name=theme-color]').content = { dad: '#f7dc6a', trap: '#20382f', hyper: '#ff9ad5', win: '#2450cf' }[s]; stickers.forEach(paint); });
 $$('nav button').forEach((b) => { b.onclick = () => { $$('nav button').forEach((x) => x.setAttribute('aria-selected', x === b)); $$('.panel').forEach((p) => { p.hidden = p.id !== b.dataset.tab; }); if (b.dataset.tab === 'how') drawDemos(); }; });
 
 // ---------- homework and nagging ----------
@@ -92,9 +107,9 @@ function finished() {
   if (E.ctx) { E.wake(); E.stop(); }
   E.song = VICTORY; E.bar = 0; E.setStyle('win'); showProgress(0, 0);
   document.documentElement.dataset.victory = '1'; stage.setVictory(true); stage.confetti();
-  $('#sec').textContent = 'Victory remix'; $('#lyric').textContent = manifest?.files.proud?.text || 'Dad is proud of you.';
+  $('#sec').textContent = 'Victory remix'; lyricText(manifest?.files.proud?.text || 'Dad is proud of you.');
   if (!ready) return;
-  E.play('proud', { gain: 1.2 });
+  E.play('proud', { gain: 1.2 }); stage.say('proud');
   victoryT = setTimeout(() => { if (won) E.start(0); }, (E.buffers.proud?.duration || 0) * 1000 + 250);
 }
 function leaveVictory() {
@@ -102,23 +117,25 @@ function leaveVictory() {
   won = false; clearTimeout(victoryT); delete document.documentElement.dataset.victory; stage.setVictory(false);
   if (E.ctx) E.stop();
   E.song = SONG; E.bar = 0; E.setStyle('dad'); showProgress(0, 0); nextNag = Date.now() + 25000; dodges = 0;
-  $('#sec').textContent = 'For Julia'; $('#lyric').textContent = 'More homework? Dad is back.';
+  $('#sec').textContent = 'For Julia'; lyricText('More homework? Dad is back.');
   if (ready) E.start(0);
 }
 const MOODS = ['Dad is warming up', 'Dad cleared his throat', 'Dad found the chorus', 'Dad is doing the hand moves', 'Dad is calling your friends'];
-let duckT = 0;
+let duckT = 0, mood = 0;
+const moodPic = newSticker(() => atlas.moods?.[mood]); $('.meter').prepend(moodPic);
 function unduck() { clearTimeout(duckT); nagging = 0; if (E.ctx) E.ramp(E.vox.gain, E.voxLevel, 0.1); }
 setInterval(() => {
   const now = Date.now(), left = deadline ? Math.max(0, deadline - now) : hourEnd ? Math.max(0, hourEnd - now) : +$('#mins').value * 60000, s = Math.ceil(left / 1000);
-  if (deadline && !left && !timeUp) { timeUp = true; if (E.playing && !won) { E.stop(); E.airhorn?.(); $('#sec').textContent = 'Time is up'; $('#lyric').textContent = 'Song over. Go see Smitha!'; } }
+  if (deadline && !left && !timeUp) { timeUp = true; if (E.playing && !won) { E.stop(); E.airhorn?.(); $('#sec').textContent = 'Time is up'; lyricText('Song over. Go see Smitha!'); } }
   $('#count').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
   const open = tasks.filter((t) => !t.done).length, frac = tasks.length ? open / tasks.length : 0;
   const elapsed = deadline ? (now - startAt) / Math.max(1, deadline - startAt) : 0;
   const lvl = won || !open ? 0 : Math.min(4, (0.25 + elapsed * 1.6) * 4 * frac);
   E.nag = lvl; $('#meter').style.width = lvl * 25 + '%'; $('#mood').textContent = won ? 'Dad is proud of you' : MOODS[Math.min(4, Math.floor(lvl))];
+  if (mood !== Math.min(4, Math.floor(lvl))) { mood = Math.min(4, Math.floor(lvl)); paint([moodPic, () => atlas.moods?.[mood]]); }
   if (E.playing && open && deadline && now > nextNag) {
     nextNag = now + (55 - lvl * 7) * 1000; const id = NAGS[nagI++ % NAGS.length], b = E.buffers[id];
-    if (b) { E.ramp(E.vox.gain, E.voxLevel * 0.25, 0.05); E.play(id, { gain: 1.2, bus: E.pads }); line = null; nagging = now + b.duration * 1000; $('#sec').textContent = 'Interruption'; $('#lyric').textContent = manifest.files[id].text || 'Do your homework.'; clearTimeout(duckT); duckT = setTimeout(unduck, b.duration * 1000); }
+    if (b) { E.ramp(E.vox.gain, E.voxLevel * 0.25, 0.05); E.play(id, { gain: 1.2, bus: E.pads }); stage.say(id); line = null; nagging = now + b.duration * 1000; $('#sec').textContent = 'Interruption'; lyricText(manifest.files[id].text || 'Do your homework.'); clearTimeout(duckT); duckT = setTimeout(unduck, b.duration * 1000); }
   }
 }, 500);
 renderTasks();
@@ -131,7 +148,7 @@ let mode = 'plain';
 });
 const keyPads = {};
 PADS.forEach(([id, label, key]) => {
-  const b = document.createElement('button'), k = document.createElement('kbd'); b.textContent = label; k.textContent = key; b.append(k); b.style.touchAction = 'manipulation';
+  const b = document.createElement('button'), k = document.createElement('kbd'); b.textContent = label; k.textContent = key; b.prepend(newSticker(() => atlas.pads?.[id])); b.append(k); b.style.touchAction = 'manipulation';
   const hit = async () => { if (!ready && !(manifest && await unlock())) return; E.wake(); E.pad(id, mode); b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 140); stage.flash(); };
   b.onpointerdown = (e) => { if (ready) hit(); else b.dataset.wait = 1; };
   b.onclick = (e) => { if (b.dataset.wait || e.detail === 0) { delete b.dataset.wait; hit(); } };
@@ -157,14 +174,14 @@ const TR = [['clip_homework', 'Homework'], ['clip_do', 'Do'], ['clip_getaway', '
 const blank = () => Array(16).fill(0);
 let saved = store.get('seq', null);
 E.seq = TR.map(([id, name], i) => ({ id, name, semi: saved?.[i]?.semi || 0, steps: saved?.[i]?.steps || blank() }));
-const PITCH = [0, 7, 12, -7, -12];
+const PITCH = [0, 7, 12, -7, -12], trackPics = E.seq.map((t) => newSticker(() => atlas.tracks?.[t.id]));
 function renderSeq() {
   E.seq.forEach((t) => { t.rate = 2 ** (t.semi / 12); });
   store.set('seq', E.seq.map(({ semi, steps }) => ({ semi, steps })));
-  $('#seq').replaceChildren(...E.seq.map((t) => {
+  $('#seq').replaceChildren(...E.seq.map((t, n) => {
     const d = document.createElement('div'), h = document.createElement('header'), p = document.createElement('button'), c = document.createElement('div');
     d.className = 'track'; h.textContent = t.name; p.textContent = `Pitch ${t.semi > 0 ? '+' : ''}${t.semi}`; p.onclick = () => { t.semi = PITCH[(PITCH.indexOf(t.semi) + 1) % PITCH.length]; renderSeq(); };
-    h.append(p); c.className = 'cells';
+    h.prepend(trackPics[n]); h.append(p); c.className = 'cells';
     t.steps.forEach((on, i) => { const b = document.createElement('button'); b.className = on ? 'on' : ''; b.setAttribute('aria-label', `${t.name} step ${i + 1}`); b.setAttribute('aria-pressed', !!on); b.onclick = () => { t.steps[i] = t.steps[i] ? 0 : 1; b.classList.toggle('on', !!t.steps[i]); b.setAttribute('aria-pressed', !!t.steps[i]); store.set('seq', E.seq.map(({ semi, steps }) => ({ semi, steps }))); }; c.append(b); });
     d.append(h, c); return d;
   }));
@@ -198,14 +215,19 @@ let line = null;
 function showLine(v, startBar) {
   const f = manifest.files[v.id], words = f.steps && f.words;
   line = words ? { words, at: v.at || 0, startBar, n: E.song.length } : null;
-  if (!words) { $('#lyric').textContent = f.text; return; }
-  $('#lyric').replaceChildren(...words.flatMap(([w], i) => { const s = document.createElement('span'); s.textContent = w; return i ? [' ', s] : [s]; }));
+  if (!words) { lyricText(f.text); return; }
+  $('#lyric').classList.remove('long');
+  let part = 0, len = 0; line.part = words.map(([w]) => { // the icon skin shows a long line in parts of two rows, cut at punctuation where there is some
+    if (len + w.length > 38) { part++; len = 0; } const p = part; len += w.length + 1; if (len > 18 && /[,.?!]$/.test(w)) { part++; len = 0; } return p; });
+  $('#lyric').replaceChildren(...words.flatMap(([w], i) => { const s = document.createElement('span'); s.textContent = w; s.className = line.part[i] ? 'off' : ''; return i ? [' ', s] : [s]; }));
 }
 E.on('step', ({ step, bar, info }) => {
+  if (!manifest) return;
   showProgress(bar, step);
   if (line && Date.now() > nagging) {
     const pos = ((bar - line.startBar + line.n) % line.n) * 16 + step - line.at, spans = $('#lyric').children;
-    line.words.forEach(([, at], i) => spans[i]?.classList.toggle('on', at <= pos + 0.5));
+    let now = 0; line.words.forEach(([, at], i) => { spans[i]?.classList.toggle('on', at <= pos + 0.5); if (at <= pos + 1.5) now = line.part[i]; });
+    line.part.forEach((p, i) => spans[i]?.classList.toggle('off', p !== now));
   }
   if (step === 0 && Date.now() > nagging) {
     const v = ((info.cont ? E.song[bar - 1]?.vox : info.vox) || []).find((x) => manifest.files[x.id]?.text);

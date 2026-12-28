@@ -182,3 +182,19 @@ input::placeholder{color:inherit;opacity:.75}
 /* karaoke: words wait dimmed, then light up on the beat they are sung */
 #lyric span{opacity:.42;transition:opacity .07s linear}#lyric span.on{opacity:1}
 @media (prefers-reduced-motion:reduce){#lyric span{transition:none}}
+
+/* Look: classic, or the icon skin. Icons sit on their own paper tiles, stuck onto the supplies */
+.looks{display:flex;gap:8px;align-items:center}.looks span{font:26px/1 var(--fh);margin-right:4px}.looks button{flex:1 1 0;font-size:18px}
+.stk{display:none;width:40px;height:40px;image-rendering:pixelated;flex:none}
+[data-skin=icons] .stk{display:block}
+[data-skin=icons] .grid button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:104px}
+[data-skin=icons] .grid .stk{rotate:-4deg}[data-skin=icons] .grid button:nth-child(even) .stk{rotate:3deg}
+[data-skin=icons] .track header{gap:8px}[data-skin=icons] .track header button{margin-left:auto}
+[data-skin=icons] .meter{grid-template-columns:auto minmax(0,1fr);column-gap:10px;align-items:center}
+[data-skin=icons] .meter .stk{grid-row:span 2;width:60px;height:60px}
+[data-skin=icons] .meter .stk[hidden]~*{grid-column:1/-1}
+/* two rows of lyric, always the same height, so the shelf above it stands still */
+[data-skin=icons] .lyricbox{min-height:106px}[data-skin=icons] #lyric span.off{display:none}
+@media(max-width:899px){[data-skin=icons] #lyric.long{font-size:calc(26px*var(--fs))!important}}
+@media(max-width:899px){[data-skin=icons] #sec{display:none}}
+@media(min-width:900px){[data-skin=icons] .lyricbox{min-height:calc(clamp(44px,5vw,80px)*2.6 + 76px)}}

@@ -12,7 +12,8 @@ A dad-rap music toy for one very specific audience. It plays a song built from f
 - **Homework tab.** A checklist and a countdown that runs to the next full hour. The less that is done and the closer the deadline, the more Dad interrupts. Check everything off for the victory remix.
 - **Pads.** Twelve clips, seven ways to play them (plain, chop, chipmunk, monster, melody, backwards, scratch), four hold-to-use effects and a filter pad.
 - **Beat lab.** A 16-step sequencer for adding clips to the beat.
-- **How it works.** Before-and-after buttons for each audio trick.
+- **How it works.** Before-and-after buttons for each audio trick, and the switch between the two looks.
+- **Two looks.** Classic, and the icon look: 86 small pixel icons drawn as text grids. A shelf above the lyric stamps each picture on the word it belongs to, the band along the top is school supplies hitting on the beat, the pads and beat-lab tracks carry stickers, Dad's mood has a face, and in the victory remix the icons pile up. Switch under How it works > Look, or open with `?skin=icons`.
 
 ## How the audio was made
 
@@ -36,13 +37,15 @@ python -m venv --system-site-packages .venv
 .venv/Scripts/python tools/make_ai_lines.py 2      # AI takes (downloads the voice model the first time, about 720 MB)
 .venv/Scripts/python tools/build_audio.py          # everything in audio/
 .venv/Scripts/python tools/build_photos.py         # img/photo*.png
+.venv/Scripts/python tools/build_iconset.py        # icons/atlas.json and icons/contact.png from icons/icons.txt and icons/map.json
 ```
 
-Source recordings live in `samples/` on the family computer and are not in this repository. Edit `tools/lyrics.json` to change the AI lines and `js/song.js` to change the arrangement.
+Source recordings live in `samples/` on the family computer and are not in this repository. Edit `tools/lyrics.json` to change the AI lines and `js/song.js` to change the arrangement. Icons are redrawn in `icons/icons.txt` (14 by 14 letters: `.` clear, `K` `R` `Y` `C` the four inks); `icons/map.json` says which word gets which icon.
 
 ## Notes
 
 - The rap verses, nags, victory lines and Lisa's answers are AI-generated in cloned voices, with the speakers' permission. The hook, the sung parts and the pads are real recordings.
+- Icons show things and roles, never likenesses of real people.
 - Photos are shrunk to 48 by 48 pixels (28 for the close-up) and then dithered to four colours in the app.
 - Scratch and crowd sounds: BigSoundBank (CC0). Clap: Versilian Community Sample Library (CC0). Kick, snare and hi-hat: the Sonic Pi sample set (CC0). Voice model: Chatterbox Turbo by Resemble AI (MIT). Fonts from Google Fonts.
-- To publish a change: raise the number in `version.json`, the `const V` line and the `?v=` links in `index.html` and `js/app.js` together, so open pages jump to the new version.
+- To publish a change: raise the number in `version.json`, the `const V` line and the `?v=` links in `index.html`, `js/app.js` and `js/stage.js` together, so open pages jump to the new version.

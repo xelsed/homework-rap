@@ -38,9 +38,11 @@
 ## Version 3: the icon skin (plan in plans/v3-icon-skin/PLAN.md)
 
 - [x] Phase 0: word timing in the manifest; the lyric lights up word by word in the classic look
-- [x] Phase 1: 42 icons and the stamp shelf on the 24 rap bars (open with ?skin=icons); not yet watched against the playing song
-- [ ] Phase 2: band rail, instruments as school supplies hitting on the beat
-- [ ] Phase 3: icons on the rest of the song (hook, sung bridge, chopped verse, family lines)
-- [ ] Phase 4: pad and beat-lab stickers
-- [ ] Phase 5: nags and victory
-- [ ] Phase 6: in-app switch, polish, checks on the real phone
+- [x] Phase 1: 42 icons and the stamp shelf on the 24 rap bars (open with ?skin=icons)
+- [x] Phase 2: band rail, instruments as school supplies hitting on the beat (drums pencilled when the beat stops)
+- [x] Phase 3: icons on the rest of the song (hook, sung bridge, chopped verse, family lines, clips); 86 icons in all
+- [x] Phase 4: stickers on the pads, the beat-lab tracks and Dad's mood line; pad hits pop on the stage
+- [x] Phase 5: nag slip with its own icons, shiver from nag level 3, victory pile
+- [x] Phase 6: Look switch under How it works (saved on the device), reduced-motion handling
+- [ ] Watch the icon look against the playing song and on the real iPhone 12: are the icons on their words, is it smooth (needs the owner's eyes and ears)
+- [ ] Family choices in plans/v3-icon-skin/OPEN-QUESTIONS.md (which look Julia sees first is the main one; classic for now)

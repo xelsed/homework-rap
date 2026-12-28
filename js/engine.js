@@ -33,6 +33,19 @@ export const STYLES = {
   },
 };
 
+const LEAD = [0, null, 3, null, 7, null, 12, 10, null, 7, null, 3, 5, null, 3, null];
+// What the band plays on 16th i of bar B. One answer, used for the sound (playStep) and for the pictures (stage.js).
+export function hitsAt(style, B, i, chord) {
+  const S = STYLES[style], on = (p) => p[i] !== '.', full = B.drums !== 0, dad = style === 'dad', win = style === 'win';
+  return {
+    kick: full && on(S.kick), snare: full && on(S.snare), hat: full && on(S.hat) ? { r: 3, R: 4 }[S.hat[i]] || 1 : 0, // hat: strokes in the roll
+    mouth: full && on(S.mouth), clap: full && !!S.clap && on(S.clap),
+    bass: full && S.bass[i] !== null ? S.bass[i] + (S.roots ? S.roots[chord] : chord === 2 && dad ? 5 : 0) : null,
+    stab: dad ? i === 0 || i === 6 : style === 'hyper' ? i % 4 === 2 : win && [0, 3, 6, 10, 14].includes(i), choir: style === 'trap' && i === 0,
+    lead: B.lead ? LEAD[i] : null, horn: B.horn === i && (dad || win),
+  };
+}
+
 export class Engine {
   constructor() {
     this.buffers = {}; this.meta = {}; this.rootHz = 110; this.latched = null; this.fresh = false; this.style = 'dad'; this.nextStyle = null;
@@ -174,26 +187,21 @@ export class Engine {
   advance() { this.nextT += this.stepDur; if (++this.step === 16) { this.step = 0; this.bar = (this.bar + 1) % this.song.length; } }
 
   playStep(i, t) {
-    const S = this.S, B = this.song[this.bar] || {}, on = (p) => p[i] !== '.', full = B.drums !== 0, chord = (B.ch ?? this.bar) % 4;
-    this.events.push({ t, step: i, bar: this.bar, kick: full && S.kick[i] === 'x', info: B });
-    if (full) {
-      if (on(S.kick)) this.kick(t);
-      if (on(S.snare)) this.snare(t);
-      if (on(S.hat)) {
-        const n = S.hat[i] === 'r' ? 3 : S.hat[i] === 'R' ? 4 : 1;
-        for (let k = 0; k < n; k++) this.hat(t + (k * this.stepDur) / n, n > 1 ? 0.5 : i % 4 ? 0.55 : 0.9);
-      }
-      if (on(S.mouth)) this.play('kit_hat', { t, gain: 0.3, bus: this.drums });
-      if (S.clap && on(S.clap)) this.play('kit_clap', { t, gain: 0.45, bus: this.drums });
-      if (S.bass[i] !== null) this.bass(t, S.bass[i] + (S.roots ? S.roots[chord] : chord === 2 && this.style === 'dad' ? 5 : 0));
-    }
-    const ch = S.chords[chord];
-    if (this.style === 'dad' && (i === 0 || i === 6)) ch.forEach((n) => this.stab(t, n + 12, i ? 0.12 : 0.3));
-    if (this.style === 'trap' && i === 0) ch.forEach((n) => this.choir(t, n, this.stepDur * 15));
-    if (this.style === 'hyper' && i % 4 === 2) ch.forEach((n) => this.stab(t, n + 12, 0.14));
-    if (this.style === 'win' && [0, 3, 6, 10, 14].includes(i)) ch.forEach((n) => this.stab(t, n + 12, i ? 0.16 : 0.32));
-    if (B.lead) this.lead(i, t);
-    if (B.horn === i && (this.style === 'dad' || this.style === 'win')) this.airhorn(t, 0.4);
+    const S = this.S, B = this.song[this.bar] || {}, chord = (B.ch ?? this.bar) % 4, H = hitsAt(this.style, B, i, chord);
+    H.seq = this.seq.reduce((m, tr, k) => (tr.steps[i] ? m | (1 << k) : m), 0); // beat-lab tracks, one bit each
+    H.heckle = this.nag >= 3 && this.rapper && i === 14 && this.bar % 2 ? ['clip_homework', 'clip_do', 'clip_no'][this.bar % 3] : null;
+    this.events.push({ t, step: i, bar: this.bar, kick: H.kick, info: B, style: this.style, hits: H });
+    if (H.kick) this.kick(t);
+    if (H.snare) this.snare(t);
+    for (let k = 0; k < H.hat; k++) this.hat(t + (k * this.stepDur) / H.hat, H.hat > 1 ? 0.5 : i % 4 ? 0.55 : 0.9);
+    if (H.mouth) this.play('kit_hat', { t, gain: 0.3, bus: this.drums });
+    if (H.clap) this.play('kit_clap', { t, gain: 0.45, bus: this.drums });
+    if (H.bass !== null) this.bass(t, H.bass);
+    const ch = S.chords[chord], ring = { dad: i ? 0.12 : 0.3, hyper: 0.14, win: i ? 0.16 : 0.32 }[this.style];
+    if (H.stab) ch.forEach((n) => this.stab(t, n + 12, ring));
+    if (H.choir) ch.forEach((n) => this.choir(t, n, this.stepDur * 15));
+    if (H.lead !== null) this.lead(H.lead, t);
+    if (H.horn) this.airhorn(t, 0.4);
 
     // Voices are scheduled one step ahead, which leaves room for their pickups before the beat.
     if (this.fresh) { this.fresh = false; this.voxAt(this.bar, i, t, this.style, true); }
@@ -205,7 +213,7 @@ export class Engine {
       this.voxAt((this.bar + 1) % this.song.length, 0, nt, to, change);
     }
     this.seq.forEach((tr) => { if (tr.steps[i]) this.play(tr.id, { t, rate: tr.rate * (tr.id === 'inst_smeetha' ? 2 ** (S.key / 12) : 1), bus: this.pads, gain: 0.8, max: this.stepDur * 4 }); });
-    if (this.nag >= 3 && this.rapper && i === 14 && this.bar % 2) this.play(['clip_homework', 'clip_do', 'clip_no'][this.bar % 3], { t, rate: 1.5, gain: 0.5, bus: this.pads, max: 0.4 });
+    if (H.heckle) this.play(H.heckle, { t, rate: 1.5, gain: 0.5, bus: this.pads, max: 0.4 });
   }
 
   // Song voices for one step. `resume` picks up the second bar of a two-bar line after a seek or style change.
@@ -288,6 +296,7 @@ export class Engine {
   }
   pad(id, mode = 'plain') {
     const t = this.quantized(), d = this.stepDur;
+    this.emit('pad', { id, mode, t, steps: mode === 'chop' ? [0, 1, 2, 3, 4, 6, 8] : mode === 'stairs' ? [0, 2, 4, 6, 8, 10, 12, 14] : [0] }); // steps: 16ths after t
     if (mode === 'chop') { [0, 1, 2, 3, 4, 6].forEach((k) => this.play(id, { t: t + k * d, max: k < 4 ? d : d * 2 })); this.play(id, { t: t + 8 * d }); return; }
     const o = { t }; if (mode === 'chip') o.rate = 1.7; if (mode === 'monster') o.rate = 0.6; if (mode === 'reverse') o.reverse = true;
     if (mode === 'scratch') { o.scratch = true; o.rate = this.S.bpm / BASE_BPM; }
@@ -336,7 +345,7 @@ export class Engine {
   stab(t, n, d) { const q = this.ctx.createBiquadFilter(); q.type = 'lowpass'; q.frequency.value = { hyper: 6000, win: 4200 }[this.style] || 1900; q.connect(this.env(this.synth, t, 0.22, d)); this.osc('sawtooth', this.hz(n), t, d, q); this.osc('sawtooth', this.hz(n) * 1.008, t, d, q); }
   // The long "Smeethaaaa", tuned to 2 x rootHz and seamlessly looped, so it plays like a keyboard.
   choir(t, n, d) { this.play('inst_smeetha', { t, rate: 2 ** ((this.S.key + n) / 12), gain: 0.45, bus: this.synth, max: d }); }
-  lead(i, t) { const m = [0, null, 3, null, 7, null, 12, 10, null, 7, null, 3, 5, null, 3, null][i]; if (m !== null) this.play('inst_smeetha', { t, rate: 2 ** ((this.S.key + m + 12) / 12), gain: 0.7, bus: this.synth, max: this.stepDur * 1.8 }); }
+  lead(m, t) { this.play('inst_smeetha', { t, rate: 2 ** ((this.S.key + m + 12) / 12), gain: 0.7, bus: this.synth, max: this.stepDur * 1.8 }); }
 
   airhorn(t = 0, gain = 0.7) { return this.play('fx_airhorn', { t, gain, rate: 2 ** (this.S.key / 12) }); }
   // Dancehall air horn, synthesised once into a buffer so every pad mode works on it too.

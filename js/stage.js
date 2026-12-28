@@ -1,8 +1,11 @@
 // Pixel stage. Owns the <canvas id="screen"> (96x96, scaled up with image-rendering: pixelated).
-// Contract with app.js: createStage(canvas, engine) -> { flash(), confetti(frames), setVictory(on) }.
+// Contract with app.js: createStage(canvas, engine) -> { flash(), confetti(frames), setVictory(on), setSkin(name), say(voiceId) }.
 // Pipeline: scenes are drawn in grey on a hidden 96x96 canvas, then ordered-dithered to a 4-ink palette.
 // Preview without sound: ?stagedemo=1 cycles every scene; ?stagedemo=Hook (or idle, Victory, ...) holds one; ?stagedemo=postcards holds the postcard set; &nag=0-4.
-// ?skin=icons adds the lyric icon shelf (icons/, built by tools/build_iconset.py); ?skin=icons&stagedemo=AI Dad raps walks through the rap lines, &line=12 holds one.
+// ?skin=icons adds the band rail and the lyric icons (icons/, built by tools/build_iconset.py). There a held scene plays the real bars of that section
+// (?skin=icons&stagedemo=Hook, Family, Dad sings, Victory...); &line=12 holds one rap line, or that bar of another section; &say=n1 shows a nag slip; &pad=clip_do a pad hit.
+import { hitsAt } from './engine.js?v=14';
+import { SONG, VICTORY } from './song.js?v=14';
 const N = 96, TAU = Math.PI * 2;
 const RAMP = {
   dad: [[29, 42, 91], [210, 35, 31], [247, 196, 72], [255, 246, 207]],
@@ -19,10 +22,18 @@ const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
 const mod = (v, n) => ((v % n) + n) % n;
 const hash = (n) => mod(Math.sin(n * 127.1) * 43758.5453, 1);
 
-function query(name) { // own URL first, then the preview frame's URL
+export function query(name) { // own URL first, then the preview frame's URL
   const own = new URLSearchParams(location.search).get(name);
   if (own) return own;
   try { return new URLSearchParams(window.parent.location.search).get(name); } catch { return null; }
+}
+
+// An icon on its own little paper tile, in one style's inks: lightest for paper, darkest for the rim. Used on pads, beat-lab tracks and the mood line.
+export function sticker(canvas, art, style) {
+  canvas.hidden = !art; if (!art) return;
+  const c = canvas.getContext('2d'), ramp = RAMP[style] || RAMP.dad, dot = (x, y, w, h, i) => { c.fillStyle = `rgb(${ramp[i]})`; c.fillRect(x, y, w, h); };
+  canvas.width = canvas.height = 20; dot(1, 0, 18, 20, 0); dot(0, 1, 20, 18, 0); dot(1, 1, 18, 18, 3);
+  for (let i = 0; i < 256; i++) if (art[i] !== '.') dot(2 + i % 16, 2 + (i >> 4), 1, 1, 'KRYC'.indexOf(art[i]));
 }
 
 export function createStage(canvas, E) {
@@ -49,8 +60,8 @@ export function createStage(canvas, E) {
   let sec = 'Intro', secBeat = 0, secFrom = 0, voice = 0, peak = 90, mouth = 0, nag = 0, style = 'dad', live = false, demoStep = -1, entry = null;
 
   // ---------- beat clock ----------
-  function onStep({ step, bar: b, kick: k, info }) {
-    const now = performance.now() / 1000, gap = now - stepAt;
+  function onStep(ev) {
+    const { step, bar: b, kick: k, info } = ev, now = performance.now() / 1000, gap = now - stepAt;
     if (gap > 0.05 && gap < 0.4) stepDur += (gap - stepDur) * 0.15;
     if (step <= stepNo || gap > 1.5) bars++;
     stepAt = now; stepNo = step; bar = b; entry = info;
@@ -58,6 +69,7 @@ export function createStage(canvas, E) {
     if (step === 4 || step === 12) snapAt = now;
     const s = info?.sec || 'Dad sings';
     if (s !== sec || (gap > 1.5 && !demo)) { sec = s; secFrom = bars * 4 + step / 4; if (!demo || demo === '1') wipeAt = now; }
+    if (icons) hear(ev, now);
   }
   E.on('step', onStep);
   function runDemo(now) {
@@ -67,12 +79,22 @@ export function createStage(canvas, E) {
     while (demoStep < want) {
       const n = ++demoStep, b = Math.floor(n / 16), s = n % 16;
       const name = demo === '1' ? DEMO[Math.floor(b / 2) % DEMO.length] : demo;
-      onStep({ step: s, bar: b, kick: name !== 'Breakdown' && [0, 3, 6, 10].includes(s), info: demoInfo(name, b) });
+      const part = icons && sheet && demoBars(name);
+      if (!part?.length) { onStep({ step: s, bar: b, kick: name !== 'Breakdown' && [0, 3, 6, 10].includes(s), info: { sec: name } }); continue; }
+      E.song = part; const k = b % part.length, B = part[k], st = name === 'Victory' ? 'win' : style, hits = hitsAt(st, B, s, B.ch), ev = { step: s, bar: k, kick: hits.kick, info: B, style: st, hits };
+      if (slip.cues && now < slip.end) onStep(ev); else E.emit('step', ev); // through the engine, so app.js runs the lyric as in a real song
+      if (demoSay && now > slip.end + 2) { say(demoSay); const l = document.getElementById('lyric'); if (l && files?.[demoSay]) { l.textContent = files[demoSay].text; l.classList.toggle('long', l.textContent.length > 38); } }
+      if (demoPad && s % 8 === 0) E.emit('pad', { id: demoPad, steps: [0] });
     }
     for (let i = 0; i < 160; i++) freq[i] = clamp(0.35 + 0.3 * Math.sin(i * 0.4 + now * 5) + 0.25 * kick) * 230 * (1 - i / 260);
   }
   const demoLine = clamp(+query('line') || 0, 0, 24);
-  const demoInfo = (name, b) => (icons && name === 'AI Dad raps' ? { sec: name, vox: [{ id: `r${demoLine || (b % 24) + 1}` }] } : { sec: name });
+  const demoSay = query('say'), demoPad = query('pad'), demoCache = {};
+  function demoBars(name) { // the real bars of a section; `line` holds one rap line, or one bar of another section
+    if (demoCache[name]) return demoCache[name];
+    const all = (name === 'Victory' ? VICTORY : SONG).filter((b) => b.sec === name), i = name === 'AI Dad raps' ? all.findIndex((b) => b.vox[0]?.id === `r${demoLine}`) : demoLine - 1;
+    return (demoCache[name] = all[i] ? all.slice(i, i + (all[i + 1]?.cont ? 2 : 1)) : all);
+  }
   function listen() {
     if (demo) voice = Math.abs(Math.sin(t * 9) * Math.sin(t * 2.3));
     else if (live && E.analyser) {
@@ -369,67 +391,167 @@ export function createStage(canvas, E) {
     if (nag >= 3.5) for (let i = 0; i < 2; i++) { const o = hop(i / 2) * 9; at(i ? 98 - o : -2 + o, 38 + i * 8, 0.6); sprite(bigDad, hop(i / 2) * 8, 0, i ? -2 : 2); }
   }
 
-  // ---------- icon shelf (?skin=icons): this line's icons wait as pencil outlines and are inked when their word is sung ----------
-  const icons = query('skin') === 'icons', cells = {}, cueCache = {}, shelf = { row: 46, top: 11, gap: 32 };
-  let sheet = null, cueMap = {}, files = null, line = null, lineBar = 0, lineAt = 0, cueBar = -1, dim = 0;
+  // ---------- icon skin: a band rail on top, and a shelf where this line's icons wait in pencil and are inked when their word is sung ----------
+  const cells = {}, cueCache = {}, railCell = {}, shelf = { row: 46, top: 11, gap: 32, wide: 96, max: 5, rail: true };
+  const SLOTS = ['kick', 'snare', 'hat', 'bass', 'extra'], CLAPS = ['kick', 'snare', 'hat', 'clap', 'bass', 'extra'];
+  const FX = { fx_scratch: ['scratch', 1.2], fx_crowd: ['crowd', 3.2], riser: ['riser', 2.6] }; // seconds on the rail's last slot
+  const hitAt = { kick: -9, snare: -9, hat: -9, clap: -9, bass: -9, lead: -9, horn: -9, scratch: -9, crowd: -9, riser: -9 };
+  const slip = { cues: null, at: 0, end: -9 }, pops = Array.from({ length: 3 }, () => ({ c: null, at: -9, steps: [0] })), pile = [];
+  let icons = false, atlas = null, sheet = null, files = null, loading = null, dim = 0, winning = false;
+  let line = null, lineBar = 0, lineBars = 0, cueBar = -1, cueBars = -1, rest = [], restBars = -1, popNo = 0, pileBar = 0, sweepAt = 0, landAt = -9;
+  let ancAt = 0, ancStep = 0, kitStyle = 'dad', drumsOn = true, leadOn = false, leadUp = 0, extra = 'lead', extraEnd = -9;
   const plain = (w) => w.toLowerCase().replace(/[^a-z0-9]/g, ''); // same rule as tools/build_iconset.py
-  function bake(atlas) { // one row of inked cells, one row of pencilled ones, in the stage's greys
-    const names = Object.keys(atlas.icons), W = names.length * 16, c = document.createElement('canvas'); c.width = W; c.height = 32;
+  const cell = (name) => (cells[name] >= 0 ? { x: cells[name], x2: cells[name + '/2'] ?? cells[name] } : null);
+  function bake(a) { // one row of inked cells, one row of pencilled ones, in the stage's greys
+    const names = Object.keys(a.icons), W = names.length * 16, c = document.createElement('canvas'); c.width = W; c.height = 32;
     const cg = c.getContext('2d', { willReadFrequently: true }), im = cg.createImageData(W, 32), GREY = { K: 32, R: 96, Y: 160, C: 224 };
     names.forEach((name, n) => {
-      const a = atlas.icons[name], ink = (x, y) => (x < 0 || y < 0 || x > 15 || y > 15 ? '.' : a[y * 16 + x]); cells[name] = n * 16;
+      const art = a.icons[name], ink = (x, y) => (x < 0 || y < 0 || x > 15 || y > 15 ? '.' : art[y * 16 + x]); cells[name] = n * 16;
       const dot = (x, y, v) => { const o = (y * W + n * 16 + x) * 4; im.data[o] = im.data[o + 1] = im.data[o + 2] = v; im.data[o + 3] = 255; };
       for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
         const k = ink(x, y); if (k === '.') continue; dot(x, y, GREY[k]);
-        const rim = [ink(x - 1, y), ink(x + 1, y), ink(x, y - 1), ink(x, y + 1)].includes('.');
+        const rim = ink(x - 1, y) === '.' || ink(x + 1, y) === '.' || ink(x, y - 1) === '.' || ink(x, y + 1) === '.';
         dot(x, y + 16, rim ? 176 : k === 'K' ? 112 : 32);
       }
     });
-    cg.putImageData(im, 0, 0); cueMap = atlas.lines; sheet = c;
+    cg.putImageData(im, 0, 0); for (const k in a.rail) railCell[k] = cell(a.rail[k]);
+    atlas = a; sheet = c;
   }
-  function cuesFor(id) { // worked out once per line; without measured words they are spread over 16ths 2 to 12
+  // Worked out once per voice, in 16ths of the 92 BPM grid from the voice's start (spoken `free` lines too: tools/build_audio.py free_words).
+  // Without measured words they are spread over 16ths 2 to 12.
+  function cuesFor(id) {
     if (cueCache[id]) return cueCache[id];
-    const f = E.meta?.[id]?.text ? E.meta[id] : files?.[id]; if (!cueMap[id] || !f?.text) return null;
-    const said = f.text.split(/\s+/), gap = 10 / Math.max(1, said.length - 1), words = f.words?.length ? f.words : said.map((w, i) => [w, 2 + i * gap, gap]);
-    const cues = cueMap[id].map((c) => {
-      const [on, nth] = (c.on || '').split('#'), w = words.filter((q) => plain(q[0]) === plain(on))[(nth || 1) - 1], name = c.icon + (c.mod ? '+' + c.mod : '');
-      return { start: c.at ?? w?.[1], hold: c.hold || clamp(w?.[2] || 0, 2, 6), x: cells[name], x2: cells[name + '/2'] ?? cells[name] };
+    const list = atlas.lines?.[id] || atlas.clips?.[id], f = E.meta?.[id] || files?.[id]; if (!list || !f) return null;
+    const said = (f.text || '').split(/\s+/), gap = 10 / Math.max(1, said.length - 1), words = f.words?.length ? f.words : said.map((w, i) => [w, 2 + i * gap, gap]);
+    const cues = list.map((c) => {
+      const [on, nth] = (c.on || '').split('#'), w = on && words.filter((q) => plain(q[0]) === plain(on))[(nth || 1) - 1];
+      return { start: c.at ?? (w ? w[1] : -1), hold: c.hold || clamp(w?.[2] || 0, 2, 6), ...cell(c.icon + (c.mod ? '+' + c.mod : '')) };
     }).filter((c) => c.start >= 0 && c.x >= 0).sort((a, b) => a.start - b.start);
     return (cueCache[id] = cues);
   }
-  function pickLine() { // once per bar
-    cueBar = bar; if (entry?.cont && line) return;
-    line = null; if (!E.rapper && !demo) return;
-    for (const v of entry?.vox || []) if ((line = cuesFor(v.id))) {
-      lineBar = bar; lineAt = v.at || 0;
-      if (demo && files?.[v.id]) document.getElementById('lyric').textContent = files[v.id].text; // app.js does this in a real song
-      return;
+  function pickLine(now) { // once per bar: every cue of every voice that starts in it, on one shelf
+    cueBar = bar; cueBars = bars;
+    if (entry?.cont && line && lineBar === bar - 1 && lineBars === bars - 1) return; // second half of a two-bar line
+    if (winning) stack(now);
+    const song = E.song, base = entry?.cont && bar ? bar - 1 : bar, long = song[base + 1]?.cont ? 2 : 1, all = [];
+    lineBar = base; lineBars = bars - (bar - base);
+    if (restBars === lineBars) all.push(...rest); // a voice that ran over the bar line
+    if (E.rapper) for (const v of (base === bar ? entry : song[base])?.vox || []) for (const c of cuesFor(v.id) || []) if (!v.max || c.start < v.max) all.push({ ...c, start: c.start + (v.at || 0) });
+    all.sort((a, b) => a.start - b.start);
+    rest = all.filter((c) => c.start >= long * 16).map((c) => ({ ...c, start: c.start - long * 16 })); restBars = lineBars + long;
+    line = all.filter((c) => c.start < long * 16); if (!line.length) { line = null; return; }
+    line.forEach((c, i) => { c.page = Math.floor(i / shelf.max); c.i = i % shelf.max; c.n = Math.min(shelf.max, line.length - c.page * shelf.max); }); // more cues than slots: the shelf turns a page
+  }
+  const slotX = (c) => Math.round(48 + (c.i - (c.n - 1) / 2) * Math.min(shelf.gap, Math.floor(shelf.wide / c.n)));
+  const stamp = (c, two, wait, x, y, s) => g.drawImage(sheet, two ? c.x2 : c.x, wait ? 16 : 0, 16, 16, x - s / 2, y, s, s);
+  function sparks(x, y, age) { at(x, y); for (let k = 0; k < 8; k++) { const q = (k + 0.5) * TAU / 8, d = 17 + age * 12; P(Math.cos(q) * d - 1, Math.sin(q) * d - 1, 2, 2, 3); } }
+
+  // Victory: nothing is wiped. Inked icons fall onto a heap that is swept away when the remix starts over.
+  function stack(now) {
+    if (bar < pileBar && pile.length) { if (calm) pile.length = 0; else sweepAt = now; line = null; }
+    pileBar = bar; if (!line) return;
+    line.forEach((c, i) => {
+      let k = pile.length, n = Math.floor((shelf.wide - 16) / 11) + 1, layer = 0; if (k >= 30) return;
+      while (k >= n && n > 2) { k -= n--; layer++; }
+      const side = n % 2 ? (k % 2 ? 1 : -1) * Math.ceil(k / 2) : (k % 2 ? -1 : 1) * (Math.floor(k / 2) + 0.5); // from the middle outwards
+      pile.push({ x: c.x, from: slotX(c), to: Math.round(48 + side * 11), up: layer * 7, at: now + i * 0.08 }); landAt = now + 0.35 + i * 0.08;
+    });
+  }
+  function drawPile(now) {
+    if (!winning) { pile.length = 0; sweepAt = 0; return; }
+    const gone = sweepAt ? (now - sweepAt) * 220 : 0; if (gone > 110) { pile.length = 0; sweepAt = 0; }
+    const dent = !calm && now > landAt && now - landAt < 0.15 ? 1 : 0;
+    for (const p of pile) {
+      const q = calm ? 1 : clamp((now - p.at) / 0.35), y = shelf.row - 16 - p.up * q * q - (1 - q) * 6 * q + (p.up && q === 1 ? dent * 2 : 0);
+      stamp(p, false, false, Math.round(p.from + (p.to - p.from) * q + gone), Math.round(y), 16);
+    }
+  }
+
+  function hear({ step, t: due, info, style: st, hits }, now) { // runs inside the audio scheduler: store numbers, nothing else
+    ancStep = step; ancAt = due && E.ctx ? now - (E.ctx.currentTime - due) - E.swing(step) + (E.ctx.outputLatency || 0) : now;
+    if (!hits) return;
+    kitStyle = st; drumsOn = info?.drums !== 0; leadOn = !!info?.lead;
+    if (hits.kick) hitAt.kick = now; if (hits.snare) hitAt.snare = now; if (hits.hat) hitAt.hat = now; if (hits.clap) hitAt.clap = now; if (hits.bass !== null) hitAt.bass = now;
+    if (hits.lead !== null) { hitAt.lead = now; leadUp = hits.lead; }
+    if (E.rapper && info?.vox) for (const v of info.vox) if (FX[v.id] && (v.at || 0) === step) { [extra] = FX[v.id]; extraEnd = now + FX[v.id][1]; hitAt[extra] = now; }
+    if (hits.horn) { extra = 'horn'; extraEnd = now + 1.2; hitAt.horn = now; }
+  }
+  function drawRail(now) {
+    if (!shelf.rail || !atlas.rail) return;
+    const slots = kitStyle === 'hyper' || kitStyle === 'win' ? CLAPS : SLOTS, n = slots.length, gap = Math.min(19, shelf.wide / n), fx = now < extraEnd && railCell[extra];
+    g.globalAlpha = 0.75; g.fillStyle = TONE[0]; g.fillRect(0, 0, N, shelf.top + 20); g.globalAlpha = 1;
+    for (let i = 0; i < n; i++) {
+      const last = slots[i] === 'extra', k = last ? (fx ? extra : 'lead') : slots[i], c = railCell[k]; if (!c) continue;
+      const age = now - hitAt[k], hit = age >= 0 && age < 0.13, high = k === 'hat' ? 1 : k === 'lead' ? 1 + leadUp / 4 : 3; // the hi-hat only nods
+      const two = last && fx ? (calm ? hit : Math.floor(now * 6) % 2) : hit;
+      stamp(c, two, last ? !(fx || leadOn) : !drumsOn, Math.round(48 + (i - (n - 1) / 2) * gap), shelf.top + 4 - (hit && !calm ? Math.round(high * (1 - age / 0.2)) : 0), 16);
     }
   }
   function drawShelf(now) {
-    if (!live) { line = null; cueBar = -1; } else if (bar !== cueBar) pickLine();
-    dim += ((line ? 0.7 : 0) - dim) * Math.min(1, dt * (line ? 9 : 2)); // the scene steps back behind the icons
-    if (dim > 0.02) { g.globalAlpha = dim; g.fillStyle = TONE[0]; g.fillRect(0, 0, N, N); g.globalAlpha = 1; }
-    if (!line) return;
-    const n = line.length, { row, top, gap } = shelf, pos = (bar - lineBar) * 16 + stepNo + clamp((now - stepAt) / stepDur) - lineAt;
-    at(48, row); P(-gap * n / 2, 0, gap * n, 2, 0); P(-gap * n / 2 + 1, 0, gap * n - 2, 1, 2);
-    for (let i = 0; i < n; i++) {
-      const c = line[i], age = (pos - c.start) / c.hold, pop = !calm && age >= 0 && age < 1, s = pop ? 32 : 16;
-      const x = Math.round(48 + (i - (n - 1) / 2) * gap) + (!calm && nag >= 3 ? Math.round(Math.sin(now * 40 + i * 2)) : 0);
-      const y = Math.max(top, row - s - (pop ? Math.round(Math.max(0, 1 - age * 3) * 4) : 0));
-      if (pop && age < 0.6) { at(x, y + 16); for (let k = 0; k < 8; k++) { const q = (k + 0.5) * TAU / 8, d = 17 + age * 12; P(Math.cos(q) * d - 1, Math.sin(q) * d - 1, 2, 2, 3); } }
-      g.drawImage(sheet, pop && Math.floor(pos - c.start) % 2 ? c.x2 : c.x, age >= 0 ? 0 : 16, 16, 16, x - s / 2, y, s, s);
+    const { row, top } = shelf, pos = (bars - lineBars) * 16 + ancStep + clamp((now + 0.03 - ancAt) / E.stepDur, -4, 2); // one frame early beats one frame late
+    let page = 0; for (const c of line) if (!c.i && c.page && pos >= c.start - 2) page = c.page;
+    const { n } = line[page * shelf.max], w = Math.min(shelf.gap, Math.floor(shelf.wide / n)) * n;
+    at(48, row); P(-w / 2, 0, w, 2, 0); P(-w / 2 + 1, 0, w - 2, 1, 2);
+    for (let pass = 0; pass < 2; pass++) for (const c of line) { // the popping icon goes on top of its neighbours
+      if (c.page !== page) continue;
+      const age = (pos - c.start) / c.hold, pop = !calm && age >= 0 && age < 1; if (pop !== !!pass) continue;
+      const s = pop ? 32 : 16, x = slotX(c) + (!calm && nag >= 3 && ph < 0.25 ? (c.i % 2 ? 1 : -1) : 0), y = Math.max(top, row - s - (pop ? Math.round(Math.max(0, 1 - age * 3) * 4) : 0));
+      if (winning && !pop) { at(x, y); P(-9, -1, 18, 17, 0); } // keeps the waiting icon clear of the heap behind it
+      if (pop && age < 0.6) sparks(x, y + 16, age);
+      stamp(c, pop && Math.floor(pos - c.start) % 2, age < 0, x, y, s);
     }
   }
-  if (icons) {
+  function drawSlip(now) { // a nag: paper over the shelf, its icons appear as their words are spoken (plain seconds, off the grid)
+    const { row } = shelf, cues = slip.cues, n = cues.length, w = Math.min(88, shelf.wide - 4), away = calm ? 0 : Math.max(1 - (now - slip.at) * 6, 1 - (slip.end - now) * 6, 0), y = row + 1 - Math.round(away * 60);
+    at(48, y); P(-w / 2 - 1, -23, w + 2, 25, 0); P(-w / 2, -22, w, 23, 3); P(-w / 2, -3, w, 1, 2); P(-w / 2 + 4, -22, 1, 23, 1);
+    for (let i = 0; i < n; i++) {
+      const c = cues[i], age = (now - slip.at) * 92 / 15 - c.start, x = Math.round(50 + (i - (n - 1) / 2) * Math.min(28, w / n)), pop = !calm && age < 2;
+      if (age < 0) { at(x, y); P(-1, -10, 3, 2, 1.5); } else stamp(c, pop && Math.floor(age * 2) % 2, false, x, y - 3 - (pop ? 32 : 16), pop ? 32 : 16);
+    }
+  }
+  function drawPops(now) { // a pad was hit: its icon jumps up, again for every chop
+    for (let i = 0; i < pops.length; i++) {
+      const p = pops[i], end = p.at + p.steps[p.steps.length - 1] * E.stepDur + 0.5; if (!p.c || now < p.at || now > end) continue;
+      let from = p.at; for (const k of p.steps) if (p.at + k * E.stepDur <= now) from = p.at + k * E.stepDur;
+      const age = (now - from) / 0.5; if (!calm && age < 0.5) sparks(24 + i * 24, shelf.row - 16, age);
+      stamp(p.c, !calm && Math.floor(age * 4) % 2, false, 24 + i * 24, shelf.row - 32 - (calm ? 0 : Math.round(Math.max(0, 1 - age * 3) * 4)), 32);
+    }
+  }
+  function drawIcons(now) {
+    if (!live) { line = null; cueBar = -1; } else if (bar !== cueBar || bars !== cueBars) pickLine(now);
+    const note = slip.cues && now < slip.end;
+    dim += ((line || note ? 0.7 : 0) - dim) * Math.min(1, dt * (line || note ? 9 : 2)); // the scene steps back behind the icons
+    if (dim > 0.02) { g.globalAlpha = dim; g.fillStyle = TONE[0]; g.fillRect(0, 0, N, N); g.globalAlpha = 1; }
+    drawPile(now);
+    if (pile.length && dim > 0.02) { g.globalAlpha = dim * 0.7; g.fillStyle = TONE[0]; g.fillRect(0, 0, N, shelf.row); g.globalAlpha = 1; } // the heap stays a step behind the line being sung
+    if (live) drawRail(now);
+    if (note) drawSlip(now); else if (line) drawShelf(now); // song words wait until the slip has gone
+    drawPops(now);
+  }
+  function say(id) {
+    if (!icons || !sheet) return;
+    const cues = cuesFor(id), dur = (E.meta?.[id] || files?.[id])?.dur; if (!cues?.length || !dur) return;
+    slip.cues = cues; slip.at = performance.now() / 1000; slip.end = slip.at + dur + 0.2;
+  }
+  E.on('state', () => { slip.cues = null; rest = []; });
+  E.on('pad', ({ id, t: due, steps }) => {
+    const c = icons && sheet && cell(atlas.pads?.[id]); if (!c) return;
+    const p = pops[popNo++ % pops.length]; p.c = c; p.steps = steps; p.at = performance.now() / 1000 + (due && E.ctx ? Math.max(0, due - E.ctx.currentTime) : 0);
+  });
+  function fit() { // stand the shelf on the lyric, whatever the screen shape; runs only when a size changes
+    const lyric = document.querySelector('.lyricbox'), w = canvas.clientWidth, h = canvas.clientHeight, s = Math.max(w, h) / N; if (!s) return;
+    shelf.top = Math.ceil((N - h / s) / 2); shelf.wide = Math.min(N, Math.floor(w / s)); shelf.gap = Math.min(32, Math.floor(shelf.wide / 3)); shelf.max = clamp(Math.floor(shelf.wide / 18), 3, 5);
+    shelf.rail = h / s > 60; // the short stage on the Pads and Beat lab tabs has room for the shelf only
+    shelf.row = clamp(Math.floor(shelf.top + (lyric ? lyric.offsetTop : h * 0.6) / s) - 3, shelf.top + 17, 58);
+  }
+  function loadIcons() { // once, the first time the skin is chosen; the song never waits for it
     const get = (url) => fetch(url, { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(`${url}: ${r.status}`); return r.json(); });
-    (demo ? get('audio/manifest.json').then((m) => { files = m.files; }) : Promise.resolve()).then(() => get('icons/atlas.json')).then(bake).catch((e) => console.warn('icon shelf off:', e));
-    const lyric = document.querySelector('.lyricbox'), fit = () => { // stand the shelf on the lyric, whatever the screen shape; runs only when a size changes
-      const w = canvas.clientWidth, h = canvas.clientHeight, s = Math.max(w, h) / N; if (!s) return;
-      shelf.top = Math.ceil((N - h / s) / 2); shelf.gap = Math.min(32, Math.floor(w / s / 3));
-      shelf.row = clamp(Math.floor(shelf.top + (lyric ? lyric.offsetTop : h * 0.6) / s) - 3, shelf.top + 17, 58);
-    };
-    if (window.ResizeObserver) { const ro = new ResizeObserver(fit); ro.observe(canvas); if (lyric) ro.observe(lyric); } else fit();
+    if (window.ResizeObserver) { const ro = new ResizeObserver(fit); ro.observe(canvas); ro.observe(document.querySelector('.lyricbox') || canvas); } else fit();
+    return (demo ? get('audio/manifest.json').then((m) => { files = m.files; }) : Promise.resolve()).then(() => get('icons/atlas.json')).then(bake).catch((e) => { loading = null; console.warn('icon skin off:', e); });
+  }
+  function setSkin(name) { // resolves to the atlas (null if it could not load), so app.js can paint its stickers from it
+    icons = name === 'icons'; line = null; cueBar = -1; slip.cues = null; pile.length = 0; dim = 0;
+    return icons ? (loading ||= loadIcons()).then(() => atlas) : Promise.resolve(null);
   }
 
   // ---------- frame ----------
@@ -447,8 +569,8 @@ export function createStage(canvas, E) {
     kick = Math.exp((kickAt - now) * 8); snap = Math.exp((snapAt - now) * 7); flash = Math.exp((flashAt - now) * 9); wipe = calm ? 0 : clamp(1 - (now - wipeAt) * 3); listen();
 
     (won ? SCENES.Victory : !live ? SCENES.idle : SCENES[sec] || SCENES['Dad sings'])();
-    if (live && !won && !line) chaos();
-    if (sheet) drawShelf(now);
+    winning = won;
+    if (icons && sheet) drawIcons(now); else if (live && !won) chaos();
 
     const alarm = !calm && live && nag >= 3 && Math.floor(beat / 2) % 2, ink = inks[won ? 'win' : alarm ? 'alarm' : style] || inks.dad, src = g.getImageData(0, 0, N, N).data;
     const amp = calm || !live ? 0 : kick * (sec === 'Hook' ? 1.5 : 0.4) + kick * Math.max(0, nag - 1) * 1.1;
@@ -479,5 +601,6 @@ export function createStage(canvas, E) {
     flash() { const n = performance.now() / 1000; if (n - flashAt > 0.4) flashAt = n; }, // never more than 3 flashes a second
     confetti(n = 240) { party = Math.max(party, n); },
     setVictory(on) { if (on && !victory) { wipeAt = performance.now() / 1000; party = Math.max(party, 90); } victory = !!on; },
+    setSkin, say,
   };
 }

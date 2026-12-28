@@ -46,15 +46,22 @@ def plain(word):  # same rule as plain() in stage.js
     return re.sub(r"[^a-z0-9]", "", word.lower())
 
 
-def check_map(lines, icons):
-    files = json.loads((ROOT / "audio/manifest.json").read_text(encoding="utf8"))["files"]
-    used = {}
+def check_icon(where, cue, icons, used):
+    for need in [cue["icon"]] + ([f'mod-{cue["mod"]}'] if "mod" in cue else []):
+        if need not in icons:
+            errors.append(f"map {where}: no icon called {need}")
+    used[cue["icon"], cue.get("mod")] = 1
+
+
+def check_map(lines, icons, files, used):
     for i in range(1, 25):
         if f"r{i}" not in lines:
             errors.append(f"map: r{i} has no icons")
     for id, cues in lines.items():
-        text = files.get(id, {}).get("text", "")
-        words = [plain(w) for w in text.split()]
+        said = [w[0] for w in files.get(id, {}).get("words") or []]
+        text, words = " ".join(said), [plain(w) for w in said]
+        if not words:
+            errors.append(f"map {id}: no word list in the manifest")
         if not 1 <= len(cues) <= 3:
             errors.append(f"map {id}: {len(cues)} cues, wants 1 to 3")
         for c in cues:
@@ -65,11 +72,27 @@ def check_map(lines, icons):
                     errors.append(f'map {id}: "{c["on"]}" is in "{text}" {hits} times')
             elif "at" not in c:
                 errors.append(f"map {id}: a cue needs `on` or `at`")
-            for need in [c["icon"]] + ([f'mod-{c["mod"]}'] if "mod" in c else []):
-                if need not in icons:
-                    errors.append(f"map {id}: no icon called {need}")
-            used[c["icon"], c.get("mod")] = 1
-    return used
+            check_icon(id, c, icons, used)
+
+
+def check_rest(rest, icons, files, used):
+    """clips are cues at fixed 16ths; rail, pads and tracks name one icon each; moods is a list, calm to eruption."""
+    for id, cues in rest["clips"].items():
+        if id not in files:
+            errors.append(f"clips: {id} is not in the manifest")
+        if not 1 <= len(cues) <= 3 or any(not isinstance(c.get("at"), (int, float)) or c["at"] < 0 for c in cues):
+            errors.append(f"clips {id}: wants 1 to 3 cues, each with an `at` of 0 or more")
+        for c in cues:
+            check_icon(f"clips {id}", c, icons, used)
+    for part in ("rail", "pads", "tracks"):
+        for id, name in rest[part].items():
+            if part != "rail" and id not in files and id != "fx_airhorn":  # the air horn is synthesised in the browser
+                errors.append(f"{part}: {id} is not in the manifest")
+            check_icon(f"{part} {id}", {"icon": name}, icons, used)
+    if len(rest["moods"]) != 5:
+        errors.append("moods: wants 5 icons")
+    for name in rest["moods"]:
+        check_icon("moods", {"icon": name}, icons, used)
 
 
 def paint(im, cells, x, y, s, inks):
@@ -94,8 +117,12 @@ def contact(icons):
 
 
 icons = read_icons()
-lines = json.loads((ICONS / "map.json").read_text(encoding="utf8"))["lines"]
-used = check_map(lines, icons)
+cue_map = json.loads((ICONS / "map.json").read_text(encoding="utf8"))
+lines, rest = cue_map["lines"], {k: cue_map[k] for k in ("clips", "rail", "pads", "tracks", "moods")}
+files = json.loads((ROOT / "audio/manifest.json").read_text(encoding="utf8"))["files"]
+used = {}
+check_map(lines, icons, files, used)
+check_rest(rest, icons, files, used)
 if errors:
     sys.exit("\n".join(errors))
 for name, mod in list(used):  # overlays are baked in, so the page only ever copies one cell
@@ -105,7 +132,7 @@ for name, mod in list(used):  # overlays are baked in, so the page only ever cop
                 icons[f"{name}+{mod}{f}"] = "".join(b if b != "." else a for a, b in zip(icons[name + f], icons[f"mod-{mod}"]))
 contact(icons)
 spare = [n for n in icons if not re.search(r"[+/]|^mod-", n) and n not in {u[0] for u in used}]
-out = {"lines": lines, "icons": {k: v for k, v in icons.items() if not k.startswith("mod-")}}
+out = {"lines": lines, "icons": {k: v for k, v in icons.items() if not k.startswith("mod-")}, **rest}
 (ICONS / "atlas.json").write_text(json.dumps(out, separators=(",", ":")), encoding="utf8")
 drawn = [n for n in icons if not re.search(r"[+/]|^mod-", n)]
 print(f"{len(drawn)} icons, {len(lines)} lines, atlas {(ICONS / 'atlas.json').stat().st_size // 1024} KB", f"unused: {spare}" if spare else "")
