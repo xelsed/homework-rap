@@ -191,12 +191,14 @@ W = words["Minisong.m4a"]["words"]
 assert sum(n for _, n, _ in SUNG) == len(W), (sum(n for _, n, _ in SUNG), len(W))
 
 
+IN_APP = {"m1", "m2", "m3", "m4", "m12", "q1", "v_smitha"}   # sung lines the song, the remix or a demo plays
 def sung(id, x, text, steps):
     x = dsp.polish(dsp.fade(x, 0.01, 0.03))
     y, info = dsp.snap(x, STEP, steps)
-    put(id, y, text, lead=LEAD, extra=word_times(text, [int(round((g - LEAD) / STEP)) for g in info["grid"]], steps))
+    if id in IN_APP:                                   # the other sung lines only feed the chopped verse
+        put(id, y, text, lead=LEAD, extra=word_times(text, [int(round((g - LEAD) / STEP)) for g in info["grid"]], steps))
     t, used = dsp.hard_tune(y, ROOT_HZ, bounds=[g - 0.03 for g in info["grid"]], lo=120, hi=520)
-    put(id + "_t", t, text, lead=LEAD, lazy=True)
+    if id in IN_APP: put(id + "_t", t, text, lead=LEAD, lazy=True)
     log.append(f"{id:6s} in {len(x)/SR:4.2f}s speed x{1/info['g']:.2f} start step {info['k0']} syllables {info['syl']} pinned {info['pinned']} uses {info['steps_used']:4.1f}/{steps} steps  off-grid before {dsp.grid_error_ms(np.concatenate([np.zeros(int(LEAD*SR),np.float32),x]), STEP)}ms after {dsp.grid_error_ms(y, STEP)}ms  notes {used}")
     return x, y
 
