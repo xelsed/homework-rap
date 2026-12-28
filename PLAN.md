@@ -14,6 +14,8 @@
 - [x] Engine features: key matching, victory remix, air horn, scratch, phone-speaker bass
 - [x] Silent smoke run at iPhone 12 size: no errors
 - [x] GitHub Pages link for the phone
-- [ ] Pixel-art postcards drawn from the photo subjects (turtle, truck, water taxi, trophy, robots)
+- [x] Pixel-art postcards drawn from the photo subjects (turtle, truck, water taxi, kiosk, trophy, robots)
+- [x] Mix balanced by measurement: voices about 4 dB above the band, peaks under the limiter
+- [ ] Version 3 icon skin: plan only, in plans/v3-icon-skin/
 - [ ] First listen with the sound on, once the surprise is ready: balance levels, pick better takes where needed
 - [ ] Try it on the real iPhone 12

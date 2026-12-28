@@ -548,13 +548,13 @@
   },
   "win2": {
    "src": "audio/win2.m4a",
-   "dur": 2.432,
+   "dur": 2.3467,
    "text": "Bronze today, gold tomorrow!",
    "lead": 0.14
   },
   "win2_t": {
    "src": "audio/win2_t.m4a",
-   "dur": 2.432,
+   "dur": 2.3467,
    "text": "Bronze today, gold tomorrow!",
    "lead": 0.14,
    "lazy": true

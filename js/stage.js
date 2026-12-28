@@ -1,7 +1,7 @@
 // Pixel stage. Owns the <canvas id="screen"> (96x96, scaled up with image-rendering: pixelated).
 // Contract with app.js: createStage(canvas, engine) -> { flash(), confetti(frames), setVictory(on) }.
 // Pipeline: scenes are drawn in grey on a hidden 96x96 canvas, then ordered-dithered to a 4-ink palette.
-// Preview without sound: ?stagedemo=1 cycles every scene; ?stagedemo=Hook (or idle, Victory, ...) holds one; &nag=0-4.
+// Preview without sound: ?stagedemo=1 cycles every scene; ?stagedemo=Hook (or idle, Victory, ...) holds one; ?stagedemo=postcards holds the postcard set; &nag=0-4.
 const N = 96, TAU = Math.PI * 2;
 const RAMP = {
   dad: [[29, 42, 91], [210, 35, 31], [247, 196, 72], [255, 246, 207]],
@@ -145,6 +145,105 @@ export function createStage(canvas, E) {
   }
   function pencil() { R(-9, -2, 14, 4, 2); P(-9, 0, 14, 1, 1.5); R(5, -1, 4, 2, 3); P(8, -1, 2, 2, 0); R(-12, -2, 3, 4, 1); }
 
+  // ---------- postcard sprites: things from the family snapshots, drawn from scratch ----------
+  function wheel(x, y, r, spin) { // chrome wheel, centre in local coordinates
+    const X = ox + x * sx, Y = oy + y * sy, k = r * Math.abs(sx); disc(X, Y, k, 0); disc(X, Y, k * 0.72, 3);
+    g.strokeStyle = TONE[1]; g.lineWidth = Math.max(1, k * 0.16); g.beginPath();
+    for (let i = 0; i < 5; i++) { const q = spin + (i * TAU) / 5; g.moveTo(X, Y); g.lineTo(X + Math.cos(q) * k * 0.68, Y + Math.sin(q) * k * 0.68); }
+    g.stroke(); disc(X, Y, k * 0.26, 2);
+  }
+  function turtle(kickLegs, nod) { // about 34 wide, origin at the belly
+    R(-12 - kickLegs, 0, 6, 4, 2); R(8 + kickLegs, 0, 6, 4, 2); R(-18, -4, 5, 2, 2);
+    R(12, -7 - nod, 5, 6, 2); R(15, -12 - nod, 9, 8, 2); P(20, -10 - nod, 2, blink() ? 1 : 3, 0); P(20, -6 - nod, 4, 1, 0);
+    R(-6, -16, 12, 3, 1); R(-10, -13, 20, 4, 1); R(-13, -9, 26, 6, 1); R(-14, -4, 28, 3, 2); R(-11, -1, 22, 2, 3);
+    P(-3, -14, 6, 4, 2); P(-9, -11, 4, 3, 2); P(5, -11, 4, 3, 2); P(-11, -7, 5, 2, 2); P(-4, -8, 8, 3, 2); P(6, -7, 5, 2, 2);
+  }
+  function boat(flap) { // water taxi, origin at the waterline
+    const c = style === 'dad' ? 1.5 : 2; R(-22, -7, 42, 7, c); R(18, -9, 7, 5, c); P(-22, -2, 42, 2, 1);
+    R(-14, -15, 28, 8, 3); R(-17, -18, 34, 3, c); for (let i = 0; i < 4; i++) P(-12 + i * 7, -13, 4, 4, 0);
+    for (let i = 0; i < 8; i++) P(-14 + i * 4, -7, 2, 2, i % 2 ? 0 : 3); // taxi checks
+    R(-21, -32, 1, 25, 3); for (let i = 0; i < 4; i++) { const y = -32 + Math.round(Math.sin(flap + i) * 1.2); R(-20 + i * 3, y, 3, 8, 3); P(-20 + i * 3, y + 3, 3, 3, 1); }
+  }
+  function truck(up, spin) { // absurdly lifted pickup, origin on the road, up = body height on its springs
+    if (!outline) { const top = -22 - up; for (const x of [-21, 21]) { P(x - 6, top, 2, 14 + up, 0); P(x + 4, top, 2, 14 + up, 0); for (let i = 0; i < 4; i++) P(x - 3, top + i * (3 + up / 4), 6, 1, 0); } P(-21, -12, 42, 2, 0); }
+    R(-34, -33 - up, 68, 11, 0); R(-10, -43 - up, 25, 11, 0); P(-7, -41 - up, 9, 7, 3); P(4, -41 - up, 8, 7, 3); P(-7, -41 - up, 4, 2, 2); P(4, -41 - up, 3, 2, 2);
+    P(-33, -28 - up, 66, 1, 1.5); P(3, -32 - up, 1, 8, 1); P(5, -30 - up, 3, 1, 3); P(31, -31 - up, 3, 3, 3); P(-34, -31 - up, 2, 4, 1); P(30, -24 - up, 6, 2, 3); P(-36, -24 - up, 6, 2, 3);
+    R(-5, -46 - up, 16, 2, 0); for (let i = 0; i < 4; i++) P(-4 + i * 4, -46 - up, 2, 2, 3); // roof lights
+    if (!outline) { wheel(-21, -11, 11, spin); wheel(21, -11, 11, spin); }
+  }
+  function palm(sway) { // origin at the root, about 50 high
+    for (let i = 0; i < 9; i++) R(Math.round(sway * (i / 8) ** 2) - 2, -5 - i * 5, 4, 5, i % 2 ? 1 : 1.5);
+    for (const d of [-1, 1]) for (let i = 0; i < 5; i++) { P(sway + (d < 0 ? -4 - i * 3 : i * 3), -47 + ((i * i) >> 1), 4, 3, 0); P(sway + (d < 0 ? -3 - i * 2 : i * 2), -50 - (i < 3 ? i : 4 - i), 3, 3, 0); }
+    P(sway - 3, -44, 3, 3, 2); P(sway + 1, -43, 3, 3, 2);
+  }
+  // Humanoid robot, about 37 high. step swings the legs; arms: 0 down, 1 up, 2 reaching forward; kit: true = blue hoodie, a number = wheels for legs, turned that far.
+  function droid(step, la, ra, kit) {
+    const hood = kit === true, wheels = typeof kit === 'number', c = hood ? 0 : 3;
+    if (wheels) { R(-3, -14, 6, 6, 1.5); R(-8, -10, 16, 4, 3); if (!outline) { wheel(-6, -5, 5, kit); wheel(6, -5, 5, kit); } }
+    else { R(-5 + step, -12, 4, 11, hood ? 2 : 3); R(1 - step, -12, 4, 11, hood ? 2 : 3); R(-6 + step, -2, 6, 2, 1); R(1 - step, -2, 6, 2, 1); P(-5 + step, -7, 4, 1, 0); P(1 - step, -7, 4, 1, 0); }
+    if (la === 1) { R(-11, -35, 3, 14, c); R(-12, -39, 4, 4, 2); } else { R(-11, -24, 3, 10, c); R(-11, -14, 3, 3, 2); }
+    if (ra === 1) { R(8, -35, 3, 14, c); R(8, -39, 4, 4, 2); } else if (ra === 2) { R(7, -23, 13, 3, c); R(20, -24, 3, 4, 2); } else { R(8, -24, 3, 10, c); R(8, -14, 3, 3, 2); }
+    R(-7, -25, 14, 13, c);
+    if (hood) { R(-8, -38, 16, 13, c); P(-5, -35, 10, 9, 3); P(-4, -33, 8, 4, 0); P(-3, -25, 1, 5, 3); P(2, -25, 1, 5, 3); P(-4, -17, 8, 1, 2); P(-7, -13, 14, 1, 2); for (const x of [-8, 7]) { P(x, -25, 1.3, 12, 1.5); P(x, -37, 1.3, 11, 1.5); } P(-7, -38, 14, 1.3, 1.5); }
+    else { R(-6, -37, 12, 11, 3); P(-4, -34, 9, 5, 0); P(-4, -22, 8, 1, 1); P(-1, -19, 2, 2, kick > 0.4 ? 2 : 1); P(-7, -14, 14, 1, 1.5); }
+    P(-2, -32, 2, blink() ? 1 : 2, 2); P(2, -32, 2, blink() ? 1 : 2, 2);
+  }
+  function trophy() { // origin under the base, about 20 high
+    R(-13, -18, 26, 2, 2); R(-13, -18, 2, 8, 2); R(11, -18, 2, 8, 2); R(-11, -11, 22, 2, 2);
+    R(-9, -20, 18, 9, 2); R(-6, -11, 12, 3, 2); R(-2, -8, 4, 4, 2); R(-8, -4, 16, 4, 1); P(-7, -19, 2, 7, 3); P(-1, -18, 3, 5, 3); P(-2, -17, 5, 2, 3);
+  }
+
+  // ---------- postcards: p runs 0-1 while one is up, cb is the beat (frozen for reduced motion) ----------
+  const CARDS = [
+    function canal(p, cb) { // tiny turtle held up, water taxi going by
+      fill(2.5); at(0, 0);
+      for (let i = 0; i < 7; i++) { const h = 9 + hash(i + 5) * 9; P(i * 14, 40 - h, 13, h, i % 2 ? 1.5 : 1); P(i * 14 + 6, 37 - h, 2, 3, 1); for (let k = 0; k < 2; k++) P(i * 14 + 3 + k * 5, 43 - h, 2, 3, 3); }
+      P(0, 40, 96, 56, 0); P(0, 40, 96, 1, 3);
+      for (let i = 0; i < 18; i++) P(mod(hash(i) * 96 + cb * 3, 104) - 6, 43 + i * 2, 3 + i / 4, 1, i % 3 ? 1.5 : 3); // ripples
+      at(106 - p * 78, 56 + (calm ? 0 : Math.sin(cb * Math.PI) * 1.4)); sprite(boat, cb * 5);
+      const y = 40 - hop() * 4; at(27, y); R(-6, 8, 13, 50, 1); P(-6, 8, 13, 2, 3); R(-10, 3, 20, 6, 3);
+      sprite(turtle, Math.floor(cb * 2) % 2 * 2, hop(0.5) * 2); R(-8, -3, 4, 8, 3); R(3, -3, 4, 8, 3); R(-5, 0, 9, 4, 3); for (let i = -1; i < 2; i++) P(i * 4 - 1, 5, 1, 4, 1);
+    },
+    function cruise(p, cb) { // the truck, the palms and one unimpressed robot
+      fill(SUNSET); disc(70, 34, 13, 3); at(0, 0); P(0, 61, 96, 35, 1); P(0, 61, 96, 1, 0); for (let i = 0; i < 5; i++) P(mod(i * 24 - cb * 12, 120) - 14, 68, 12, 2, 3);
+      for (let i = 0; i < 3; i++) { at(mod(i * 46 + 6 - cb * 9, 138) - 20, 61); sprite(palm, (i % 2 ? 4 : -4) + (calm ? 0 : Math.sin(cb * Math.PI / 2) * 2)); }
+      at(50, 63); sprite(truck, calm ? 2 : hop() * 6, cb * 2);
+    },
+    function checkin(p, cb) { // self check-in: the robot taps on the beat, a boarding pass pops out
+      fill(1); at(0, 0); P(3, 12, 54, 34, 0); P(5, 14, 50, 30, 2.5); P(29, 14, 2, 30, 0); P(0, 60, 96, 36, 0.5); for (let i = 0; i < 6; i++) P(i * 18 - 4, 64, 9, 1, 1.5);
+      const a = p * 60; g.save(); g.beginPath(); g.rect(5, 14, 50, 30); g.clip(); at(a, 34 - a * 0.28); // plane climbing past the window
+      P(-9, -2, 20, 4, 0); P(-10, -7, 3, 6, 0); P(-3, 1, 8, 2, 0); P(-5, 3, 5, 2, 0); g.restore();
+      const done = p > 0.6, y = Math.floor(cb) % 2;
+      at(70, 62); R(-13, -3, 26, 3, 0); R(-7, -20, 14, 18, 2); R(-17, -47, 34, 29, 0); P(-16, -46, 32, 27, 1.5); P(-14, -44, 28, 23, kick > 0.5 && !calm ? 2.5 : 3);
+      if (done) for (let i = 0; i < 8; i++) P(-8 + i * 2, i < 3 ? -34 + i * 2 : -30 - (i - 2) * 2, 3, 3, 0); // big tick
+      else { P(-10, -37, 18, 3, 0); P(-11, -41, 3, 5, 0); P(-3, -40, 3, 9, 0); P(6, -37, 4, 2, 0); P(-11, -26, 22, 3, 0); P(-10, -25, 20 * clamp(p / 0.6), 1, 2); }
+      P(-6, -16, 12, 2, 0); if (done) { const s = clamp((p - 0.6) * 6) * 11; P(-5, -15, 10, s, 0); P(-4, -15, 8, s - 1, 3); P(-3, -13, 6, Math.min(2, s), 1); }
+      const q = squash(); at(done ? 27 : 30, 62 - hop() * 2, 1 + q, 1 - q); sprite(droid, 0, done ? 1 : 0, done ? 1 : y || calm ? 2 : 0);
+    },
+    function champions(p, cb) { // gym, five hoodies, one very large trophy
+      fill(1); at(0, 0); for (let i = 0; i < 6; i++) P(i * 17 - 1, 11, 1, 50, 0.5);
+      for (const x of [3, 73]) { P(x, 15, 20, 14, 0); P(x + 1, 16, 18, 12, 3); P(x + 6, 20, 8, 6, 1); P(x + 5, 29, 10, 2, 2); for (let i = 0; i < 3; i++) P(x + 6 + i * 3, 31, 1, 6, 3); } // hoops
+      P(0, 60, 96, 36, 1.5); P(0, 60, 96, 1, 0); P(0, 70, 96, 1, 3);
+      const up = hop() * 5, b = Math.floor(cb);
+      for (let i = 0; i < 2; i++) { const o = 0.5, q = squash(o); at(i ? 85 : 11, 66 - hop(o) * 4, 0.8 * (1 + q), 0.8 * (1 - q)); sprite(droid, 0, (b + i) % 2, (b + i + 1) % 2, true); }
+      for (let i = 0; i < 3; i++) { at(28 + i * 20, 67 - up + (i === 1 ? 2 : 0), 0.8); sprite(droid, 0, 1, 1, true); }
+      at(48, 37 - up); sprite(trophy);
+      for (let i = 0; i < 5; i++) if ((b + i) % 3 === 0) { at(30 + i * 9, 16 + hash(i + 2) * 14 - up); P(-2, 0, 5, 1, 3); P(0, -2, 1, 5, 3); }
+    },
+    function stroll(p, cb) { // evening walk: one steps, one rolls
+      fill(NIGHT); disc(78, 22, 7, 3); disc(75, 20, 6, 0.5); at(0, 0);
+      for (let i = 0; i < 7; i++) P(mod(i * 20 - cb * 4, 140) - 22, 44 + (i % 3) * 3, 21, 30, 0); // hedges
+      P(0, 61, 96, 35, 1); P(0, 61, 96, 1, 2); for (let i = 0; i < 5; i++) P(mod(i * 24 - cb * 10, 120) - 12, 68, 10, 1, 2);
+      for (let i = 0; i < 2; i++) { at(mod(i * 62 + 48 - cb * 10, 124) - 14, 61); P(-1, -44, 2, 44, 2); P(-4, -48, 8, 4, 3); }
+      const s = calm ? 2 : Math.sin(cb * Math.PI) * 4;
+      at(30, 64 - hop() * 3, 1.1); sprite(droid, s, 0, Math.floor(cb / 2) % 2);
+      at(66 + (calm ? 0 : Math.sin(cb * Math.PI / 2) * 4), 64 - (calm ? 0 : kick), 1.1); sprite(droid, 0, Math.floor(cb / 2 + 1) % 2, 0, cb * 3);
+    },
+  ];
+  let card = -1, cardBar = -1;
+  const showCard = (k, p) => CARDS[mod(k, CARDS.length)](calm ? 0.5 : p, calm ? 0 : beat);
+  function nextCard() { if (bars !== cardBar) { cardBar = bars; card++; } showCard(card, mod(beat, 4) / 4); } // a new one each bar
+
   // ---------- backgrounds, one per style ----------
   function burst(a, b, cx, cy) { // sunburst that clicks round on each beat
     fill(a); const turn = calm ? 0 : (Math.floor(beat) + 1 - (1 - clamp(ph * 3)) ** 3) * (TAU / 48);
@@ -176,16 +275,22 @@ export function createStage(canvas, E) {
 
   // ---------- scenes ----------
   const SCENES = {
+    postcards() { nextCard(); }, // preview only; Hook, Outro, Victory and the paused idle screen borrow from the set
     idle() { // Dad peeks over the start button while robots herd the homework past underneath (the only strips the HTML leaves clear)
+      const button = startBtn && !startBtn.hidden;
+      if (!button && mod(t, 20) > 10) { showCard(Math.floor(t / 20) * 2 + Math.floor(mod(t, 10) / 5), mod(t, 5) / 5); return; } // paused: Dad, then two postcards
       burst(0, 0.5, 48, 34); bulbs();
       const p = mod(t, 7), peek = calm ? 1 : clamp(p * 2) * clamp((6.4 - p) * 2);
       const look = calm ? 0 : Math.round(Math.sin(t * 1.4) * 2);
-      if (startBtn && !startBtn.hidden) { // hides behind the button, so clip him where it ends
+      if (button) { // hides behind the button, so clip him where it ends
         g.save(); g.beginPath(); g.rect(0, 0, N, 38); g.clip(); at(48, 36 + (1 - peek) * 26, 0.8); sprite(bigDad, 0, 0, look); g.restore();
       } else { at(48, 54); sprite(bigDad, 0, calm ? 0 : Math.floor(t * 2) % 2 * 3, look); } // paused: Dad waits, tapping
       for (let i = 0; i < 3; i++) {
         const x = calm ? 16 + i * 32 : mod(t * 12 + i * 44, 132) - 18, o = i * 0.33;
-        if (i === 1) { at(x, 60 - hop(o) * 2, 0.65 + squash(o), 0.65 - squash(o)); sprite(book, calm ? 1 : hop(o) * 3); }
+        if (!calm && Math.floor((t * 12 + i * 44) / 132) % 2) { // every other lap the postcard cast parades instead
+          at(x, 60 - hop(o) * 2, 0.5);
+          if (i === 1) sprite(boat, beat * 5); else if (i) sprite(droid, 0, 1, 0, beat * 3); else { oy -= 2; sx = sy = 0.7; sprite(turtle, Math.floor(beat * 2) % 2 * 2, hop(o) * 2); }
+        } else if (i === 1) { at(x, 60 - hop(o) * 2, 0.65 + squash(o), 0.65 - squash(o)); sprite(book, calm ? 1 : hop(o) * 3); }
         else { at(x, 60 - hop(o) * 2, 0.55); sprite(robot, Math.floor(beat * 2 + i) % 2, 2, 0); }
       }
     },
@@ -203,12 +308,13 @@ export function createStage(canvas, E) {
       at(48 + sway, 54 - hop() * 2, 1 + q * 0.6, 1 - q * 0.6); sprite(bigDad, jaw, (calm ? 0 : snap * 10) + (Math.floor(beat) % 2) * 5, Math.round(sway / 2)); sprite(mic);
       for (let i = 0; i < 3; i++) { const p = mod(beat / 4 + i / 3, 1); if (p > 0.85 || !live) continue; at(76 + Math.sin(p * 9 + i) * 4 + i * 3, 46 - p * 40); sprite(note); }
     },
-    Hook() { // family snapshots, crushed to 48x48 before the dither; the book is the fallback star
+    Hook() { // odd bars are postcards, even bars family snapshots, crushed to 48x48 before the dither; the book is the fallback star
+      const hb = Math.floor(secBeat / 4); if (hb % 2) { nextCard(); return; }
       let im = null; for (let i = 0; i < 5 && !im; i++) { const c = pics[mod(bar + i, 5)]; if (c.complete && c.naturalWidth) im = c; }
       if (im) {
         const s = Math.max(48 / im.width, 48 / im.height) * (calm ? 1 : 1.04 + kick * 0.1), w = im.width * s, h = im.height * s;
         tg.drawImage(im, (48 - w) / 2, (48 - h) / 2, w, h);
-        if (style === 'hyper' && bar % 2) for (let i = 0; i < 4; i++) { g.save(); g.translate(48, 40); g.scale(i & 1 ? -1 : 1, i & 2 ? -1 : 1); g.drawImage(tiny, 0, 0, 56, 56); g.restore(); }
+        if (style === 'hyper' && hb % 4 === 2) for (let i = 0; i < 4; i++) { g.save(); g.translate(48, 40); g.scale(i & 1 ? -1 : 1, i & 2 ? -1 : 1); g.drawImage(tiny, 0, 0, 56, 56); g.restore(); }
         else g.drawImage(tiny, 0, 0, N, N);
         if (style === 'trap') { g.fillStyle = TONE[0]; g.fillRect(0, 0, N, 12); }
       } else { backdrop(); const q = squash() * 1.5; at(48, 68 - hop() * 4, 1.7 * (1 + q), 1.6 * (1 - q)); sprite(book, 1 + mouth * 3 + hop() * 2); }
@@ -231,13 +337,15 @@ export function createStage(canvas, E) {
       disc(x, y - 27, 12, 1.5); at(x, y); sprite(lilDad, mod(t, 4) < 2, mouth * 3, 0); g.strokeStyle = TONE[3]; g.beginPath(); g.arc(x, y - 27, 12, 0, TAU); g.stroke();
       const s = mod(secBeat, 8); if (!calm && s < 1.5) { at(90 - s * 60, 12 + s * 16); for (let i = 0; i < 6; i++) P(i * 3, -i, 3, 1, i < 2 ? 3 : 1.5); }
     },
-    Outro() { // Dad leaves into the sunset, the crew trots after him
+    Outro() { // a goodbye postcard, then Dad leaves into the sunset, the crew trots after him
+      if (Math.floor(secBeat / 4) % 2 === 0) { nextCard(); return; }
       fill(SUNSET); disc(48, 48, 25, 3); at(0, 0); for (let i = 0; i < 5; i++) P(20, 40 + i * 4, 56, i * 0.4 + 0.6, 2); P(0, 57, 96, 40, 0.5);
-      const x = 30 + (calm ? 8 : secBeat * 4.5);
+      const x = 30 + (calm ? 8 : mod(secBeat, 4) * 9);
       at(x, 64 - hop() * 2, 1.1); sprite(lilDad, 0, mouth * 3, 1);
       at(x - 24, 64 - hop(0.5) * 3, 0.75); sprite(robot, Math.floor(beat * 2) % 2, 2, 0); at(x - 45, 64 - hop() * 5, 0.75); sprite(book, 1);
     },
-    Victory() {
+    Victory() { // two bars of podium, two bars of trophy
+      if (mod(beat, 16) >= 8) { showCard(3, mod(beat, 4) / 4); return; }
       burst(0, 0.5, 48, 40);
       if (!calm) for (let i = 0; i < 4; i++) { // fireworks
         const c = t * 0.55 + i / 4, k = Math.floor(c), p = c - k, X = 10 + hash(k * 7 + i) * 76, Y = 14 + hash(k * 3 + i) * 22; at(X, Y);

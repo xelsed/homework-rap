@@ -103,9 +103,9 @@
  },
  "win2": {
   "take": 1,
-  "match": 0.75,
-  "dur": 2.36,
-  "heard": "Runs today, gold tomorrow."
+  "match": 1.0,
+  "dur": 3.24,
+  "heard": "Bronze medal today, gold tomorrow."
  },
  "n1": {
   "take": 0,

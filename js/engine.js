@@ -14,19 +14,19 @@ export const STYLES = {
     chords: [[0, 3, 7], [0, 3, 7], [5, 8, 12], [3, 7, 10]],
   },
   trap: {
-    name: 'Trap', ...inKey(-3), tuned: true, swing: 0,
+    name: 'Trap', vox: 2.1, ...inKey(-3), tuned: true, swing: 0,
     kick:  'x......x..x.....', snare: '........x.......', hat: 'xxxxxxrxxxxxrxRx', mouth: '....x.......x...',
     bass:  [0, null, null, null, null, null, null, 0, null, null, -4, null, null, null, null, null],
     chords: [[0, 3, 7], [-4, 0, 3], [-2, 2, 5], [0, 3, 7]],
   },
   hyper: {
-    name: 'Hyperpop', ...inKey(4), tuned: true, swing: 0,
+    name: 'Hyperpop', vox: 1.25, ...inKey(4), tuned: true, swing: 0,
     kick:  'x...x...x...x.x.', snare: '....x.......x...', hat: '..x...x...x...x.', mouth: 'x.xx.xx.x.xx.xxx', clap: '....x.......x...',
     bass:  [0, null, 0, 0, null, 0, null, 0, 0, null, 0, 0, null, 0, 12, 0],
     chords: [[0, 3, 7, 12], [-4, 0, 3, 8], [3, 7, 10, 15], [-2, 2, 5, 10]],
   },
   win: {
-    name: 'Victory', ...inKey(2), tuned: true, swing: 0,
+    name: 'Victory', vox: 1.15, ...inKey(2), tuned: true, swing: 0,
     kick:  'x...x...x...x...', snare: '....x.......x...', hat: 'x.x.x.x.x.x.x.xx', mouth: '..x..x....x..x..', clap: '....x.......x...',
     bass:  [null, null, 0, null, null, null, 0, 12, null, null, 0, null, null, 0, 12, null], roots: [0, -4, 3, -2],
     chords: [[0, 3, 7, 12], [-4, 0, 3, 8], [3, 7, 10, 15], [-2, 2, 5, 10]],
@@ -49,7 +49,8 @@ export class Engine {
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}
     const c = this.ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
     const g = (v = 1) => { const n = c.createGain(); n.gain.value = v; return n; };
-    this.drums = g(0.85); this.bassBus = g(0.6); this.synth = g(0.32); this.vox = g(1.15); this.pads = g(1.05);
+    // Levels set from measurement (tools note in README): voices sit about 4 dB above the band.
+    this.drums = g(0.7); this.bassBus = g(0.5); this.synth = g(0.4); this.vox = g(1.9); this.pads = g(1.5);
     const mix = g(0.8);
 
     // Robot: ring modulator across all voices.
@@ -212,7 +213,7 @@ export class Engine {
     const S = STYLES[style], speed = S.bpm / BASE_BPM, B = this.song[bar] || {};
     const sing = (v, skip = 0) => {
       const id = S.tuned && this.buffers[v.id + '_t'] ? v.id + '_t' : v.id, lead = this.meta[id]?.lead ?? this.meta[v.id]?.lead ?? 0;
-      const s = this.play(id, { t, rate: (v.rate || 1) * speed, gain: v.gain ?? 1, bus: this.vox, max: v.max ? (v.max * 15) / S.bpm : 0, align: true, lead: skip ? 0 : lead, offset: skip ? skip + lead : 0 });
+      const s = this.play(id, { t, rate: (v.rate || 1) * speed, gain: (v.gain ?? 1) * (S.vox || 1), bus: this.vox, max: v.max ? (v.max * 15) / S.bpm : 0, align: true, lead: skip ? 0 : lead, offset: skip ? skip + lead : 0 });
       if (s) s.isVox = true;
     };
     for (const v of B.vox || []) if ((v.at || 0) === i) sing(v);
