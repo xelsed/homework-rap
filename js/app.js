@@ -12,6 +12,7 @@ const toast = (m) => { $('#toast').textContent = m; $('#toast').classList.add('s
 // ---------- loading: fetch the list now, decode after the first tap (iPhone rule) ----------
 fetch('audio/manifest.json', { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((m) => {
   manifest = m; if (m.rootHz) E.rootHz = m.rootHz; buildDemos(); $('#start').disabled = false; $('#start').textContent = 'Press if homework is done';
+  if (new URLSearchParams(location.search).get('autoplay')) setTimeout(() => $('#start').click(), 300);
 }).catch(() => { $('#start').textContent = 'Could not load. Refresh the page.'; });
 let loading = null;
 function unlock() { // the context is created and resumed synchronously, inside the tap
