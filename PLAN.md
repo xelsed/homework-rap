@@ -54,3 +54,14 @@
 - [x] Icon timing nudge under How it works (Earlier / Later in 20 ms steps, saved on the device; not yet judged by ear)
 - [x] Voice push: six takes for the 23 weakest lines, exact words first, then the closest voice. Rap bars now 0.75-0.84 voice match (were 0.71-0.84), Lisa 0.62-0.64 (was 0.51-0.62); "Your dad is proud of you" replaces a line the model kept getting wrong
 - [x] Audio rebuilt with the better takes and published (version 17)
+
+## Version 4: interface and code refactor (28 Dec; owner: "rearrange the screens", keep it fun, phone niceties, both phone and laptop)
+
+Research done: every screen audited, code reviewed, phone music-app practice looked up.
+
+- [ ] Bugs found by the review: stale deadline that stops the song at once, possible reload loop on publish, vocals stuck quiet after jumping during a nag, loading that can hang, saved data that can break the app, victory not triggering in three cases
+- [ ] Code split into modules (util, clock, lyrics, homework, panels); dead code and the 20 unused audio files removed
+- [ ] Phone niceties: sound even with the ringer switch off, screen stays awake while playing, "Tap to bring Dad back" after a call or switching apps, lock-screen play/pause where Safari allows it
+- [ ] New functions: drag to jump with section names, Nag me now, voice/band mix, +10 minutes, share link, style remembered, pictures offset by the device's output delay
+- [ ] Screens rearranged from the audit (phone and laptop), first tap obvious, 16 steps that fit a phone
+- [ ] Silent run, publish; then the owner tries it on the iPhone (lock the screen, take a call, switch apps)
