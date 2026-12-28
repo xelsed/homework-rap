@@ -1,23 +1,23 @@
 // The homework list, the countdown, Dad's mood and interruptions, and the victory remix.
-import { $, store, toast } from './util.js?v=18';
-import { SONG, VICTORY, NAGS } from './song.js?v=18';
-import { lyricText, sectionText, interrupt, release } from './lyrics.js?v=18';
+import { $, $$, store, toast, hideToast } from './util.js?v=19';
+import { SONG, VICTORY, NAGS } from './song.js?v=19';
+import { lyricText, sectionText, interrupt, release } from './lyrics.js?v=19';
 
 const MOODS = ['Dad is warming up', 'Dad cleared his throat', 'Dad found the chorus', 'Dad is doing the hand moves', 'Dad is calling your friends'];
 const FIRST_TASKS = ['Problem set for Smitha', 'USACO Bronze practice', 'Fix every failing test case'].map((t) => ({ t, done: false }));
 const EXCUSES = ['Dad is checking it twice', 'Dad says that was easy', 'Dad blames the turtle', 'Dad was about to help', 'Dad needs a new topic', 'Dad pretends he knew', 'Dad is telling the neighbors', 'Dad wants it in writing'];
 let app, E, tasks = [];
 
-// ---------- countdown: by default it runs to the next full hour, when tutoring starts ----------
+// ---------- countdown: by default it runs to the next full hour, when tutoring starts; tap the clock to change it ----------
+const LONGEST = 180; // minutes
 let deadline = 0, startAt = 0, timeUp = false; // deadline 0: not running yet
 const nextHour = () => { const t = new Date().setMinutes(60, 0, 0); return t - Date.now() < 120000 ? t + 3600000 : t; };
 let hourEnd = nextHour();
-const showMinutes = () => { $('#mins').value = Math.max(1, Math.ceil(((deadline || hourEnd) - Date.now()) / 60000)); };
-function setDeadline(at) { deadline = at; startAt = Date.now(); nextNag = startAt + 45000; timeUp = false; showMinutes(); }
-function addTen() {
-  const now = Date.now(), at = Math.min(now + 36000000, Math.max(now, deadline || hourEnd) + 600000);
+function setDeadline(at) { deadline = at; startAt = Date.now(); nextNag = startAt + 45000; timeUp = false; }
+function changeClock(min) {
+  const now = Date.now(), want = Math.max(now, deadline || hourEnd) + min * 60000, at = Math.min(now + LONGEST * 60000, Math.max(now + 60000, want));
   if (!deadline) hourEnd = at; else if (timeUp) setDeadline(at); else deadline = at;
-  showMinutes(); tick(); toast('Ten more minutes. Dad saw that.');
+  tick(); toast(at < want ? 'Three hours is the limit. Even Dad gets tired.' : at > want ? 'One minute left. Dad is impressed.' : min < 0 ? 'Five minutes less. Dad approves.' : `${min === 5 ? 'Five' : 'Ten'} more minutes. Dad saw that.`);
 }
 
 // ---------- interruptions ----------
@@ -52,6 +52,7 @@ function countStreak() {
 
 // ---------- victory: on while the list has tasks and none is open ----------
 let victoryT = 0, resume = false; // resume: a new task brings the normal song back playing
+export const allDone = () => tasks.length > 0 && tasks.every((t) => t.done);
 export function cancelVictoryStart() { clearTimeout(victoryT); victoryT = 0; }
 // Call after every change to the list and before Play. True if it just started the victory by itself.
 export function syncVictory(pressedPlay = false) {
@@ -62,7 +63,7 @@ export function syncVictory(pressedPlay = false) {
   return false;
 }
 function enterVictory(pressedPlay) {
-  app.won = true; resume = pressedPlay || E.playing; E.nag = 0; cancelVictoryStart();
+  app.won = true; resume = pressedPlay || E.playing; E.nag = 0; cancelVictoryStart(); hideToast();
   if (E.ctx) { E.wake(); E.stop(); }
   E.song = VICTORY; E.bar = 0; E.setStyle('win'); app.showProgress(0, 0);
   document.documentElement.dataset.victory = '1'; app.stage.setVictory(true); app.stage.confetti();
@@ -82,7 +83,7 @@ function leaveVictory() {
 }
 
 // ---------- the list ----------
-function changed() { store.set('tasks', tasks); syncVictory(); }
+function changed() { store.set('tasks', tasks); syncVictory(); app.showStart(); }
 function renderTasks() {
   $('#tasks').replaceChildren(...tasks.map((k) => {
     const li = document.createElement('li'), b = document.createElement('button'), x = document.createElement('button');
@@ -90,7 +91,10 @@ function renderTasks() {
     b.className = 't'; b.textContent = k.t; show();
     b.onclick = () => { k.done = !k.done; show(); if (k.done) ticked(); changed(); };
     x.className = 'x'; x.textContent = '×'; x.setAttribute('aria-label', `Remove ${k.t}`);
-    x.onclick = () => { tasks = tasks.filter((t) => t !== k); renderTasks(); changed(); };
+    x.onclick = () => {
+      const at = tasks.indexOf(k); tasks = tasks.filter((t) => t !== k); renderTasks(); changed();
+      toast('Task removed.', () => { tasks.splice(at, 0, k); renderTasks(); changed(); });
+    };
     li.append(b, x); return li;
   }));
 }
@@ -104,7 +108,7 @@ function ticked() {
 // ---------- twice a second: countdown, mood, and whether it is time to interrupt ----------
 let mood = 0, moodPic, excuse = '', excuseEnd = 0, excuseI = Math.floor(Math.random() * EXCUSES.length);
 function tick() {
-  const now = Date.now(); if (!deadline && hourEnd <= now) { hourEnd = nextHour(); showMinutes(); }
+  const now = Date.now(); if (!deadline && hourEnd <= now) hourEnd = nextHour();
   const left = Math.max(0, (deadline || hourEnd) - now), s = Math.ceil(left / 1000);
   if (deadline && !left && !timeUp) {
     timeUp = true;
@@ -121,11 +125,11 @@ function tick() {
 export function initHomework(a) {
   app = a; E = app.E;
   tasks = store.get('tasks', FIRST_TASKS, Array.isArray).filter((k) => typeof k?.t === 'string').map((k) => ({ t: k.t, done: !!k.done }));
-  renderTasks(); showMinutes(); showStreak();
+  renderTasks(); showStreak();
   moodPic = app.sticker(() => app.atlas.moods?.[mood]); $('.meter').prepend(moodPic);
-  $('#mins').onchange = (e) => setDeadline(Date.now() + Math.min(600, Math.max(1, +e.target.value || 60)) * 60000);
-  $('#more').onclick = addTen;
-  $('#nexthour').onclick = () => { hourEnd = nextHour(); setDeadline(hourEnd); tick(); };
+  $('#clock').onclick = () => { const s = $('#clockset'); s.hidden = !s.hidden; $('#clock').setAttribute('aria-expanded', !s.hidden); };
+  $$('#clockset [data-min]').forEach((b) => { b.onclick = () => changeClock(+b.dataset.min); });
+  $('#nexthour').onclick = () => { hourEnd = nextHour(); setDeadline(hourEnd); tick(); toast('Set to the top of the hour.'); };
   $('#nagnow').onclick = nagButton;
   $('#addform').onsubmit = (e) => {
     e.preventDefault(); const v = $('#newtask').value.trim(); if (!v) return;

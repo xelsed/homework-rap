@@ -18,71 +18,73 @@
 <link rel="manifest" href="manifest.webmanifest">
 <script>
 // Phones keep an old copy of this page for a while. Ask the server which version is current and jump to it.
-const V = 18;
+const V = 19;
 fetch('version.json', { cache: 'no-store' }).then((r) => r.json()).then((j) => { const u = new URL(location.href); if (j.v > V && u.searchParams.get('v') !== String(j.v)) { u.searchParams.set('v', j.v); location.replace(u); } }).catch(() => {});
 </script>
-<link rel="stylesheet" href="style.css?v=18">
+<link rel="stylesheet" href="style.css?v=19">
 </head>
 <body>
 <main>
   <section class="stage" aria-label="Song">
     <canvas id="screen" width="96" height="96" aria-hidden="true"></canvas>
     <div class="lyricbox"><p id="sec">For Julia</p><p id="lyric" aria-live="off">Do your homework: the song</p></div>
-    <button id="start" disabled>Loading Dad…</button>
+    <button id="start" disabled><b>Loading Dad…</b><small hidden></small></button>
     <button id="revive" hidden>Tap to bring Dad back</button>
   </section>
 
   <section class="deck">
     <div class="transport">
       <button id="play" aria-label="Play" disabled>Play</button>
-      <div id="progress" role="slider" tabindex="0" aria-label="Song position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i><b id="scrubname" hidden></b></div>
+      <div id="progress" role="slider" tabindex="0" aria-label="Song position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-disabled="true"><i></i><b id="scrubname">Loading…</b></div>
       <button id="mute" disabled>Make it stop</button>
     </div>
     <div class="styles" role="group" aria-label="Music style">
-      <button data-s="dad" aria-pressed="true">Dad rap</button><button data-s="trap" aria-pressed="false">Trap</button><button data-s="hyper" aria-pressed="false">Hyperpop</button>
+      <button data-s="dad" aria-pressed="true">Dad rap</button><button data-s="trap" aria-pressed="false">Trap</button><button data-s="hyper" aria-pressed="false">Hyperpop</button><button data-s="win" aria-pressed="false" hidden>Victory</button>
     </div>
     <nav role="tablist">
       <button role="tab" data-tab="nag" aria-selected="true">Homework</button><button role="tab" data-tab="pads" aria-selected="false">Pads</button><button role="tab" data-tab="lab" aria-selected="false">Beat lab</button><button role="tab" data-tab="how" aria-selected="false">How it works</button>
     </nav>
 
     <div class="panel" id="nag">
-      <div class="clock"><div><span id="count">60:00</span><small>until Smitha</small></div>
-        <label>Minutes <input id="mins" type="number" min="1" max="600" value="60" inputmode="numeric"></label></div>
-      <div class="row"><button id="more">+10 min</button><button id="nexthour">Next full hour</button><button id="nagnow">Nag me now</button></div>
-      <div class="meter" aria-label="Annoyance level"><span id="mood">Dad is warming up</span><div><i id="meter"></i></div></div>
+      <div class="status">
+        <button id="clock" class="clock" aria-expanded="false" aria-controls="clockset"><span id="count">60:00</span><small>until Smitha</small></button>
+        <div class="meter" aria-label="Annoyance level"><span id="mood">Dad is warming up</span><div><i id="meter"></i></div></div>
+        <div class="row" id="clockset" role="group" aria-label="Change the countdown" hidden><button data-min="-5" aria-label="5 minutes less">−5</button><button data-min="5" aria-label="5 minutes more">+5</button><button id="more" data-min="10" aria-label="10 minutes more">+10</button><button id="nexthour">Top of the hour</button></div>
+      </div>
       <ul id="tasks"></ul>
       <form id="addform"><input id="newtask" maxlength="60" placeholder="Add homework" aria-label="Add homework"><button>Add</button></form>
-      <p class="hint" id="streak" hidden></p>
+      <div class="foot"><button id="nagnow">Nag me now</button><p class="hint" id="streak" hidden></p></div>
       <p class="hint">Every task you finish calms Dad down. Finish them all to unlock the victory remix.</p>
     </div>
 
     <div class="panel" id="pads" hidden>
-      <div class="modes" id="modes" role="group" aria-label="How pads play"></div>
+      <div class="playrow"><select id="stylepick" aria-label="Music style"><option value="dad">Dad rap</option><option value="trap">Trap</option><option value="hyper">Hyperpop</option></select><div class="modes" id="modes" role="group" aria-label="How pads play"></div></div>
       <div class="grid" id="grid"></div>
-      <div class="fx" id="fx"><button data-fx="stutter">Stutter</button><button data-fx="crush">Crush</button><button data-fx="robot">Robot</button><button data-fx="echo">Echo</button></div>
-      <p class="hint">Hold an effect while the song plays.</p>
-      <div id="xy" aria-label="Filter pad. Drag to sweep."><span>Drag to squash the sound</span><i></i></div>
+      <div class="fx" id="fx" role="group" aria-label="Effects, hold to use"><span>Hold</span><button data-fx="stutter">Stutter</button><button data-fx="crush">Crush</button><button data-fx="robot">Robot</button><button data-fx="echo">Echo</button></div>
+      <div id="xy" aria-label="Filter pad. Drag left to muffle the sound, right to make it tinny."><em>muffled</em><span>Drag the filter</span><em>tinny</em><i></i></div>
     </div>
 
     <div class="panel" id="lab" hidden>
-      <div class="row"><button id="rapper" aria-pressed="true">Rapper on</button><button id="shuffle">Surprise me</button><button id="clear">Clear</button></div>
-      <label class="mix">Voices <input id="mix" type="range" min="-100" max="100" step="5" value="0" aria-label="Mix: voices on the left, band on the right"> Band</label>
+      <div class="labbar"><button id="playbeat">Play my beat</button><button id="rapper" aria-pressed="true">Dad’s rap: on</button><button id="shuffle">Surprise me</button><button id="clear">Clear</button><button id="sharebeat">Send this beat</button></div>
       <div id="seq"></div>
-      <div class="row"><button id="sharebeat">Send this beat</button></div>
-      <p class="hint">Tap squares to add voices to the beat. Turn the rapper off to hear only yours.</p>
+      <label class="mix">Voices <input id="mix" type="range" min="-100" max="100" step="5" value="0" aria-label="Mix: voices on the left, band on the right"> Band</label>
+      <p class="hint">Tap squares to add voices to the beat. “Play my beat” leaves Dad’s rap out, so you hear only yours.</p>
     </div>
 
     <div class="panel" id="how" hidden>
-      <p>Dad recorded voice clips on a phone. Everything else was made from them on a laptop, with no cloud AI service.</p>
-      <div class="looks" role="group" aria-label="Look"><span>Look</span><button data-k="classic" aria-pressed="true">Classic</button><button data-k="icons" aria-pressed="false">Icons</button></div>
-      <div class="timing" role="group" aria-label="Icon timing"><span>Icon timing</span><button data-d="-20">Earlier</button><output id="nudge">0 ms</output><button data-d="20">Later</button></div>
-      <div class="row"><button id="share">Share the song</button></div>
+      <div class="intro"><p>Dad recorded voice clips on a phone. Everything else was made from them on a laptop, with no cloud AI service.</p><button id="tosettings">Go to settings</button></div>
       <div id="demos"></div>
+      <section id="settings" aria-labelledby="settitle">
+        <h2 id="settitle" tabindex="-1">Settings</h2>
+        <div class="looks" role="group" aria-label="Look"><span>Look</span><button data-k="classic" aria-pressed="true">Classic</button><button data-k="icons" aria-pressed="false">Icons</button></div>
+        <div class="timing" role="group" aria-label="Icon timing"><span>Icon timing</span><button data-d="-20">Earlier</button><output id="nudge">0 ms</output><button data-d="20">Later</button></div>
+        <button id="share">Send this song</button>
+      </section>
       <p class="hint"><b>AI vocals:</b> the rap verses, hook and nagging are computer-generated copies of real voices, used with permission. Dad's sung parts and the pads are real recordings. The photos were shrunk to 48 by 48 pixels before upload. Air horn aside, the scratch, clap and crowd are public-domain sounds from BigSoundBank and VCSL.</p>
     </div>
   </section>
 </main>
 <div id="toast" role="status"></div>
-<script type="module" src="js/app.js?v=18"></script>
+<script type="module" src="js/app.js?v=19"></script>
 </body>
 </html>

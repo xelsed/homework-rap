@@ -1,13 +1,13 @@
 // Puts the app together: loading, transport, styles, tabs and the look. The rest lives in the modules below.
-import { Engine, STYLES } from './engine.js?v=18';
-import { SONG } from './song.js?v=18';
-import { createStage, sticker } from './stage.js?v=18';
-import { $, $$, store, toast, query, fetchBytes } from './util.js?v=18';
-import { sync } from './clock.js?v=18';
-import { initLyrics, lyricText, sectionText } from './lyrics.js?v=18';
-import { initHomework, syncVictory, cancelVictoryStart } from './homework.js?v=18';
-import { initPhone, revive } from './phone.js?v=18';
-import { initPanels, buildDemos, drawDemos } from './panels.js?v=18';
+import { Engine, STYLES } from './engine.js?v=19';
+import { SONG } from './song.js?v=19';
+import { createStage, sticker } from './stage.js?v=19';
+import { $, $$, store, toast, query, fetchBytes } from './util.js?v=19';
+import { sync } from './clock.js?v=19';
+import { initLyrics, plainLyric, sectionText, TITLE } from './lyrics.js?v=19';
+import { initHomework, syncVictory, cancelVictoryStart, allDone } from './homework.js?v=19';
+import { initPhone, revive } from './phone.js?v=19';
+import { initPanels, buildDemos, drawDemos } from './panels.js?v=19';
 
 const DEFAULT_SKIN = 'icons'; // what a first visit shows: 'classic' or 'icons'
 const root = document.documentElement;
@@ -16,7 +16,7 @@ const E = new Engine(); E.song = SONG; window.E = E;
 // What the modules share. `style` is the chosen style, which victory covers up for a while.
 const app = {
   E, stage: createStage($('#screen'), E), manifest: null, ready: false, won: false, stuck: false, style: 'dad', atlas: null,
-  sticker: newSticker, paint, unlock, showProgress, showPlay, showTab, resetDodges: () => { dodges = 0; },
+  sticker: newSticker, paint, unlock, showProgress, showPlay, showTab, showStart, resetDodges: () => { dodges = 0; },
   play: () => { if (app.ready && !E.playing) playSong(); },
 };
 
@@ -40,6 +40,13 @@ function setSkin(name) {
 
 // ---------- loading: fetch the list now, decode after the first tap (iPhone rule) ----------
 let listing = null, loading = null;
+// The big button on the stage: the joke, and under it what the button does. Before the first play it follows the homework list.
+function startText(main, sub = '') { const [b, s] = $('#start').children; b.textContent = main; s.textContent = sub; s.hidden = !sub; }
+function showStart() {
+  if (app.ready || loading || !app.manifest) return;
+  if (allDone()) startText('Homework is done!', '▶\uFE0E plays the victory remix'); else startText('Press if homework is done', '▶\uFE0E plays the song');
+}
+function showLoading(p) { startText(`Warming up Dad ${Math.round(p * 100)}%`); $('#progress i').style.width = p * 100 + '%'; $('#scrubname').textContent = 'Warming up…'; }
 function loadManifest() {
   return (listing ||= fetchBytes('audio/manifest.json', { cache: 'no-cache' }).then((b) => {
     const m = JSON.parse(new TextDecoder().decode(b)); if (!m?.files) throw new Error('empty manifest');
@@ -47,7 +54,7 @@ function loadManifest() {
   }).finally(() => { listing = null; }));
 }
 function loadFailed(e) {
-  console.warn(e); $('#start').disabled = $('#play').disabled = false; $('#start').textContent = 'Could not load. Tap to retry';
+  console.warn(e); $('#start').disabled = $('#play').disabled = false; startText('Dad did not load', 'Tap to try again'); $('#scrubname').textContent = 'Not loaded';
 }
 function unlock() { // the context is created and resumed synchronously, inside the tap
   E.init(); E.wake();
@@ -55,12 +62,12 @@ function unlock() { // the context is created and resumed synchronously, inside 
   return (loading ||= warmUp().finally(() => { loading = null; }));
 }
 async function warmUp() {
-  $('#start').disabled = $('#play').disabled = true; $('#start').textContent = 'Loading Dad…';
+  $('#start').disabled = $('#play').disabled = true; showLoading(0);
   try {
     if (!app.manifest) await loadManifest();
-    await E.load(app.manifest, (p) => { $('#start').textContent = `Warming up Dad ${Math.round(p * 100)}%`; });
+    await E.load(app.manifest, showLoading);
   } catch (e) { loadFailed(e); return false; }
-  app.ready = true; $('#start').hidden = true; $('#play').disabled = $('#mute').disabled = false; return true;
+  app.ready = true; $('#start').hidden = true; $('#play').disabled = $('#mute').disabled = false; $('#progress').removeAttribute('aria-disabled'); showProgress(E.bar, 0); return true;
 }
 
 // ---------- transport ----------
@@ -72,13 +79,12 @@ function sectionName(b) {
 function showProgress(b, s) {
   const p = ((b + s / 16) / E.song.length) * 100;
   $('#progress i').style.width = p + '%'; $('#progress').setAttribute('aria-valuenow', Math.round(p));
-  if (!s) $('#progress').setAttribute('aria-valuetext', `${sectionName(b)}, bar ${b + 1} of ${E.song.length}`);
+  if (!s) { $('#scrubname').textContent = sectionName(b); $('#progress').setAttribute('aria-valuetext', `${sectionName(b)}, bar ${b + 1} of ${E.song.length}`); }
 }
 function playSong() { cancelVictoryStart(); if (!syncVictory(true)) E.start(E.bar); }
 $('#start').onclick = async () => {
   if (!(await unlock())) return;
-  const had = app.won; playSong();
-  if (had || !app.won) toast(had ? 'Okay. This time Dad believes you.' : 'Dad does not believe you.');
+  playSong(); toast(app.won ? 'Dad believes you. Here is the victory remix.' : 'Dad does not believe you.');
 };
 $('#play').onclick = () => {
   if (!app.ready) { $('#start').click(); return; }
@@ -103,27 +109,32 @@ $('#mute').addEventListener('pointerdown', (e) => { swallow = dodge(e); });
 $('#mute').onclick = (e) => {
   if (swallow && e.detail) { swallow = false; return; }
   cancelVictoryStart(); E.stop(); E.bar = 0; showProgress(0, 0); dodges = 0;
-  sectionText(app.won ? 'Victory remix' : 'For Julia'); lyricText('Do your homework: the song');
+  sectionText(app.won ? 'Victory remix' : 'For Julia'); plainLyric(TITLE);
   toast(app.won ? 'Stopped. Dad is still proud.' : 'Stopped. The homework is still there.');
 };
 
 // The ruler: tap or drag to a bar line; the jump happens on letting go.
 let scrub = -1; // the bar under the finger
 function seek(bar) { const b = Math.max(0, Math.min(E.song.length - 1, bar)); E.bar = b; if (E.playing) E.start(b); showProgress(b, 0); }
-const ruler = $('#progress'), scrubName = $('#scrubname');
+const ruler = $('#progress');
 function drag(e) {
   const r = ruler.getBoundingClientRect(); scrub = Math.max(0, Math.min(E.song.length - 1, Math.floor(((e.clientX - r.left) / r.width) * E.song.length)));
-  showProgress(scrub, 0); scrubName.textContent = sectionName(scrub); scrubName.hidden = false;
+  showProgress(scrub, 0);
 }
 ruler.onpointerdown = (e) => { if (!app.ready || e.button) return; try { ruler.setPointerCapture(e.pointerId); } catch {} drag(e); };
 ruler.onpointermove = (e) => { if (scrub >= 0) drag(e); };
-ruler.onpointerup = () => { const b = scrub; scrub = -1; scrubName.hidden = true; if (b >= 0) seek(b); };
-ruler.onpointercancel = () => { if (scrub < 0) return; scrub = -1; scrubName.hidden = true; showProgress(E.bar, 0); };
+ruler.onpointerup = () => { const b = scrub; scrub = -1; if (b >= 0) seek(b); };
+ruler.onpointercancel = () => { if (scrub < 0) return; scrub = -1; showProgress(E.bar, 0); };
 ruler.onkeydown = (e) => { const d = { ArrowRight: 2, ArrowLeft: -2 }[e.key]; if (d && app.ready) seek(E.bar + d); };
 
 // ---------- styles and tabs ----------
-$$('.styles button').forEach((b) => { b.onclick = () => { app.style = b.dataset.s; store.set('style', app.style); E.setStyle(app.style); }; });
+function pickStyle(s) { if (s !== 'win') { app.style = s; store.set('style', s); } E.setStyle(s); } // Victory is only lent out while the homework is done
+$$('.styles button').forEach((b) => { b.onclick = () => pickStyle(b.dataset.s); });
+$('#stylepick').onchange = (e) => { pickStyle(e.target.value); e.target.blur(); };
 E.on('style', (s) => {
+  const lent = app.won || s === 'win', pick = $('#stylepick'), had = pick.querySelector('[value=win]'); $('.styles [data-s=win]').hidden = !lent;
+  if (lent && !had) pick.add(new Option('Victory', 'win')); else if (!lent) had?.remove();
+  pick.value = s;
   root.dataset.style = s; $$('.styles button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.s === s));
   $('meta[name=theme-color]').content = { dad: '#f7dc6a', trap: '#20382f', hyper: '#ff9ad5', win: '#2450cf' }[s];
   paintAll(); drawDemos();
@@ -131,9 +142,13 @@ E.on('style', (s) => {
 function showTab(name) {
   if (!$$('nav button').some((b) => b.dataset.tab === name)) return;
   $$('nav button').forEach((b) => b.setAttribute('aria-selected', b.dataset.tab === name));
-  $$('.panel').forEach((p) => { p.hidden = p.id !== name; }); drawDemos();
+  $$('.panel').forEach((p) => { p.hidden = p.id !== name; }); drawDemos(); scrollTo(0, 0); $('.deck').scrollTop = 0;
 }
 $$('nav button').forEach((b) => { b.onclick = () => showTab(b.dataset.tab); });
+
+$('#tosettings').onclick = () => { $('#settings').scrollIntoView({ behavior: calmMotion ? 'auto' : 'smooth' }); $('#settitle').focus({ preventScroll: true }); };
+// A button pressed with the mouse or a finger lets go of the keyboard, so Space stays play and pause.
+addEventListener('click', (e) => { if (e.detail) e.target.closest?.('button')?.blur(); });
 
 // ---------- start up ----------
 initLyrics(app); initHomework(app); initPanels(app); initPhone(app);
@@ -154,6 +169,6 @@ setSkin([query('skin'), store.get('skin', null), DEFAULT_SKIN].find((s) => s ===
 
 loadManifest().then(() => {
   if (loading) return; // someone already tapped a pad: the warm-up owns the button now
-  $('#start').disabled = false; $('#start').textContent = 'Press if homework is done';
+  $('#start').disabled = $('#play').disabled = false; $('#scrubname').textContent = 'Press play'; showStart();
   if (new URLSearchParams(location.search).get('autoplay')) setTimeout(() => $('#start').click(), 300);
 }).catch((e) => { if (!loading) loadFailed(e); });

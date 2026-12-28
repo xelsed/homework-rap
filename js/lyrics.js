@@ -1,6 +1,6 @@
 // The lyric box. Karaoke: each word lights up on the 16th note it is sung on (timings come from the audio build).
-import { $ } from './util.js?v=18';
-import { nudged } from './clock.js?v=18';
+import { $ } from './util.js?v=19';
+import { nudged } from './clock.js?v=19';
 
 let app, line = null, held = 0; // the line being sung; until when an interruption owns the box
 
@@ -11,6 +11,8 @@ export function lyricText(t) {
 export function sectionText(t) { $('#sec').textContent = t; }
 
 export function interrupt(sec, text, ms) { line = null; held = Date.now() + ms; sectionText(sec); lyricText(text); }
+export const TITLE = 'Do your homework: the song', OWN_BEAT = 'Your beat'; // nothing sung yet; the rapper is off
+export function plainLyric(t) { line = null; lyricText(t); }
 export function release() { held = 0; }
 
 function showLine(v, startBar) {
@@ -35,6 +37,7 @@ function showLine(v, startBar) {
 
 function sing({ step, bar, info }) {
   if (Date.now() <= held) return;
+  if (!app.E.rapper && $('#lyric').textContent !== OWN_BEAT) plainLyric(OWN_BEAT);
   if (line) {
     const pos = ((bar - line.startBar + line.n) % line.n) * 16 + step - line.at, spans = $('#lyric').children;
     let now = 0;

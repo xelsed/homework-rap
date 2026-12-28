@@ -23,9 +23,12 @@ try {
 } catch {}
 
 let toastT = 0;
-export function toast(m) {
-  const t = $('#toast'); t.textContent = m; t.classList.add('show');
-  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2600);
+export const hideToast = () => $('#toast').classList.remove('show');
+// `undo`: adds an Undo button that calls it, and the message stays longer.
+export function toast(m, undo) {
+  const t = $('#toast'); t.textContent = m; t.classList.add('show'); t.classList.toggle('ask', !!undo);
+  if (undo) { const b = document.createElement('button'); b.textContent = 'Undo'; b.onclick = () => { hideToast(); undo(); }; t.append(b); }
+  clearTimeout(toastT); toastT = setTimeout(hideToast, undo ? 6000 : 2600);
 }
 
 export function query(name) { // own URL first, then the preview frame's URL

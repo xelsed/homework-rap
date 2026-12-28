@@ -2,7 +2,7 @@
 // Every vocal line is rendered offline on a BASE_BPM grid, so a style can play it at
 // bpm / BASE_BPM: trap gets deep and slow, hyperpop gets chipmunked. Each style's bpm is the
 // exact ratio of its key shift, so the sped-up voices and the band stay in the same key.
-import { fetchBytes } from './util.js?v=18';
+import { fetchBytes } from './util.js?v=19';
 
 export const BASE_BPM = 92;
 const BAR = 240 / BASE_BPM; // seconds of source audio per bar

@@ -63,5 +63,6 @@ Research done: every screen audited, code reviewed, phone music-app practice loo
 - [x] Code split into modules (util, clock, lyrics, homework, panels, phone); dead code and the 20 unused audio files removed
 - [x] Phone niceties written: sound with the ringer switch off, screen stays awake while playing, "Tap to bring Dad back", lock-screen play/pause (none of it tried on a real iPhone yet)
 - [x] New functions: drag to jump with section names, Make it stop rewinds, Nag me now, voice/band mix, +10 minutes, share link and share-a-beat link, style remembered, pictures offset by the output delay, a new Dad excuse per ticked task, a streak count
-- [ ] Screens rearranged from the audit (phone and laptop), first tap obvious, 16 steps that fit a phone
-- [ ] Silent run, publish; then the owner tries it on the iPhone (lock the screen, take a call, switch apps)
+- [x] Screens rearranged from the audit: tasks and all 12 pads fit the first phone screen, first tap says what it plays, beat lab is two rows of 8 on the phone with Play my beat, tap-the-clock countdown, undo on delete, Settings block, Victory style button, laptop layout with Space to play
+- [x] Silent runs in both looks, published as version 19
+- [ ] Owner tries it on the iPhone: ringer off, lock the screen, take a call, switch apps; in Safari's shorter window the pad effects start under the tab bar

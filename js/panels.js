@@ -1,8 +1,10 @@
 // The things to play with: pads, effects, the filter pad, the beat lab, and the "How it works" examples.
-import { $, $$, store, toast } from './util.js?v=18';
-import { PADS } from './song.js?v=18';
-import { cancelVictoryStart } from './homework.js?v=18';
-import { share } from './phone.js?v=18';
+import { $, $$, store, toast } from './util.js?v=19';
+import { BASE_BPM } from './engine.js?v=19';
+import { PADS } from './song.js?v=19';
+import { cancelVictoryStart } from './homework.js?v=19';
+import { share } from './phone.js?v=19';
+import { plainLyric, sectionText, TITLE, OWN_BEAT } from './lyrics.js?v=19';
 
 let app, E;
 
@@ -13,7 +15,7 @@ const keyPads = {};
 function initPads() {
   $('#modes').append(...MODES.map(([m, name]) => {
     const b = document.createElement('button'); b.textContent = name; b.setAttribute('aria-pressed', m === mode);
-    b.onclick = () => { mode = m; [...$('#modes').children].forEach((x) => x.setAttribute('aria-pressed', x === b)); };
+    b.onclick = () => { mode = m; [...$('#modes').children].forEach((x) => x.setAttribute('aria-pressed', x === b)); b.scrollIntoView({ inline: 'center', block: 'nearest' }); };
     return b;
   }));
   $('#grid').append(...PADS.map(([id, label, key]) => {
@@ -51,14 +53,15 @@ function initEffects() {
 }
 
 function onKey(e) {
-  if (e.target.matches?.('input') || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
-  if (e.key === ' ' && !e.target.matches?.('button') && app.ready) { e.preventDefault(); $('#play').click(); return; }
+  if (e.target.matches?.('input:not([type=range]),select') || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === ' ' && !e.target.matches?.('button')) { e.preventDefault(); $('#play').click(); return; }
   const hit = keyPads[e.key.toLowerCase()]; if (hit) { if (app.ready) E.wake(); hit(); }
 }
 
 // ---------- beat lab ----------
-const TRACKS = [['clip_homework', 'Homework'], ['clip_do', 'Do'], ['clip_getaway', 'Get away'], ['clip_smeetha', 'Smitha yell'], ['inst_smeetha', 'Smitha synth'], ['clip_no', 'No']];
-const PITCH = [0, 7, 12, -7, -12];
+const TRACKS = [['clip_homework', 'Homework'], ['clip_do', 'Do'], ['clip_getaway', 'Get away'], ['clip_smeetha', 'Smeethaaaa'], ['inst_smeetha', 'Smeethaaaa keys'], ['clip_no', 'No']];
+const PITCH = [0, 7, 12, -7, -12]; // in this order in shared links
+const LADDER = [...PITCH].sort((a, b) => a - b);
 const blank = () => Array(16).fill(0);
 let trackPics = [];
 function loadSeq() { // saved as { trackId: { semi, steps } }; up to version 17 it was a list in track order
@@ -83,17 +86,28 @@ function beatFromLink() { // not saved until it is changed, so a link never wipe
   });
   renderSeq(); app.showTab('lab'); toast('Somebody sent you a beat.');
 }
+async function preview(t) { // what a square or a pitch sounds like, while nothing is playing
+  if (E.playing || !(await app.unlock()) || E.playing) return;
+  E.play(t.id, { rate: t.rate * (t.id === 'inst_smeetha' ? 2 ** (E.S.key / 12) : 1), gain: 0.8, max: E.stepDur * 4 });
+}
+function pitchKnob(t) {
+  const box = document.createElement('div'), out = document.createElement('output'), [down, up] = [-1, 1].map((d) => {
+    const b = document.createElement('button'); b.textContent = d < 0 ? '−' : '+'; b.setAttribute('aria-label', `${t.name}: pitch ${d < 0 ? 'down' : 'up'}`);
+    b.onclick = () => { t.semi = LADDER[LADDER.indexOf(t.semi) + d]; t.rate = 2 ** (t.semi / 12); show(); saveSeq(); preview(t); }; return b;
+  });
+  const show = () => { out.textContent = `${t.semi > 0 ? '+' : ''}${t.semi}`.replace('-', '−'); down.disabled = t.semi === LADDER[0]; up.disabled = t.semi === LADDER.at(-1); };
+  box.className = 'pitch'; box.append(down, out, up); show(); return box;
+}
 function renderSeq() {
   E.seq.forEach((t) => { t.rate = 2 ** (t.semi / 12); });
   $('#seq').replaceChildren(...E.seq.map((t, n) => {
-    const d = document.createElement('div'), h = document.createElement('header'), p = document.createElement('button'), c = document.createElement('div');
-    d.className = 'track'; c.className = 'cells'; p.textContent = `Pitch ${t.semi > 0 ? '+' : ''}${t.semi}`;
-    p.onclick = () => { t.semi = PITCH[(PITCH.indexOf(t.semi) + 1) % PITCH.length]; edited(); };
-    h.append(trackPics[n], t.name, p);
+    const d = document.createElement('div'), h = document.createElement('header'), c = document.createElement('div');
+    d.className = 'track'; c.className = 'cells';
+    h.append(trackPics[n], t.name, pitchKnob(t));
     t.steps.forEach((_, i) => {
       const b = document.createElement('button'), show = () => { b.classList.toggle('on', !!t.steps[i]); b.setAttribute('aria-pressed', !!t.steps[i]); };
       b.setAttribute('aria-label', `${t.name} step ${i + 1}`); show();
-      b.onclick = () => { t.steps[i] = t.steps[i] ? 0 : 1; show(); saveSeq(); }; c.append(b);
+      b.onclick = () => { t.steps[i] = t.steps[i] ? 0 : 1; show(); saveSeq(); if (t.steps[i]) preview(t); }; c.append(b);
     });
     d.append(h, c); return d;
   }));
@@ -105,9 +119,29 @@ function initLab() {
   $('#sharebeat').onclick = () => share(beatHash(), 'I made a beat out of my dad.');
   const mix = $('#mix'); mix.value = store.get('mix', 0, (v) => Math.abs(v) <= 100); E.setMix(mix.value / 100);
   mix.oninput = () => { E.setMix(mix.value / 100); store.set('mix', +mix.value); };
-  const showRapper = () => { $('#rapper').setAttribute('aria-pressed', E.rapper); $('#rapper').textContent = E.rapper ? 'Rapper on' : 'Rapper off'; };
+  let solo = false; // "Play my beat" borrows the rapper's silence and gives him back when the music stops
+  const showRapper = () => {
+    $('#rapper').setAttribute('aria-pressed', E.rapper); $('#rapper').textContent = `Dad’s rap: ${E.rapper ? 'on' : 'off'}`;
+    $('#playbeat').textContent = E.playing && !E.rapper ? 'Stop my beat' : 'Play my beat';
+  };
+  const setRapper = (on) => {
+    E.rapper = on; if (!on && E.ctx) E.hush(); showRapper();
+    if (!on) plainLyric(OWN_BEAT); else if (!E.playing) plainLyric(TITLE);
+  };
   E.rapper = store.get('rapper', true) !== false; showRapper();
-  $('#rapper').onclick = () => { E.rapper = !E.rapper; store.set('rapper', E.rapper); if (!E.rapper && E.ctx) E.hush(); showRapper(); };
+  $('#rapper').onclick = () => { solo = false; setRapper(!E.rapper); store.set('rapper', E.rapper); };
+  $('#playbeat').onclick = async () => {
+    if (!(await app.unlock())) return;
+    if (E.playing && !E.rapper) { E.stop(); return; }
+    if (!E.seq.some((t) => t.steps.includes(1))) toast('Only the band so far. Tap some squares.');
+    cancelVictoryStart(); solo = E.rapper; if (solo) setRapper(false);
+    E.start(4); // the first bar with the whole band
+  };
+  E.on('state', (playing) => {
+    showRapper(); if (playing) return;
+    $$('.cells .now').forEach((b) => b.classList.remove('now'));
+    if (solo) { solo = false; setRapper(true); }
+  });
   $('#clear').onclick = () => { E.seq.forEach((t) => { t.steps = blank(); }); edited(); };
   $('#shuffle').onclick = () => {
     E.seq.forEach((t, k) => {
@@ -122,6 +156,18 @@ function initLab() {
 }
 
 // ---------- how it works ----------
+let demo = null; // the example playing now: { button, timer }
+function demoOver() { if (!demo) return; clearTimeout(demo.timer); demo.button.setAttribute('aria-pressed', false); demo = null; sectionText(app.won ? 'Victory remix' : 'For Julia'); plainLyric(TITLE); }
+function demoLength({ id, beat, bars = 2, notes }) { // seconds, as Engine.demo plays it
+  const d = 15 / BASE_BPM; return notes ? (notes.length * 2 + 6) * d : Math.max(beat ? bars * 16 * d : 0, E.buffers[id]?.duration || 0);
+}
+async function playDemo(s, title, button) {
+  if (!(await app.unlock())) return;
+  if (demo?.button === button) { E.stop(); return; } // tap again: stop
+  drawDemos(); cancelVictoryStart(); E.demo(s);
+  button.setAttribute('aria-pressed', true); sectionText('How it works'); plainLyric(`${title}: ${s.label}`);
+  demo = { button, timer: setTimeout(demoOver, demoLength(s) * 1000 + 200) };
+}
 let waves = []; // [canvas, voice id]
 export function buildDemos() {
   waves = [];
@@ -131,7 +177,7 @@ export function buildDemos() {
     ab.append(...d.steps.map((s) => {
       const b = document.createElement('button'), n = document.createElement('span'), c = document.createElement('canvas');
       n.textContent = s.label; c.width = 300; c.height = 40; b.append(n, c); waves.push([c, s.id]);
-      b.onclick = async () => { if (!(await app.unlock())) return; drawDemos(); cancelVictoryStart(); E.demo(s); };
+      b.setAttribute('aria-pressed', false); b.onclick = () => playDemo(s, d.title, b);
       return b;
     }));
     el.append(h, p, ab); return el;
@@ -150,5 +196,5 @@ export function drawDemos() {
 
 export function initPanels(a) {
   app = a; E = app.E;
-  initPads(); initEffects(); initLab(); addEventListener('keydown', onKey);
+  initPads(); initEffects(); initLab(); addEventListener('keydown', onKey); E.on('state', demoOver); // any start or stop ends an example
 }

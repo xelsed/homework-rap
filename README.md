@@ -9,9 +9,10 @@ A dad-rap music toy for one very specific audience. It plays a song built from f
 ## What is in it
 
 - **The song.** Old-school shout rap. Three 8-bar verses in Dad's cloned voice with the crew shouting each rhyme, a hook cut from his real voice like a sampler ("Home-home-home-HOMEWORK!"), four of his sung lines squeezed into double-time rap, a short bridge of his real singing, and Lisa answering back. Three styles: dad rap, trap, hyperpop. Each style changes tempo and key together, so the voices stay in tune with the band.
-- **Homework tab.** A checklist and a countdown that runs to the next full hour. The less that is done and the closer the deadline, the more Dad interrupts. Check everything off for the victory remix.
+- **Homework tab.** A checklist and a countdown that runs to the next full hour (tap the clock to change it), a Nag me now button and a streak count. The less that is done and the closer the deadline, the more Dad interrupts. Check everything off for the victory remix.
 - **Pads.** Twelve clips, seven ways to play them (plain, chop, chipmunk, monster, melody, backwards, scratch), four hold-to-use effects and a filter pad.
-- **Beat lab.** A 16-step sequencer for adding clips to the beat.
+- **Beat lab.** A 16-step sequencer for adding clips to the beat, with Play my beat, a voices-against-band slider and a link that carries your beat to someone else.
+- **On a phone.** Plays with the ringer switch off, keeps the screen awake while the song runs, and offers Tap to bring Dad back after a call. Drag the ruler to jump to a section.
 - **How it works.** Before-and-after buttons for each audio trick, and the switch between the two looks.
 - **Two looks.** Classic, and the icon look: 86 small pixel icons drawn as text grids. A shelf above the lyric stamps each picture on the word it belongs to, the band along the top is school supplies hitting on the beat, the pads and beat-lab tracks carry stickers, Dad's mood has a face, and in the victory remix the icons pile up. The icon look is what a first visit shows; switch under How it works > Look, or open with `?skin=classic`.
 
