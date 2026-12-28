@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en" data-style="dad">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#f7dc6a">
+<meta name="robots" content="noindex">
+<title>Do Your Homework: The Song</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📢</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..900&family=Bagel+Fat+One&family=Cabin+Sketch:wght@700&family=Gochi+Hand&display=swap" rel="stylesheet">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <section class="stage" aria-label="Song">
+    <canvas id="screen" width="96" height="96" aria-hidden="true"></canvas>
+    <div class="lyricbox"><p id="sec">For Julia</p><p id="lyric" aria-live="off">Do your homework: the song</p></div>
+    <button id="start" disabled>Loading Dad…</button>
+  </section>
+
+  <section class="deck">
+    <div class="transport">
+      <button id="play" aria-label="Play" disabled>Play</button>
+      <div id="progress" role="slider" tabindex="0" aria-label="Song position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+      <button id="mute" disabled>Make it stop</button>
+    </div>
+    <div class="styles" role="group" aria-label="Music style">
+      <button data-s="dad" aria-pressed="true">Dad rap</button><button data-s="trap" aria-pressed="false">Trap</button><button data-s="hyper" aria-pressed="false">Hyperpop</button>
+    </div>
+    <nav role="tablist">
+      <button role="tab" data-tab="nag" aria-selected="true">Homework</button><button role="tab" data-tab="pads" aria-selected="false">Pads</button><button role="tab" data-tab="lab" aria-selected="false">Beat lab</button><button role="tab" data-tab="how" aria-selected="false">How it works</button>
+    </nav>
+
+    <div class="panel" id="nag">
+      <div class="clock"><div><span id="count">60:00</span><small>until Smeetha</small></div>
+        <label>Minutes <input id="mins" type="number" min="1" max="600" value="60" inputmode="numeric"></label></div>
+      <div class="meter" aria-label="Annoyance level"><span id="mood">Dad is warming up</span><div><i id="meter"></i></div></div>
+      <ul id="tasks"></ul>
+      <form id="addform"><input id="newtask" maxlength="60" placeholder="Add homework" aria-label="Add homework"><button>Add</button></form>
+      <p class="hint">Every task you finish calms Dad down. Finish them all and he stops.</p>
+    </div>
+
+    <div class="panel" id="pads" hidden>
+      <div class="modes" id="modes" role="group" aria-label="How pads play"></div>
+      <div class="grid" id="grid"></div>
+      <div class="fx" id="fx"><button data-fx="stutter">Stutter</button><button data-fx="crush">Crush</button><button data-fx="robot">Robot</button><button data-fx="echo">Echo</button></div>
+      <p class="hint">Hold an effect while the song plays.</p>
+      <div id="xy" aria-label="Filter pad. Drag to sweep."><span>Drag to squash the sound</span><i></i></div>
+    </div>
+
+    <div class="panel" id="lab" hidden>
+      <div class="row"><button id="rapper" aria-pressed="true">Rapper on</button><button id="shuffle">Surprise me</button><button id="clear">Clear</button></div>
+      <div id="seq"></div>
+      <p class="hint">Tap squares to add voices to the beat. Turn the rapper off to hear only yours.</p>
+    </div>
+
+    <div class="panel" id="how" hidden>
+      <p>Dad recorded voice clips on a phone. Everything else was made from them on a laptop, with no cloud AI service.</p>
+      <div id="demos"></div>
+      <p class="hint"><b>AI vocals:</b> the rap verses, hook and nagging are computer-generated copies of real voices, used with permission. Dad's sung parts and the pads are real recordings. The photos were reduced to a few thousand pixels before upload.</p>
+    </div>
+  </section>
+</main>
+<div id="toast" role="status"></div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

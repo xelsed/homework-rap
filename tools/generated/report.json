@@ -1,0 +1,14 @@
+{
+ "l1": {
+  "take": 0,
+  "match": 1.0,
+  "dur": 2.72,
+  "heard": "Yo Julia, put the phone down."
+ },
+ "l2": {
+  "take": 1,
+  "match": 1.0,
+  "dur": 2.88,
+  "heard": "Dad's on the mic, and he's back in town."
+ }
+}
