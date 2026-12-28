@@ -199,8 +199,8 @@
    "id": "r16",
    "kind": "rap",
    "voice": "dad",
-   "text": "“It works on my machine” won't fly",
-   "say": "It works on my machine won't fly!",
+   "text": "“It works on my machine”? That won't fly",
+   "say": "It works on my machine? That won't fly!",
    "shout": "fly"
   },
   {
@@ -263,8 +263,8 @@
    "id": "r24",
    "kind": "rap",
    "voice": "dad",
-   "text": "You still got to read Quicksilver, for real",
-   "say": "You still got to read Quicksilver, for real!",
+   "text": "You still have to read Quicksilver, for real",
+   "say": "You still have to read Quicksilver, for real!",
    "shout": "real"
   },
   {

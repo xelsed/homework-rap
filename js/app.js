@@ -1,6 +1,6 @@
-import { Engine, STYLES } from './engine.js?v=9';
-import { SONG, VICTORY, PADS, NAGS } from './song.js?v=9';
-import { createStage } from './stage.js?v=9';
+import { Engine, STYLES } from './engine.js?v=10';
+import { SONG, VICTORY, PADS, NAGS } from './song.js?v=10';
+import { createStage } from './stage.js?v=10';
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
 const E = new Engine(); E.song = SONG; window.E = E;
 const calmMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;

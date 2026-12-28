@@ -16,6 +16,21 @@
 - [x] GitHub Pages link for the phone
 - [x] Pixel-art postcards drawn from the photo subjects (turtle, truck, water taxi, kiosk, trophy, robots)
 - [x] Mix balanced by measurement: voices about 4 dB above the band, peaks under the limiter
-- [ ] Version 3 icon skin: plan only, in plans/v3-icon-skin/
-- [ ] First listen with the sound on, once the surprise is ready: balance levels, pick better takes where needed
+- [x] Version 3 icon skin: plan only, in plans/v3-icon-skin/
+- [x] First listen (27 Dec): played on the laptop and phone. Verdict: cloned voice not close enough, not enough of a rap song
+- [x] Android fix: voices as MP3 (AAC did not decode there); page jumps to the newest version by itself
+
+## Version 2: make it a rap song
+
+- [x] Voice re-cloned from the spoken clips, not the singing (pitch about 150 Hz instead of 240; voice match 0.71-0.81, was about 0.5)
+- [x] New lyrics: three 8-bar old-school shout verses (phone, USACO, Smitha and family)
+- [x] Rap chain: syllables on the grid, chanted pitch, accents on the beats, rhyme on beat 4 shouted by a crew
+- [x] Crew = pitch-shifted copies plus Lisa's voice (voice conversion with the model already on disk)
+- [x] Real voice chopped: sampler-stutter hook, four sung lines squeezed into double-time bars
+- [x] Lisa answers back between verses (cloned from "Get away from me")
+- [x] Real public-domain kick, snare and hi-hat under the synth drums
+- [x] Arrangement: singing cut from 32 bars to 6; 57 bars in all
+- [ ] Nags and victory lines in the new voice; bars with a wrong word redone
+- [ ] Second pass on the lyrics and jokes
+- [ ] Listen and tune: voice likeness, flow, loudness of the crew, which bars to redo
 - [ ] Try it on the real iPhone 12

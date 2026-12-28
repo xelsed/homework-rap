@@ -604,26 +604,26 @@
   },
   "r16": {
    "src": "audio/r16.mp3",
-   "dur": 2.688,
-   "text": "\u201cIt works on my machine\u201d won't fly",
+   "dur": 2.6027,
+   "text": "\u201cIt works on my machine\u201d? That won't fly",
    "lead": 0.14
   },
   "r16_t": {
    "src": "audio/r16_t.mp3",
-   "dur": 2.688,
-   "text": "\u201cIt works on my machine\u201d won't fly",
+   "dur": 2.6027,
+   "text": "\u201cIt works on my machine\u201d? That won't fly",
    "lead": 0.14,
    "lazy": true
   },
   "r17": {
    "src": "audio/r17.mp3",
-   "dur": 2.6453,
+   "dur": 2.4747,
    "text": "Smitha's coming at the top of the hour",
    "lead": 0.14
   },
   "r17_t": {
    "src": "audio/r17_t.mp3",
-   "dur": 2.6453,
+   "dur": 2.4747,
    "text": "Smitha's coming at the top of the hour",
    "lead": 0.14,
    "lazy": true
@@ -708,39 +708,39 @@
   },
   "r24": {
    "src": "audio/r24.mp3",
-   "dur": 2.5173,
-   "text": "You still got to read Quicksilver, for real",
+   "dur": 2.7733,
+   "text": "You still have to read Quicksilver, for real",
    "lead": 0.14
   },
   "r24_t": {
    "src": "audio/r24_t.mp3",
-   "dur": 2.5173,
-   "text": "You still got to read Quicksilver, for real",
+   "dur": 2.7733,
+   "text": "You still have to read Quicksilver, for real",
    "lead": 0.14,
    "lazy": true
   },
   "win1": {
    "src": "audio/win1.mp3",
-   "dur": 2.816,
+   "dur": 2.6453,
    "text": "Homework's done, look at you go!",
    "lead": 0.14
   },
   "win1_t": {
    "src": "audio/win1_t.mp3",
-   "dur": 2.816,
+   "dur": 2.6453,
    "text": "Homework's done, look at you go!",
    "lead": 0.14,
    "lazy": true
   },
   "win2": {
    "src": "audio/win2.mp3",
-   "dur": 2.4747,
+   "dur": 2.816,
    "text": "Bronze today, gold tomorrow!",
    "lead": 0.14
   },
   "win2_t": {
    "src": "audio/win2_t.mp3",
-   "dur": 2.4747,
+   "dur": 2.816,
    "text": "Bronze today, gold tomorrow!",
    "lead": 0.14,
    "lazy": true
@@ -767,47 +767,47 @@
   },
   "n1": {
    "src": "audio/n1.mp3",
-   "dur": 3.4987,
+   "dur": 3.072,
    "text": "Julia. This is your father speaking. Is the homework done?"
   },
   "n2": {
    "src": "audio/n2.mp3",
-   "dur": 5.2053,
+   "dur": 4.48,
    "text": "I can do this all day. I'm a computer now. I don't get tired."
   },
   "n3": {
    "src": "audio/n3.mp3",
-   "dur": 4.864,
+   "dur": 4.2667,
    "text": "Reminder: Smitha arrives soon. The problem set does not solve itself."
   },
   "n4": {
    "src": "audio/n4.mp3",
-   "dur": 3.2853,
+   "dur": 3.072,
    "text": "Fun fact: this song stops when the homework is finished."
   },
   "n5": {
    "src": "audio/n5.mp3",
-   "dur": 3.584,
+   "dur": 2.9013,
    "text": "I'm not mad. I'm just rapping."
   },
   "n6": {
    "src": "audio/n6.mp3",
-   "dur": 3.1147,
+   "dur": 2.6453,
    "text": "Have you tried reading the problem? Just an idea."
   },
   "n7": {
    "src": "audio/n7.mp3",
-   "dur": 3.1147,
+   "dur": 2.944,
    "text": "Max and Jacob finished their homework. Probably."
   },
   "n8": {
    "src": "audio/n8.mp3",
-   "dur": 3.968,
+   "dur": 3.712,
    "text": "Your father loves you. Your father also has more verses."
   },
   "proud": {
    "src": "audio/proud.mp3",
-   "dur": 3.5413,
+   "dur": 3.2853,
    "text": "Homework complete! Dad is proud of you. Victory remix unlocked."
   },
   "inst_smeetha": {

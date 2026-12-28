@@ -105,18 +105,18 @@
   "heard": "Time limit exceeded? Don't you cry."
  },
  "r16": {
-  "take": 0,
-  "match": 0.8,
-  "voice_match": 0.73,
-  "dur": 2.36,
-  "heard": "It works on my machine, it will fly!"
+  "take": 3,
+  "match": 1.0,
+  "voice_match": 0.79,
+  "dur": 2.8,
+  "heard": "It works on my machine. That won't fly."
  },
  "r17": {
-  "take": 0,
-  "match": 0.875,
-  "voice_match": 0.81,
-  "dur": 3.08,
-  "heard": "Smitha's coming at the cop of the hour!"
+  "take": 1,
+  "match": 1.0,
+  "voice_match": 0.74,
+  "dur": 2.92,
+  "heard": "Smitha's coming at the top of the hour!"
  },
  "r18": {
   "take": 0,
@@ -161,11 +161,11 @@
   "heard": "And when you're finished, here's the deal!"
  },
  "r24": {
-  "take": 0,
-  "match": 0.875,
-  "voice_match": 0.75,
-  "dur": 2.96,
-  "heard": "I still got to read Quicksilver, for real!"
+  "take": 3,
+  "match": 1.0,
+  "voice_match": 0.82,
+  "dur": 2.72,
+  "heard": "you still have to read Quicksilver, for real!"
  },
  "a1": {
   "take": 0,
@@ -194,5 +194,82 @@
   "voice_match": 0.57,
   "dur": 2.68,
   "heard": "Just do the homework, so he stops!"
+ },
+ "win1": {
+  "take": 1,
+  "match": 1.0,
+  "voice_match": 0.77,
+  "dur": 2.8,
+  "heard": "Homework's done. Look at you go."
+ },
+ "win2": {
+  "take": 1,
+  "match": 1.0,
+  "voice_match": 0.75,
+  "dur": 2.64,
+  "heard": "Bronze medal today, gold tomorrow."
+ },
+ "n1": {
+  "take": 0,
+  "match": 1.0,
+  "voice_match": 0.83,
+  "dur": 3.12,
+  "heard": "Julia, this is your father speaking. Is the homework done?"
+ },
+ "n2": {
+  "take": 1,
+  "match": 1.0,
+  "voice_match": 0.82,
+  "dur": 4.48,
+  "heard": "I can do this all day. I'm a computer now. I don't get tired."
+ },
+ "n3": {
+  "take": 0,
+  "match": 1.0,
+  "voice_match": 0.8,
+  "dur": 4.28,
+  "heard": "Reminder, Smitha arrives soon. The problem set does not solve itself."
+ },
+ "n4": {
+  "take": 0,
+  "match": 1.0,
+  "voice_match": 0.78,
+  "dur": 3.2,
+  "heard": "Fun fact, this song stops when the homework is finished."
+ },
+ "n5": {
+  "take": 0,
+  "match": 1.0,
+  "voice_match": 0.8,
+  "dur": 3.08,
+  "heard": "I'm not mad. I'm just rapping."
+ },
+ "n6": {
+  "take": 0,
+  "match": 1.0,
+  "voice_match": 0.8,
+  "dur": 2.76,
+  "heard": "Have you tried reading the problem? Just an idea."
+ },
+ "n7": {
+  "take": 0,
+  "match": 1.0,
+  "voice_match": 0.82,
+  "dur": 3.0,
+  "heard": "Max and Jacob finished their homework. Probably."
+ },
+ "n8": {
+  "take": 1,
+  "match": 1.0,
+  "voice_match": 0.81,
+  "dur": 3.92,
+  "heard": "Your father loves you. Your father also has more verses."
+ },
+ "proud": {
+  "take": 0,
+  "match": 0.9,
+  "voice_match": 0.84,
+  "dur": 3.48,
+  "heard": "Homework complete, that is proud of you. Victory remix unlocked."
  }
 }
