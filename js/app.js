@@ -1,8 +1,8 @@
-import { Engine, STYLES } from './engine.js?v=14';
-import { SONG, VICTORY, PADS, NAGS } from './song.js?v=14';
-import { createStage, sticker, query } from './stage.js?v=14';
+import { Engine, STYLES } from './engine.js?v=15';
+import { SONG, VICTORY, PADS, NAGS } from './song.js?v=15';
+import { createStage, sticker, query } from './stage.js?v=15';
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
-const DEFAULT_SKIN = 'classic'; // what a first visit shows: 'classic' or 'icons'
+const DEFAULT_SKIN = 'icons'; // what a first visit shows: 'classic' or 'icons'
 const E = new Engine(); E.song = SONG; window.E = E;
 const calmMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const stage = createStage($('#screen'), E);

@@ -45,4 +45,5 @@
 - [x] Phase 5: nag slip with its own icons, shiver from nag level 3, victory pile
 - [x] Phase 6: Look switch under How it works (saved on the device), reduced-motion handling
 - [ ] Watch the icon look against the playing song and on the real iPhone 12: are the icons on their words, is it smooth (needs the owner's eyes and ears)
-- [ ] Family choices in plans/v3-icon-skin/OPEN-QUESTIONS.md (which look Julia sees first is the main one; classic for now)
+- [x] Which look Julia sees first: icons (owner said to pick one, 28 Dec); classic is under How it works > Look
+- [ ] Other family choices in plans/v3-icon-skin/OPEN-QUESTIONS.md, all with working defaults

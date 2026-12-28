@@ -13,7 +13,7 @@ A dad-rap music toy for one very specific audience. It plays a song built from f
 - **Pads.** Twelve clips, seven ways to play them (plain, chop, chipmunk, monster, melody, backwards, scratch), four hold-to-use effects and a filter pad.
 - **Beat lab.** A 16-step sequencer for adding clips to the beat.
 - **How it works.** Before-and-after buttons for each audio trick, and the switch between the two looks.
-- **Two looks.** Classic, and the icon look: 86 small pixel icons drawn as text grids. A shelf above the lyric stamps each picture on the word it belongs to, the band along the top is school supplies hitting on the beat, the pads and beat-lab tracks carry stickers, Dad's mood has a face, and in the victory remix the icons pile up. Switch under How it works > Look, or open with `?skin=icons`.
+- **Two looks.** Classic, and the icon look: 86 small pixel icons drawn as text grids. A shelf above the lyric stamps each picture on the word it belongs to, the band along the top is school supplies hitting on the beat, the pads and beat-lab tracks carry stickers, Dad's mood has a face, and in the victory remix the icons pile up. The icon look is what a first visit shows; switch under How it works > Look, or open with `?skin=classic`.
 
 ## How the audio was made
 
