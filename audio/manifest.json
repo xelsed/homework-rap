@@ -1,1 +1,722 @@
-{"rootHz":110,"files":{},"demos":[{"title":"Snap to the beat","text":"Dad sang with no music. The computer found each syllable and slid it onto the nearest drum hit.","steps":[{"id":"x1","label":"Before"},{"id":"x2","label":"After"}]}]}
+{
+ "bpm": 92,
+ "rootHz": 114.26,
+ "key": "A# minor",
+ "files": {
+  "clip_homework": {
+   "src": "audio/clip_homework.m4a",
+   "dur": 1.408,
+   "text": "Homework!"
+  },
+  "clip_dohomework": {
+   "src": "audio/clip_dohomework.m4a",
+   "dur": 2.048,
+   "text": "Do your homework!"
+  },
+  "clip_do": {
+   "src": "audio/clip_do.m4a",
+   "dur": 0.768,
+   "text": "Do."
+  },
+  "clip_no": {
+   "src": "audio/clip_no.m4a",
+   "dur": 1.408,
+   "text": "No, Jacob!"
+  },
+  "clip_beatit": {
+   "src": "audio/clip_beatit.m4a",
+   "dur": 1.92,
+   "text": "Beat it. Just beat it."
+  },
+  "clip_jesus": {
+   "src": "audio/clip_jesus.m4a",
+   "dur": 1.1093
+  },
+  "clip_usaco": {
+   "src": "audio/clip_usaco.m4a",
+   "dur": 1.8347,
+   "text": "You've got the USACO competition!"
+  },
+  "clip_smeetha": {
+   "src": "audio/clip_smeetha.m4a",
+   "dur": 1.4933,
+   "text": "Smeethaaa!"
+  },
+  "clip_smeethalong": {
+   "src": "audio/clip_smeethalong.m4a",
+   "dur": 6.1867,
+   "text": "SMEEEEETHAAAAAAA"
+  },
+  "clip_coming": {
+   "src": "audio/clip_coming.m4a",
+   "dur": 1.5787,
+   "text": "Coming at you!"
+  },
+  "clip_rock": {
+   "src": "audio/clip_rock.m4a",
+   "dur": 1.024,
+   "text": "You gotta rock!"
+  },
+  "clip_max": {
+   "src": "audio/clip_max.m4a",
+   "dur": 1.2373,
+   "text": "Run from Max!"
+  },
+  "clip_getaway": {
+   "src": "audio/clip_getaway.m4a",
+   "dur": 2.1333,
+   "text": "Get away from me!"
+  },
+  "clip_quicksilver": {
+   "src": "audio/clip_quicksilver.m4a",
+   "dur": 1.408,
+   "text": "Read Quicksilver!"
+  },
+  "fx_scratch": {
+   "src": "audio/fx_scratch.m4a",
+   "dur": 1.2373
+  },
+  "fx_crowd": {
+   "src": "audio/fx_crowd.m4a",
+   "dur": 3.2853
+  },
+  "kit_clap": {
+   "src": "audio/kit_clap.flac",
+   "dur": 0.305
+  },
+  "clip_paris": {
+   "src": "audio/clip_paris.m4a",
+   "dur": 1.28,
+   "text": "She's gonna go to Paris"
+  },
+  "clip_faith": {
+   "src": "audio/clip_faith.m4a",
+   "dur": 1.664,
+   "text": "I have faith"
+  },
+  "m1": {
+   "src": "audio/m1.m4a",
+   "dur": 5.2907,
+   "text": "I don't want to sing, but I've got to motivate you",
+   "lead": 0.14
+  },
+  "m1_t": {
+   "src": "audio/m1_t.m4a",
+   "dur": 5.2907,
+   "text": "I don't want to sing, but I've got to motivate you",
+   "lead": 0.14,
+   "lazy": true
+  },
+  "m2": {
+   "src": "audio/m2.m4a",
+   "dur": 5.2907,
+   "text": "I don't want to sing, but what I have to say sounds true",
+   "lead": 0.14
+  },
+  "m2_t": {
+   "src": "audio/m2_t.m4a",
+   "dur": 5.2907,
+   "text": "I don't want to sing, but what I have to say sounds true",
+   "lead": 0.14,
+   "lazy": true
+  },
+  "m3": {
+   "src": "audio/m3.m4a",
+   "dur": 3.9253,
+   "text": "If you don't do your work, you're going to think I'm a jerk",
+   "lead": 0.14
+  },
+  "m3_t": {
+   "src": "audio/m3_t.m4a",
+   "dur": 3.9253,
+   "text": "If you don't do your work, you're going to think I'm a jerk",
+   "lead": 0.14,
+   "lazy": true
+  },
+  "m4": {
+   "src": "audio/m4.m4a",
+   "dur": 5.2053,
+   "text": "But I'm just trying to help you get things done and rise to the top",
+   "lead": 0.14
+  },
+  "m4_t": {
+   "src": "audio/m4_t.m4a",
+   "dur": 5.2053,
+   "text": "But I'm just trying to help you get things done and rise to the top",
+   "lead": 0.14,
+   "lazy": true
+  },
+  "m5": {
+   "src": "audio/m5.m4a",
+   "dur": 3.072,
+   "text": "If you fall behind, I'll push you forward",
+   "lead": 0.14
+  },
+  "m5_t": {
+   "src": "audio/m5_t.m4a",
+   "dur": 3.072,
+   "text": "If you fall behind, I'll push you forward",
+   "lead": 0.14,
+   "lazy": true
+  },
+  "m6": {
+   "src": "audio/m6.m4a",
+   "dur": 4.9493,
+   "text": "But in the end, you've got to carry your own mental weight",
+   "lead": 0.14
+  },
+  "m6_t": {
+   "src": "audio/m6_t.m4a",
+   "dur": 4.9493,
+   "text": "But in the end, you've got to carry your own mental weight",
+   "lead": 0.14,
+   "lazy": true
+  },
+  "m7": {
+   "src": "audio/m7.m4a",
+   "dur": 5.12,
+   "text": "There's no time to debate this silly song",
+   "lead": 0.14
+  },
+  "m7_t": {
+   "src": "audio/m7_t.m4a",
+   "dur": 5.12,
+   "text": "There's no time to debate this silly song",
+   "lead": 0.14,
+   "lazy": true
+  },
+  "m8": {
+   "src": "audio/m8.m4a",
+   "dur": 4.9493,
+   "text": "Instead you've got to solve the mathematics you've got wrong",
+   "lead": 0.14
+  },
+  "m8_t": {
+   "src": "audio/m8_t.m4a",
+   "dur": 4.9493,
+   "text": "Instead you've got to solve the mathematics you've got wrong",
+   "lead": 0.14,
+   "lazy": true
+  },
+  "m9": {
+   "src": "audio/m9.m4a",
+   "dur": 4.9067,
+   "text": "Do your work so your daddy doesn't have to be a jerk",
+   "lead": 0.14
+  },
+  "m9_t": {
+   "src": "audio/m9_t.m4a",
+   "dur": 4.9067,
+   "text": "Do your work so your daddy doesn't have to be a jerk",
+   "lead": 0.14,
+   "lazy": true
+  },
+  "m10": {
+   "src": "audio/m10.m4a",
+   "dur": 4.7787,
+   "text": "Solve those proofs faster than the AI",
+   "lead": 0.14
+  },
+  "m10_t": {
+   "src": "audio/m10_t.m4a",
+   "dur": 4.7787,
+   "text": "Solve those proofs faster than the AI",
+   "lead": 0.14,
+   "lazy": true
+  },
+  "m11": {
+   "src": "audio/m11.m4a",
+   "dur": 4.8213,
+   "text": "It's coming for you, but you're gonna compute",
+   "lead": 0.14
+  },
+  "m11_t": {
+   "src": "audio/m11_t.m4a",
+   "dur": 4.8213,
+   "text": "It's coming for you, but you're gonna compute",
+   "lead": 0.14,
+   "lazy": true
+  },
+  "m12": {
+   "src": "audio/m12.m4a",
+   "dur": 4.992,
+   "text": "And you're gonna show the world at the USACO competition",
+   "lead": 0.14
+  },
+  "m12_t": {
+   "src": "audio/m12_t.m4a",
+   "dur": 4.992,
+   "text": "And you're gonna show the world at the USACO competition",
+   "lead": 0.14,
+   "lazy": true
+  },
+  "w1": {
+   "src": "audio/w1.m4a",
+   "dur": 5.2053,
+   "text": "So do your work for Smitha, finish your problem sets",
+   "lead": 0.14
+  },
+  "w1_t": {
+   "src": "audio/w1_t.m4a",
+   "dur": 5.2053,
+   "text": "So do your work for Smitha, finish your problem sets",
+   "lead": 0.14,
+   "lazy": true
+  },
+  "w2": {
+   "src": "audio/w2.m4a",
+   "dur": 4.096,
+   "text": "Get everything done or it'll be too late",
+   "lead": 0.14
+  },
+  "w2_t": {
+   "src": "audio/w2_t.m4a",
+   "dur": 4.096,
+   "text": "Get everything done or it'll be too late",
+   "lead": 0.14,
+   "lazy": true
+  },
+  "w3": {
+   "src": "audio/w3.m4a",
+   "dur": 4.224,
+   "text": "And this isn't things we can debate",
+   "lead": 0.14
+  },
+  "w3_t": {
+   "src": "audio/w3_t.m4a",
+   "dur": 4.224,
+   "text": "And this isn't things we can debate",
+   "lead": 0.14,
+   "lazy": true
+  },
+  "q1": {
+   "src": "audio/q1.m4a",
+   "dur": 5.4613,
+   "text": "I don't mean to be a jerk, but when you're done it's gonna irk you that you gotta read Quicksilver",
+   "lead": 0.14
+  },
+  "q1_t": {
+   "src": "audio/q1_t.m4a",
+   "dur": 5.4613,
+   "text": "I don't mean to be a jerk, but when you're done it's gonna irk you that you gotta read Quicksilver",
+   "lead": 0.14,
+   "lazy": true
+  },
+  "v_smitha": {
+   "src": "audio/v_smitha.m4a",
+   "dur": 2.9013,
+   "text": "So do your work for Smitha!",
+   "lead": 0.14
+  },
+  "v_smitha_t": {
+   "src": "audio/v_smitha_t.m4a",
+   "dur": 2.9013,
+   "text": "So do your work for Smitha!",
+   "lead": 0.14,
+   "lazy": true
+  },
+  "raw_m3": {
+   "src": "audio/raw_m3.m4a",
+   "dur": 3.9253,
+   "text": "As sung, before snapping"
+  },
+  "ref_dad": {
+   "src": "audio/ref_dad.m4a",
+   "dur": 6.4,
+   "text": "The real recording the voice model listened to"
+  },
+  "l1": {
+   "src": "audio/l1.m4a",
+   "dur": 2.6027,
+   "text": "Yo Julia, put the phone down",
+   "lead": 0.14
+  },
+  "l1_t": {
+   "src": "audio/l1_t.m4a",
+   "dur": 2.6027,
+   "text": "Yo Julia, put the phone down",
+   "lead": 0.14,
+   "lazy": true
+  },
+  "l2": {
+   "src": "audio/l2.m4a",
+   "dur": 2.6027,
+   "text": "Dad's on the mic and he's back in town",
+   "lead": 0.14
+  },
+  "l2_t": {
+   "src": "audio/l2_t.m4a",
+   "dur": 2.6027,
+   "text": "Dad's on the mic and he's back in town",
+   "lead": 0.14,
+   "lazy": true
+  },
+  "l3": {
+   "src": "audio/l3.m4a",
+   "dur": 2.5173,
+   "text": "Bronze division's coming up fast",
+   "lead": 0.14
+  },
+  "l3_t": {
+   "src": "audio/l3_t.m4a",
+   "dur": 2.5173,
+   "text": "Bronze division's coming up fast",
+   "lead": 0.14,
+   "lazy": true
+  },
+  "l4": {
+   "src": "audio/l4.m4a",
+   "dur": 2.3893,
+   "text": "Every test case, you gotta pass",
+   "lead": 0.14
+  },
+  "l4_t": {
+   "src": "audio/l4_t.m4a",
+   "dur": 2.3893,
+   "text": "Every test case, you gotta pass",
+   "lead": 0.14,
+   "lazy": true
+  },
+  "l5": {
+   "src": "audio/l5.m4a",
+   "dur": 2.5173,
+   "text": "Smitha's coming in an hour flat",
+   "lead": 0.14
+  },
+  "l5_t": {
+   "src": "audio/l5_t.m4a",
+   "dur": 2.5173,
+   "text": "Smitha's coming in an hour flat",
+   "lead": 0.14,
+   "lazy": true
+  },
+  "l6": {
+   "src": "audio/l6.m4a",
+   "dur": 2.432,
+   "text": "No more snacks, no more group chat",
+   "lead": 0.14
+  },
+  "l6_t": {
+   "src": "audio/l6_t.m4a",
+   "dur": 2.432,
+   "text": "No more snacks, no more group chat",
+   "lead": 0.14,
+   "lazy": true
+  },
+  "l7": {
+   "src": "audio/l7.m4a",
+   "dur": 2.6027,
+   "text": "Max and Jacob, they can wait",
+   "lead": 0.14
+  },
+  "l7_t": {
+   "src": "audio/l7_t.m4a",
+   "dur": 2.6027,
+   "text": "Max and Jacob, they can wait",
+   "lead": 0.14,
+   "lazy": true
+  },
+  "l8": {
+   "src": "audio/l8.m4a",
+   "dur": 2.432,
+   "text": "Fix your bugs, it's getting late",
+   "lead": 0.14
+  },
+  "l8_t": {
+   "src": "audio/l8_t.m4a",
+   "dur": 2.432,
+   "text": "Fix your bugs, it's getting late",
+   "lead": 0.14,
+   "lazy": true
+  },
+  "l9": {
+   "src": "audio/l9.m4a",
+   "dur": 2.5173,
+   "text": "Check your loops and check them twice",
+   "lead": 0.14
+  },
+  "l9_t": {
+   "src": "audio/l9_t.m4a",
+   "dur": 2.5173,
+   "text": "Check your loops and check them twice",
+   "lead": 0.14,
+   "lazy": true
+  },
+  "l10": {
+   "src": "audio/l10.m4a",
+   "dur": 2.56,
+   "text": "Off by one? Take my advice",
+   "lead": 0.14
+  },
+  "l10_t": {
+   "src": "audio/l10_t.m4a",
+   "dur": 2.56,
+   "text": "Off by one? Take my advice",
+   "lead": 0.14,
+   "lazy": true
+  },
+  "l11": {
+   "src": "audio/l11.m4a",
+   "dur": 2.432,
+   "text": "AI solves it fast, that's true",
+   "lead": 0.14
+  },
+  "l11_t": {
+   "src": "audio/l11_t.m4a",
+   "dur": 2.432,
+   "text": "AI solves it fast, that's true",
+   "lead": 0.14,
+   "lazy": true
+  },
+  "l12": {
+   "src": "audio/l12.m4a",
+   "dur": 2.304,
+   "text": "But the AI isn't you",
+   "lead": 0.14
+  },
+  "l12_t": {
+   "src": "audio/l12_t.m4a",
+   "dur": 2.304,
+   "text": "But the AI isn't you",
+   "lead": 0.14,
+   "lazy": true
+  },
+  "l13": {
+   "src": "audio/l13.m4a",
+   "dur": 2.3893,
+   "text": "Stop the scrolling, hit the books",
+   "lead": 0.14
+  },
+  "l13_t": {
+   "src": "audio/l13_t.m4a",
+   "dur": 2.3893,
+   "text": "Stop the scrolling, hit the books",
+   "lead": 0.14,
+   "lazy": true
+  },
+  "l14": {
+   "src": "audio/l14.m4a",
+   "dur": 2.6027,
+   "text": "Your dad's a rapper. How's that look?",
+   "lead": 0.14
+  },
+  "l14_t": {
+   "src": "audio/l14_t.m4a",
+   "dur": 2.6027,
+   "text": "Your dad's a rapper. How's that look?",
+   "lead": 0.14,
+   "lazy": true
+  },
+  "l15": {
+   "src": "audio/l15.m4a",
+   "dur": 2.6453,
+   "text": "Do the work and I'll end this song",
+   "lead": 0.14
+  },
+  "l15_t": {
+   "src": "audio/l15_t.m4a",
+   "dur": 2.6453,
+   "text": "Do the work and I'll end this song",
+   "lead": 0.14,
+   "lazy": true
+  },
+  "l16": {
+   "src": "audio/l16.m4a",
+   "dur": 2.688,
+   "text": "Or I'll keep rapping all night long",
+   "lead": 0.14
+  },
+  "l16_t": {
+   "src": "audio/l16_t.m4a",
+   "dur": 2.688,
+   "text": "Or I'll keep rapping all night long",
+   "lead": 0.14,
+   "lazy": true
+  },
+  "win1": {
+   "src": "audio/win1.m4a",
+   "dur": 2.688,
+   "text": "Homework's done, look at you go!",
+   "lead": 0.14
+  },
+  "win1_t": {
+   "src": "audio/win1_t.m4a",
+   "dur": 2.688,
+   "text": "Homework's done, look at you go!",
+   "lead": 0.14,
+   "lazy": true
+  },
+  "win2": {
+   "src": "audio/win2.m4a",
+   "dur": 2.432,
+   "text": "Bronze today, gold tomorrow!",
+   "lead": 0.14
+  },
+  "win2_t": {
+   "src": "audio/win2_t.m4a",
+   "dur": 2.432,
+   "text": "Bronze today, gold tomorrow!",
+   "lead": 0.14,
+   "lazy": true
+  },
+  "n1": {
+   "src": "audio/n1.m4a",
+   "dur": 3.4987,
+   "text": "Julia. This is your father speaking. Is the homework done?"
+  },
+  "n2": {
+   "src": "audio/n2.m4a",
+   "dur": 5.2053,
+   "text": "I can do this all day. I'm a computer now. I don't get tired."
+  },
+  "n3": {
+   "src": "audio/n3.m4a",
+   "dur": 4.864,
+   "text": "Reminder: Smitha arrives soon. The problem set does not solve itself."
+  },
+  "n4": {
+   "src": "audio/n4.m4a",
+   "dur": 3.2853,
+   "text": "Fun fact: this song stops when the homework is finished."
+  },
+  "n5": {
+   "src": "audio/n5.m4a",
+   "dur": 3.584,
+   "text": "I'm not mad. I'm just rapping."
+  },
+  "n6": {
+   "src": "audio/n6.m4a",
+   "dur": 3.1147,
+   "text": "Have you tried reading the problem? Just an idea."
+  },
+  "n7": {
+   "src": "audio/n7.m4a",
+   "dur": 3.1147,
+   "text": "Max and Jacob finished their homework. Probably."
+  },
+  "n8": {
+   "src": "audio/n8.m4a",
+   "dur": 3.968,
+   "text": "Your father loves you. Your father also has more verses."
+  },
+  "proud": {
+   "src": "audio/proud.m4a",
+   "dur": 3.5413,
+   "text": "Homework complete! Dad is proud of you. Victory remix unlocked."
+  },
+  "inst_smeetha": {
+   "src": "audio/inst_smeetha.flac",
+   "dur": 0.7483
+  },
+  "riser": {
+   "src": "audio/riser.flac",
+   "dur": 2.6087
+  },
+  "kit_kick": {
+   "src": "audio/kit_kick.flac",
+   "dur": 0.3333
+  },
+  "kit_snare": {
+   "src": "audio/kit_snare.flac",
+   "dur": 0.15
+  },
+  "kit_hat": {
+   "src": "audio/kit_hat.flac",
+   "dur": 0.06
+  }
+ },
+ "demos": [
+  {
+   "title": "Snap to the beat",
+   "text": "Dad sang with no music. The program finds every syllable, then stretches and squeezes the gaps so each one lands on a drum hit. Pitch is untouched.",
+   "steps": [
+    {
+     "id": "raw_m3",
+     "label": "As sung"
+    },
+    {
+     "id": "m3",
+     "label": "Snapped",
+     "beat": true,
+     "bars": 2
+    }
+   ]
+  },
+  {
+   "title": "Tune the band to Dad",
+   "text": "It measured every note Dad sang. They wander, so it picked the closest fit, A# minor and 34 cents flat, and tuned the bass and keys to him. The second button is the robot option: each syllable pulled flat onto the nearest note of that scale.",
+   "steps": [
+    {
+     "id": "m2",
+     "label": "Real Dad",
+     "beat": true,
+     "bars": 2
+    },
+    {
+     "id": "m2_t",
+     "label": "Autotuned",
+     "beat": true,
+     "bars": 2
+    }
+   ]
+  },
+  {
+   "title": "New words in an old voice",
+   "text": "A voice model on this laptop listened to a few seconds of Dad and now says sentences he never recorded. A second model wrote down what each take said; takes with wrong words were thrown away. These are AI vocals.",
+   "steps": [
+    {
+     "id": "ref_dad",
+     "label": "Real Dad"
+    },
+    {
+     "id": "l1",
+     "label": "AI Dad",
+     "beat": true,
+     "bars": 1
+    }
+   ]
+  },
+  {
+   "title": "One yell becomes a keyboard",
+   "text": "The steadiest three quarters of a second of the long yell is looped and played faster or slower to make notes.",
+   "steps": [
+    {
+     "id": "clip_smeethalong",
+     "label": "The yell"
+    },
+    {
+     "id": "inst_smeetha",
+     "label": "As a tune",
+     "notes": [
+      0,
+      3,
+      7,
+      12,
+      10,
+      7,
+      3,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Mouth drums",
+   "text": "The quiet layer under the drums is cut from the recordings: a 'D' slowed down for the kick, an 'S' for the snare and hi-hat.",
+   "steps": [
+    {
+     "id": "kit_kick",
+     "label": "Kick"
+    },
+    {
+     "id": "kit_snare",
+     "label": "Snare"
+    },
+    {
+     "id": "kit_hat",
+     "label": "Hi-hat"
+    }
+   ]
+  }
+ ]
+}

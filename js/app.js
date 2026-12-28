@@ -1,5 +1,5 @@
 import { Engine, STYLES } from './engine.js';
-import { SONG, PADS, NAGS } from './song.js';
+import { SONG, VICTORY, PADS, NAGS } from './song.js';
 import { createStage } from './stage.js';
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
 const E = new Engine(); E.song = SONG; window.E = E;
@@ -11,24 +11,43 @@ const toast = (m) => { $('#toast').textContent = m; $('#toast').classList.add('s
 
 // ---------- loading: fetch the list now, decode after the first tap (iPhone rule) ----------
 fetch('audio/manifest.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((m) => {
-  manifest = m; buildDemos(); $('#start').disabled = false; $('#start').textContent = 'Press if homework is done';
+  manifest = m; if (m.rootHz) E.rootHz = m.rootHz; buildDemos(); $('#start').disabled = false; $('#start').textContent = 'Press if homework is done';
 }).catch(() => { $('#start').textContent = 'Could not load. Refresh the page.'; });
-async function unlock() {
-  E.init(); E.ctx.resume();
-  if (ready) return true;
+let loading = null;
+function unlock() { // the context is created and resumed synchronously, inside the tap
+  E.init(); E.wake();
+  if (ready) return Promise.resolve(true);
+  return (loading ||= warmUp().finally(() => { loading = null; }));
+}
+async function warmUp() {
   $('#start').disabled = true;
   try { await E.load(manifest, (p) => { $('#start').textContent = `Warming up Dad ${Math.round(p * 100)}%`; }); }
   catch (e) { console.error(e); $('#start').disabled = false; $('#start').textContent = 'Could not load. Tap to retry'; return false; }
   ready = true; $('#start').hidden = true; $('#play').disabled = $('#mute').disabled = false; return true;
 }
-$('#start').onclick = async () => { if (await unlock()) { E.start(); if (!deadline) setDeadline(+$('#mins').value); toast('Dad does not believe you.'); } };
+const allDone = () => tasks.length > 0 && tasks.every((t) => t.done);
+$('#start').onclick = async () => {
+  if (!(await unlock())) return;
+  if (!won && allDone()) { finished(); return; }
+  E.start(); toast(won ? 'Okay. This time Dad believes you.' : 'Dad does not believe you.');
+};
+// iPhone: calls, Siri and tab switches suspend audio. Resume when we come back, or on the next touch.
+document.addEventListener('visibilitychange', () => { if (!document.hidden) E.wake(); });
+addEventListener('pageshow', () => E.wake());
+// iOS only counts touchend and click as gestures that may restart audio, so wake on those too.
+addEventListener('touchend', () => E.wake(), { passive: true });
+addEventListener('click', () => E.wake());
+for (const n of ['touchend', 'click']) addEventListener(n, () => E.wake(), { capture: true, passive: true });
 
 // ---------- transport ----------
-$('#play').onclick = () => { E.ctx.resume(); E.playing ? E.stop() : E.start(E.bar); };
-E.on('state', (p) => { $('#play').textContent = p ? 'Pause' : 'Play'; $('#play').setAttribute('aria-label', p ? 'Pause' : 'Play'); });
+$('#play').onclick = () => { clearTimeout(victoryT); E.wake(); E.playing ? E.stop() : E.start(E.bar); };
+E.on('state', (p) => {
+  if (p && !deadline) setDeadline(+$('#mins').value);
+  if (!p) unduck();
+  $('#play').textContent = p ? 'Pause' : 'Play'; $('#play').setAttribute('aria-label', p ? 'Pause' : 'Play'); });
 let dodges = 0;
 const dodge = (e) => {
-  if (!E.playing || dodges >= 3 || calmMotion) return false;
+  if (!E.playing || won || dodges >= 3 || calmMotion) return false;
   dodges++; e.preventDefault(); $('#mute').style.transform = `translate(${-40 - Math.random() * 70}px,${(Math.random() - 0.5) * 70}px) rotate(${(Math.random() - 0.5) * 24}deg)`;
   toast(['Nice try.', 'Homework is easier to catch.', 'Okay, okay. Next one works.'][dodges - 1]);
   if (dodges === 3) setTimeout(() => { $('#mute').style.transform = ''; }, 400);
@@ -36,18 +55,18 @@ const dodge = (e) => {
 };
 let swallow = false;
 $('#mute').addEventListener('pointerdown', (e) => { swallow = dodge(e); });
-$('#mute').onclick = () => { if (swallow) { swallow = false; return; } E.stop(); dodges = 0; toast('Stopped. The homework is still there.'); };
-const seek = (f) => { const b = Math.max(0, Math.min(SONG.length - 1, Math.floor(f * SONG.length))); E.bar = b; if (E.playing) E.start(b); showProgress(b, 0); };
+$('#mute').onclick = () => { if (swallow) { swallow = false; return; } clearTimeout(victoryT); E.stop(); dodges = 0; toast(won ? 'Stopped. Dad is still proud.' : 'Stopped. The homework is still there.'); };
+const seek = (f) => { const b = Math.max(0, Math.min(E.song.length - 1, Math.floor(f * E.song.length))); E.bar = b; if (E.playing) E.start(b); showProgress(b, 0); };
 $('#progress').onclick = (e) => { if (!ready) return; const r = e.currentTarget.getBoundingClientRect(); seek((e.clientX - r.left) / r.width); };
-$('#progress').onkeydown = (e) => { if (!ready) return; const d = { ArrowRight: 2, ArrowLeft: -2 }[e.key]; if (d) seek((E.bar + d + 0.01) / SONG.length); };
-const showProgress = (b, s) => { const p = ((b + s / 16) / SONG.length) * 100; $('#progress i').style.width = p + '%'; $('#progress').setAttribute('aria-valuenow', Math.round(p)); };
+$('#progress').onkeydown = (e) => { if (!ready) return; const d = { ArrowRight: 2, ArrowLeft: -2 }[e.key]; if (d) seek((E.bar + d + 0.01) / E.song.length); };
+const showProgress = (b, s) => { const p = ((b + s / 16) / E.song.length) * 100; $('#progress i').style.width = p + '%'; $('#progress').setAttribute('aria-valuenow', Math.round(p)); };
 $$('.styles button').forEach((b) => { b.onclick = () => E.setStyle(b.dataset.s); });
-E.on('style', (s) => { document.documentElement.dataset.style = s; $$('.styles button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.s === s)); $('meta[name=theme-color]').content = { dad: '#f7dc6a', trap: '#20382f', hyper: '#ff9ad5' }[s]; });
+E.on('style', (s) => { document.documentElement.dataset.style = s; $$('.styles button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.s === s)); $('meta[name=theme-color]').content = { dad: '#f7dc6a', trap: '#20382f', hyper: '#ff9ad5', win: '#2450cf' }[s]; });
 $$('nav button').forEach((b) => { b.onclick = () => { $$('nav button').forEach((x) => x.setAttribute('aria-selected', x === b)); $$('.panel').forEach((p) => { p.hidden = p.id !== b.dataset.tab; }); if (b.dataset.tab === 'how') drawDemos(); }; });
 
 // ---------- homework and nagging ----------
-let tasks = store.get('tasks', ['Problem set for Smeetha', 'UNESCO bronze practice', 'Check every proof'].map((t) => ({ t, done: false })));
-let deadline = 0, nextNag = 0, nagI = 0, nagging = 0, won = false;
+let tasks = store.get('tasks', ['Problem set for Smitha', 'USACO Bronze practice', 'Fix every failing test case'].map((t) => ({ t, done: false })));
+let deadline = 0, nextNag = 0, nagI = 0, nagging = 0, won = false, victoryT = 0;
 const setDeadline = (m) => { deadline = Date.now() + Math.max(1, m || 60) * 60000; startAt = Date.now(); nextNag = Date.now() + 25000; };
 let startAt = Date.now();
 $('#mins').onchange = (e) => setDeadline(+e.target.value);
@@ -56,19 +75,34 @@ function renderTasks() {
   $('#tasks').replaceChildren(...tasks.map((k, i) => {
     const li = document.createElement('li'), b = document.createElement('button'), x = document.createElement('button');
     li.className = k.done ? 'done' : ''; b.className = 't'; b.textContent = k.t; b.setAttribute('aria-pressed', k.done); b.style.background = 'var(--card)'; b.style.color = 'inherit';
-    b.onclick = () => { k.done = !k.done; renderTasks(); if (k.done) finished(); else won = false; };
+    b.onclick = () => { k.done = !k.done; store.set('tasks', tasks); li.className = k.done ? 'done' : ''; b.setAttribute('aria-pressed', k.done); if (k.done) finished(); else leaveVictory(); };
     x.className = 'x'; x.textContent = '×'; x.setAttribute('aria-label', `Remove ${k.t}`); x.onclick = () => { tasks.splice(i, 1); renderTasks(); };
     li.append(b, x); return li;
   }));
 }
-$('#addform').onsubmit = (e) => { e.preventDefault(); const v = $('#newtask').value.trim(); if (!v) return; tasks.push({ t: v, done: false }); won = false; $('#newtask').value = ''; renderTasks(); };
-async function finished() {
-  if (tasks.every((t) => t.done)) {
-    won = true; E.nag = 0; E.stop(); E.setStyle('dad');
-    if (ready) E.play('proud'); $('#sec').textContent = 'All done'; $('#lyric').textContent = 'Dad is proud. The song is over.'; stage.confetti();
-  } else { nextNag = Date.now() + 90000; toast('One down. Dad is calming down.'); if (ready) E.pad('clip_faith'); }
+$('#addform').onsubmit = (e) => { e.preventDefault(); const v = $('#newtask').value.trim(); if (!v) return; tasks.push({ t: v, done: false }); leaveVictory(); $('#newtask').value = ''; renderTasks(); };
+function finished() {
+  if (!allDone()) { nextNag = Date.now() + 90000; toast('One down. Dad is calming down.'); if (ready) E.pad('clip_faith'); return; }
+  won = true; E.nag = 0; clearTimeout(victoryT); $('#mute').style.transform = '';
+  if (E.ctx) { E.wake(); E.stop(); }
+  E.song = VICTORY; E.bar = 0; E.setStyle('win'); showProgress(0, 0);
+  document.documentElement.dataset.victory = '1'; stage.setVictory(true); stage.confetti();
+  $('#sec').textContent = 'Victory remix'; $('#lyric').textContent = manifest?.files.proud?.text || 'Dad is proud of you.';
+  if (!ready) return;
+  E.play('proud', { gain: 1.2 });
+  victoryT = setTimeout(() => { if (won) E.start(0); }, (E.buffers.proud?.duration || 0) * 1000 + 250);
+}
+function leaveVictory() {
+  if (!won) return;
+  won = false; clearTimeout(victoryT); delete document.documentElement.dataset.victory; stage.setVictory(false);
+  if (E.ctx) E.stop();
+  E.song = SONG; E.bar = 0; E.setStyle('dad'); showProgress(0, 0); nextNag = Date.now() + 25000; dodges = 0;
+  $('#sec').textContent = 'For Julia'; $('#lyric').textContent = 'More homework? Dad is back.';
+  if (ready) E.start(0);
 }
 const MOODS = ['Dad is warming up', 'Dad cleared his throat', 'Dad found the chorus', 'Dad is doing the hand moves', 'Dad is calling your friends'];
+let duckT = 0;
+function unduck() { clearTimeout(duckT); nagging = 0; if (E.ctx) E.ramp(E.vox.gain, 1.15, 0.1); }
 setInterval(() => {
   const now = Date.now(), left = deadline ? Math.max(0, deadline - now) : +$('#mins').value * 60000, s = Math.ceil(left / 1000);
   $('#count').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
@@ -78,21 +112,21 @@ setInterval(() => {
   E.nag = lvl; $('#meter').style.width = lvl * 25 + '%'; $('#mood').textContent = won ? 'Dad is proud of you' : MOODS[Math.min(4, Math.floor(lvl))];
   if (E.playing && open && deadline && now > nextNag) {
     nextNag = now + (40 - lvl * 7) * 1000; const id = NAGS[nagI++ % NAGS.length], b = E.buffers[id];
-    if (b) { E.ramp(E.vox.gain, 0.15, 0.05); E.play(id, { gain: 1.2, bus: E.pads }); nagging = now + b.duration * 1000; $('#sec').textContent = 'Interruption'; $('#lyric').textContent = manifest.files[id].text; setTimeout(() => E.ramp(E.vox.gain, 1.15, 0.1), b.duration * 1000); }
+    if (b) { E.ramp(E.vox.gain, 0.15, 0.05); E.play(id, { gain: 1.2, bus: E.pads }); nagging = now + b.duration * 1000; $('#sec').textContent = 'Interruption'; $('#lyric').textContent = manifest.files[id].text || 'Do your homework.'; clearTimeout(duckT); duckT = setTimeout(unduck, b.duration * 1000); }
   }
 }, 500);
 renderTasks();
 
 // ---------- pads and effects ----------
 let mode = 'plain';
-[['plain', 'Plain'], ['chop', 'Chop'], ['chip', 'Chipmunk'], ['monster', 'Monster'], ['stairs', 'Melody'], ['reverse', 'Backwards']].forEach(([m, n]) => {
+[['plain', 'Plain'], ['chop', 'Chop'], ['chip', 'Chipmunk'], ['monster', 'Monster'], ['stairs', 'Melody'], ['reverse', 'Backwards'], ['scratch', 'Scratch']].forEach(([m, n]) => {
   const b = document.createElement('button'); b.textContent = n; b.setAttribute('aria-pressed', m === mode);
   b.onclick = () => { mode = m; [...$('#modes').children].forEach((x) => x.setAttribute('aria-pressed', x === b)); }; $('#modes').append(b);
 });
 const keyPads = {};
 PADS.forEach(([id, label, key]) => {
-  const b = document.createElement('button'), k = document.createElement('kbd'); b.textContent = label; k.textContent = key; b.append(k);
-  const hit = async () => { if (!ready && !(manifest && await unlock())) return; E.ctx.resume(); E.pad(id, mode); b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 140); stage.flash(); };
+  const b = document.createElement('button'), k = document.createElement('kbd'); b.textContent = label; k.textContent = key; b.append(k); b.style.touchAction = 'manipulation';
+  const hit = async () => { if (!ready && !(manifest && await unlock())) return; E.wake(); E.pad(id, mode); b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 140); stage.flash(); };
   b.onpointerdown = (e) => { if (ready) hit(); else b.dataset.wait = 1; };
   b.onclick = (e) => { if (b.dataset.wait || e.detail === 0) { delete b.dataset.wait; hit(); } };
   keyPads[key] = hit; $('#grid').append(b);
@@ -113,7 +147,7 @@ addEventListener('keydown', (e) => {
 });
 
 // ---------- beat lab ----------
-const TR = [['clip_homework', 'Homework', 1], ['clip_do', 'Do', 1], ['clip_smeetha', 'Smeetha', 1], ['inst_smeetha', 'Smeetha synth', 1], ['clip_no', 'No', 1]];
+const TR = [['clip_homework', 'Homework'], ['clip_do', 'Do'], ['clip_getaway', 'Get away'], ['clip_smeetha', 'Smitha yell'], ['inst_smeetha', 'Smitha synth'], ['clip_no', 'No']];
 const blank = () => Array(16).fill(0);
 let saved = store.get('seq', null);
 E.seq = TR.map(([id, name], i) => ({ id, name, semi: saved?.[i]?.semi || 0, steps: saved?.[i]?.steps || blank() }));
@@ -130,7 +164,7 @@ function renderSeq() {
   }));
 }
 renderSeq();
-$('#rapper').onclick = (e) => { E.rapper = !E.rapper; e.target.setAttribute('aria-pressed', E.rapper); e.target.textContent = E.rapper ? 'Rapper on' : 'Rapper off'; };
+$('#rapper').onclick = (e) => { E.rapper = !E.rapper; if (!E.rapper && E.ctx) E.hush(); e.target.setAttribute('aria-pressed', E.rapper); e.target.textContent = E.rapper ? 'Rapper on' : 'Rapper off'; };
 $('#clear').onclick = () => { E.seq.forEach((t) => { t.steps = blank(); }); renderSeq(); };
 $('#shuffle').onclick = () => { E.seq.forEach((t, k) => { t.steps = blank().map((_, i) => +(Math.random() < (i % 4 ? 0.13 : 0.24) + (k === 1 ? 0.1 : 0))); t.semi = PITCH[Math.floor(Math.random() * PITCH.length)]; }); renderSeq(); };
 
@@ -140,7 +174,7 @@ function buildDemos() {
   $('#demos').replaceChildren(...(manifest.demos || []).map((d) => {
     const el = document.createElement('div'); el.className = 'demo';
     const h = document.createElement('h3'), p = document.createElement('p'), ab = document.createElement('div'); h.textContent = d.title; p.textContent = d.text; ab.className = 'ab';
-    d.steps.forEach((s) => { const b = document.createElement('button'), n = document.createElement('span'), c = document.createElement('canvas'); n.textContent = s.label; c.width = 300; c.height = 40; b.append(n, c); demoCanvases.push([c, s.id]); b.onclick = async () => { if (!(await unlock())) return; drawDemos(); if (E.playing) E.stop(); E.last?.stop?.(); E.last = E.play(s.id); }; ab.append(b); });
+    d.steps.forEach((s) => { const b = document.createElement('button'), n = document.createElement('span'), c = document.createElement('canvas'); n.textContent = s.label; c.width = 300; c.height = 40; b.append(n, c); demoCanvases.push([c, s.id]); b.onclick = async () => { if (!(await unlock())) return; drawDemos(); clearTimeout(victoryT); E.demo(s); }; ab.append(b); });
     el.append(h, p, ab); return el;
   }));
 }
@@ -156,9 +190,9 @@ function drawDemos() {
 E.on('step', ({ step, bar, info }) => {
   showProgress(bar, step);
   if (step === 0 && Date.now() > nagging) {
-    const v = (info.vox || []).find((x) => manifest.files[x.id]?.text);
+    const v = ((info.cont ? E.song[bar - 1]?.vox : info.vox) || []).find((x) => manifest.files[x.id]?.text);
     if (v && E.rapper) $('#lyric').textContent = manifest.files[v.id].text;
-    $('#sec').textContent = info.sec || '';
+    $('#sec').textContent = won ? 'Victory remix' : info.sec || '';
   }
   if (!$('#lab').hidden) $$('.cells').forEach((c) => [...c.children].forEach((b, i) => b.classList.toggle('now', i === step)));
 });
@@ -169,5 +203,5 @@ E.on('step', ({ step, bar, info }) => {
   if (q.get('tab')) document.querySelector(`nav [data-tab="${CSS.escape(q.get('tab'))}"]`)?.click();
   if (STYLES[q.get('style')]) E.setStyle(q.get('style'));
   else if (q.get('style') === 'win') document.documentElement.dataset.style = 'win';
-  if (q.get('win')) document.documentElement.dataset.victory = '1';
+  if (q.get('win')) { document.documentElement.dataset.victory = '1'; stage.setVictory(true); }
 }

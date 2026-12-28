@@ -1,34 +1,41 @@
 // Homework Rap audio engine. Plain Web Audio, no libraries.
-// Every vocal line is rendered offline to exactly one bar at BASE_BPM, so a style
-// can play it at bpm / BASE_BPM: trap gets deep and slow, hyperpop gets chipmunked.
+// Every vocal line is rendered offline on a BASE_BPM grid, so a style can play it at
+// bpm / BASE_BPM: trap gets deep and slow, hyperpop gets chipmunked. Each style's bpm is the
+// exact ratio of its key shift, so the sped-up voices and the band stay in the same key.
 export const BASE_BPM = 92;
-const A2 = 110;
-const hz = (semi) => A2 * 2 ** (semi / 12);
+const BAR = 240 / BASE_BPM; // seconds of source audio per bar
+const inKey = (key) => ({ key, bpm: BASE_BPM * 2 ** (key / 12) });
 
 export const STYLES = {
   dad: {
-    name: 'Dad rap', bpm: 92, swing: 0.16,
+    name: 'Dad rap', ...inKey(0), swing: 0.16,
     kick:  'x.....x...x.....', snare: '....x.......x..x', hat: 'x.x.x.x.x.x.x.xx', mouth: '..x...x...x...x.',
     bass:  [0, null, null, 0, null, null, 3, null, 5, null, null, 5, null, 3, null, null],
     chords: [[0, 3, 7], [0, 3, 7], [5, 8, 12], [3, 7, 10]],
   },
   trap: {
-    name: 'Trap', bpm: 76, swing: 0,
+    name: 'Trap', ...inKey(-3), tuned: true, swing: 0,
     kick:  'x......x..x.....', snare: '........x.......', hat: 'xxxxxxrxxxxxrxRx', mouth: '....x.......x...',
     bass:  [0, null, null, null, null, null, null, 0, null, null, -4, null, null, null, null, null],
     chords: [[0, 3, 7], [-4, 0, 3], [-2, 2, 5], [0, 3, 7]],
   },
   hyper: {
-    name: 'Hyperpop', bpm: 118, swing: 0,
-    kick:  'x...x...x...x.x.', snare: '....x.......x...', hat: '..x...x...x...x.', mouth: 'x.xx.xx.x.xx.xxx',
+    name: 'Hyperpop', ...inKey(4), tuned: true, swing: 0,
+    kick:  'x...x...x...x.x.', snare: '....x.......x...', hat: '..x...x...x...x.', mouth: 'x.xx.xx.x.xx.xxx', clap: '....x.......x...',
     bass:  [0, null, 0, 0, null, 0, null, 0, 0, null, 0, 0, null, 0, 12, 0],
+    chords: [[0, 3, 7, 12], [-4, 0, 3, 8], [3, 7, 10, 15], [-2, 2, 5, 10]],
+  },
+  win: {
+    name: 'Victory', ...inKey(2), tuned: true, swing: 0,
+    kick:  'x...x...x...x...', snare: '....x.......x...', hat: 'x.x.x.x.x.x.x.xx', mouth: '..x..x....x..x..', clap: '....x.......x...',
+    bass:  [null, null, 0, null, null, null, 0, 12, null, null, 0, null, null, 0, 12, null], roots: [0, -4, 3, -2],
     chords: [[0, 3, 7, 12], [-4, 0, 3, 8], [3, 7, 10, 15], [-2, 2, 5, 10]],
   },
 };
 
 export class Engine {
   constructor() {
-    this.buffers = {}; this.style = 'dad'; this.nextStyle = null;
+    this.buffers = {}; this.meta = {}; this.rootHz = 110; this.latched = null; this.fresh = false; this.style = 'dad'; this.nextStyle = null;
     this.playing = false; this.bar = 0; this.step = 0; this.song = [];
     this.rapper = true; this.seq = []; this.nag = 0;
     this.voices = new Set(); this.events = []; this.listeners = {};
@@ -59,6 +66,12 @@ export class Engine {
 
     for (const b of [this.drums, this.bassBus, this.synth]) b.connect(mix);
 
+    // Phone speakers drop everything under 200 Hz: add the bass line's upper harmonics, which the ear reads as bass.
+    const drive = c.createWaveShaper(), hp = c.createBiquadFilter(), lp = c.createBiquadFilter(), harm = g(0.34);
+    drive.curve = Float32Array.from({ length: 2048 }, (_, i) => Math.tanh(3.5 * (i / 1023.5 - 1) + 0.5) - Math.tanh(0.5)); drive.oversample = '2x';
+    hp.type = 'highpass'; hp.frequency.value = 170; lp.type = 'lowpass'; lp.frequency.value = 1800;
+    this.bassBus.connect(drive); drive.connect(hp); hp.connect(lp); lp.connect(harm); harm.connect(mix);
+
     // Finger-controlled filter, then bit crusher.
     this.filter = c.createBiquadFilter(); this.filter.type = 'lowpass'; this.filter.frequency.value = 20000;
     mix.connect(this.filter);
@@ -74,24 +87,48 @@ export class Engine {
 
     const comp = c.createDynamicsCompressor(); comp.threshold.value = -12; comp.ratio.value = 5; comp.attack.value = 0.004; comp.release.value = 0.14;
     this.stDry.connect(comp); this.stWet.connect(comp);
-    this.out = g(0.9); comp.connect(this.out);
+    // Limiter, then a soft ceiling just under full scale so nothing ever clips hard.
+    const lim = c.createDynamicsCompressor(); lim.threshold.value = -4; lim.knee.value = 2; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.08;
+    const ceil = c.createWaveShaper(); ceil.curve = Float32Array.from({ length: 4097 }, (_, i) => { const x = i / 2048 - 1, a = Math.abs(x); return a < 0.7 ? x : Math.sign(x) * (0.7 + 0.27 * Math.tanh((a - 0.7) / 0.27)); });
+    const pre = g(0.8); this.out = g(1); comp.connect(pre); pre.connect(lim); lim.connect(ceil); ceil.connect(this.out);
     this.analyser = c.createAnalyser(); this.analyser.fftSize = 512; this.analyser.smoothingTimeConstant = 0.7;
     this.out.connect(this.analyser); this.out.connect(c.destination);
 
     const n = this.noise = c.createBuffer(1, c.sampleRate, c.sampleRate), d = n.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     this.syncTempo();
+    // Phone calls and Siri interrupt the context; pick the song up again afterwards.
+    c.onstatechange = () => { if (this.playing) this.wake(); };
   }
+  wake() { const c = this.ctx; if (c && c.state !== 'running' && c.state !== 'closed') c.resume().catch(() => {}); }
 
+  // Missing or broken files are skipped (that voice stays silent); only a total failure throws.
+  // Files marked `lazy` (the autotuned twins) load in the background after the song can already start.
   async load(manifest, progress) {
-    let done = 0; const ids = Object.keys(manifest.files);
-    await Promise.all(ids.map(async (id) => {
-      const r = await fetch(manifest.files[id].src);
-      if (!r.ok) throw new Error(`${manifest.files[id].src}: ${r.status}`);
+    this.meta = manifest.files; let done = 0;
+    const all = Object.keys(manifest.files), first = all.filter((id) => !manifest.files[id].lazy), later = all.filter((id) => manifest.files[id].lazy);
+    const get = async (id) => {
+      const f = manifest.files[id], r = await fetch(f.src);
+      if (!r.ok) throw new Error(`${f.src}: ${r.status}`);
       const data = await r.arrayBuffer();
-      this.buffers[id] = await new Promise((ok, no) => this.ctx.decodeAudioData(data, ok, no));
-      progress?.(++done / ids.length);
+      let b = await new Promise((ok, no) => this.ctx.decodeAudioData(data, ok, no));
+      // Some browsers keep the AAC encoder's 1024-sample lead-in at the front of the sound. The build pads every
+      // .m4a to whole frames, so a decoded file longer than the manifest says still has it: cut it to stay on the beat.
+      if (f.src.endsWith('.m4a') && b.duration - f.dur > 0.02) {
+        const cut = Math.round((1024 / 24000) * b.sampleRate), t = this.ctx.createBuffer(b.numberOfChannels, b.length - cut, b.sampleRate);
+        for (let ch = 0; ch < b.numberOfChannels; ch++) t.copyToChannel(b.getChannelData(ch).subarray(cut), ch);
+        b = t; this.trimmed = (this.trimmed || 0) + 1;
+      }
+      this.buffers[id] = b;
+    };
+    const fetchAll = (ids, tick) => Promise.all(ids.map(async (id) => {
+      if (!this.buffers[id]) await get(id).catch(() => get(id)).catch((e) => console.warn(id, e));
+      tick?.();
     }));
+    await this.renderHorn().catch((e) => console.warn(e));
+    await fetchAll(first, () => progress?.(++done / first.length));
+    if (first.length && !first.some((id) => this.buffers[id])) throw new Error('No audio could be loaded');
+    this.extras = fetchAll(later);
   }
 
   get S() { return STYLES[this.style]; }
@@ -101,11 +138,13 @@ export class Engine {
     this.stDelay.delayTime.value = this.stepDur;
   }
 
-  setStyle(s) { if (this.playing) this.nextStyle = s; else { this.style = s; if (this.ctx) this.syncTempo(); } this.emit('style', s); }
+  setStyle(s) { if (this.playing) this.nextStyle = s; else { this.style = s; this.nextStyle = null; if (this.ctx) this.syncTempo(); } this.emit('style', s); }
 
   start(bar = 0) {
-    this.stop(true); this.playing = true; this.bar = bar; this.step = 0;
-    this.nextT = this.ctx.currentTime + 0.08;
+    this.stop(true); this.playing = true; this.bar = bar % this.song.length; this.step = 0;
+    this.fresh = true; this.latched = this.nextStyle; this.wake();
+    const pickup = Math.max(0, ...(this.song[this.bar].vox || []).map((v) => (v.at ? 0 : this.meta[v.id]?.lead || 0)));
+    this.nextT = this.ctx.currentTime + 0.08 + pickup / (this.S.bpm / BASE_BPM);
     this.timer = setInterval(() => this.tick(), 25); this.tick(); this.emit('state', true);
   }
   stop(quiet) {
@@ -116,48 +155,83 @@ export class Engine {
 
   tick() {
     const c = this.ctx;
-    // After a long suspension (locked phone) skip ahead instead of firing a burst.
-    if (this.nextT < c.currentTime - 0.3) this.nextT = c.currentTime + 0.05;
+    // After the tab was hidden, skip whole steps instead of firing a burst; the grid stays aligned with voices already playing.
+    const late = c.currentTime - this.nextT;
+    if (late > 0.3) { for (let n = Math.ceil((late + 0.05) / this.stepDur); n > 0; n--) this.advance(); this.events = []; this.fresh = true; this.latched = this.nextStyle; }
     while (this.nextT < c.currentTime + 0.14) {
-      if (this.step === 0 && this.nextStyle) { this.style = this.nextStyle; this.nextStyle = null; this.syncTempo(); }
-      const swing = this.step % 2 ? this.stepDur * this.S.swing : 0;
-      this.playStep(this.step, this.nextT + swing);
-      this.nextT += this.stepDur;
-      if (++this.step === 16) { this.step = 0; this.bar = (this.bar + 1) % this.song.length; }
+      if (this.step === 0 && this.latched) {
+        this.style = this.latched; if (this.nextStyle === this.latched) this.nextStyle = null;
+        this.latched = null; this.syncTempo();
+      }
+      this.playStep(this.step, this.nextT + this.swing(this.step));
+      this.advance();
     }
     while (this.events.length && this.events[0].t <= c.currentTime) this.emit('step', this.events.shift());
   }
+  swing(i) { return i % 2 ? this.stepDur * this.S.swing : 0; }
+  advance() { this.nextT += this.stepDur; if (++this.step === 16) { this.step = 0; this.bar = (this.bar + 1) % this.song.length; } }
 
   playStep(i, t) {
-    const S = this.S, B = this.song[this.bar] || {}, on = (p) => p[i] !== '.', full = B.drums !== 0;
+    const S = this.S, B = this.song[this.bar] || {}, on = (p) => p[i] !== '.', full = B.drums !== 0, chord = (B.ch ?? this.bar) % 4;
     this.events.push({ t, step: i, bar: this.bar, kick: full && S.kick[i] === 'x', info: B });
     if (full) {
       if (on(S.kick)) this.kick(t);
       if (on(S.snare)) this.snare(t);
+      if (on(S.hat)) {
+        const n = S.hat[i] === 'r' ? 3 : S.hat[i] === 'R' ? 4 : 1;
+        for (let k = 0; k < n; k++) this.hat(t + (k * this.stepDur) / n, n > 1 ? 0.5 : i % 4 ? 0.55 : 0.9);
+      }
+      if (on(S.mouth)) this.play('kit_hat', { t, gain: 0.3, bus: this.drums });
+      if (S.clap && on(S.clap)) this.play('kit_clap', { t, gain: 0.45, bus: this.drums });
+      if (S.bass[i] !== null) this.bass(t, S.bass[i] + (S.roots ? S.roots[chord] : chord === 2 && this.style === 'dad' ? 5 : 0));
     }
-    if (on(S.hat)) {
-      const n = S.hat[i] === 'r' ? 3 : S.hat[i] === 'R' ? 4 : 1;
-      for (let k = 0; k < n; k++) this.hat(t + (k * this.stepDur) / n, n > 1 ? 0.5 : i % 4 ? 0.55 : 0.9);
-    }
-    if (on(S.mouth) && full) this.play('kit_hat', { t, gain: 0.3, bus: this.drums });
-    if (full && S.bass[i] !== null) this.bass(t, S.bass[i] + (this.bar % 4 === 2 && this.style === 'dad' ? 5 : 0));
-    const ch = S.chords[this.bar % 4];
+    const ch = S.chords[chord];
     if (this.style === 'dad' && (i === 0 || i === 6)) ch.forEach((n) => this.stab(t, n + 12, i ? 0.12 : 0.3));
     if (this.style === 'trap' && i === 0) ch.forEach((n) => this.choir(t, n, this.stepDur * 15));
     if (this.style === 'hyper' && i % 4 === 2) ch.forEach((n) => this.stab(t, n + 12, 0.14));
+    if (this.style === 'win' && [0, 3, 6, 10, 14].includes(i)) ch.forEach((n) => this.stab(t, n + 12, i ? 0.16 : 0.32));
     if (B.lead) this.lead(i, t);
-    if (this.rapper) for (const v of B.vox || []) if ((v.at || 0) === i) this.play(v.id, { t, rate: (v.rate || 1) * (S.bpm / BASE_BPM), gain: v.gain ?? 1, bus: this.vox });
-    this.seq.forEach((tr) => { if (tr.steps[i]) this.play(tr.id, { t, rate: tr.rate, bus: this.pads, gain: 0.8, max: this.stepDur * 4 }); });
+    if (B.horn === i && (this.style === 'dad' || this.style === 'win')) this.airhorn(t, 0.4);
+
+    // Voices are scheduled one step ahead, which leaves room for their pickups before the beat.
+    if (this.fresh) { this.fresh = false; this.voxAt(this.bar, i, t, this.style, true); }
+    const nt = this.nextT + this.stepDur;
+    if (i < 15) this.voxAt(this.bar, i + 1, nt + this.swing(i + 1), this.style);
+    else {
+      this.latched = this.nextStyle; const to = this.latched || this.style, change = to !== this.style;
+      if (change) this.hush(nt);
+      this.voxAt((this.bar + 1) % this.song.length, 0, nt, to, change);
+    }
+    this.seq.forEach((tr) => { if (tr.steps[i]) this.play(tr.id, { t, rate: tr.rate * (tr.id === 'inst_smeetha' ? 2 ** (S.key / 12) : 1), bus: this.pads, gain: 0.8, max: this.stepDur * 4 }); });
     if (this.nag >= 3 && this.rapper && i === 14 && this.bar % 2) this.play(['clip_homework', 'clip_do', 'clip_no'][this.bar % 3], { t, rate: 1.5, gain: 0.5, bus: this.pads, max: 0.4 });
   }
 
-  play(id, { t = 0, rate = 1, gain = 1, bus = this.pads, max = 0, offset = 0, reverse = false } = {}) {
+  // Song voices for one step. `resume` picks up the second bar of a two-bar line after a seek or style change.
+  voxAt(bar, i, t, style, resume) {
+    if (!this.rapper) return;
+    const S = STYLES[style], speed = S.bpm / BASE_BPM, B = this.song[bar] || {};
+    const sing = (v, skip = 0) => {
+      const id = S.tuned && this.buffers[v.id + '_t'] ? v.id + '_t' : v.id, lead = this.meta[id]?.lead ?? this.meta[v.id]?.lead ?? 0;
+      const s = this.play(id, { t, rate: (v.rate || 1) * speed, gain: v.gain ?? 1, bus: this.vox, max: v.max ? (v.max * 15) / S.bpm : 0, align: true, lead: skip ? 0 : lead, offset: skip ? skip + lead : 0 });
+      if (s) s.isVox = true;
+    };
+    for (const v of B.vox || []) if ((v.at || 0) === i) sing(v);
+    if (resume && B.cont && i === 0) for (const v of this.song[bar - 1]?.vox || []) if (!v.at) sing(v, BAR);
+  }
+  hush(t = this.ctx.currentTime) { for (const s of this.voices) if (s.isVox) { s.amp.gain.cancelScheduledValues(t); s.amp.gain.setTargetAtTime(0, t, 0.01); s.stop(t + 0.06); } }
+
+  // `align` keeps a late start on the grid by skipping into the buffer; `lead` is the pickup before the beat.
+  play(id, { t = 0, rate = 1, gain = 1, bus = this.pads, max = 0, offset = 0, lead = 0, align = false, reverse = false, scratch = false } = {}) {
     let b = this.buffers[id]; if (!b) return null;
-    if (reverse) b = this.reversed(id);
-    const c = this.ctx, s = c.createBufferSource(), g = c.createGain(); t = Math.max(t, c.currentTime);
-    s.buffer = b; s.playbackRate.value = rate; g.gain.setValueAtTime(gain, t);
-    s.connect(g); g.connect(bus); s.start(t, offset);
-    if (max) { g.gain.setValueAtTime(gain, t + max * 0.8); g.gain.linearRampToValueAtTime(0, t + max); s.stop(t + max); }
+    if (reverse) b = this.reversed(id); if (scratch) b = this.scratched(id);
+    const c = this.ctx, now = c.currentTime; t = (t || now) - lead / rate;
+    if (t < now) { if (align) offset += (now - t) * rate; t = now; }
+    if (offset >= b.duration) return null;
+    const s = c.createBufferSource(), g = s.amp = c.createGain(); s.buffer = b; s.playbackRate.value = rate;
+    if (max || offset) { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + 0.004); } else g.gain.setValueAtTime(gain, t);
+    s.connect(g); g.connect(bus); if (max && id === 'inst_smeetha' && !reverse && !scratch) s.loop = true;
+    s.start(t, offset);
+    if (max) { g.gain.setValueAtTime(gain, t + Math.max(0.005, max * 0.8)); g.gain.linearRampToValueAtTime(0, t + Math.max(0.01, max)); s.stop(t + Math.max(0.01, max)); }
     this.voices.add(s); s.onended = () => { this.voices.delete(s); g.disconnect(); };
     return s;
   }
@@ -166,6 +240,43 @@ export class Engine {
     const b = this.buffers[id], r = this.ctx.createBuffer(b.numberOfChannels, b.length, b.sampleRate);
     for (let ch = 0; ch < b.numberOfChannels; ch++) r.copyToChannel(Float32Array.from(b.getChannelData(ch)).reverse(), ch);
     return (this.buffers[k] = r);
+  }
+  // DJ scratch: resample the clip along a hand moving a record back and forth, then let it play out.
+  scratched(id) {
+    const k = id + '~scr'; if (this.buffers[k]) return this.buffers[k];
+    const b = this.buffers[id], src = b.getChannelData(0), sr = b.sampleRate, unit = 15 / BASE_BPM;
+    let peak = 0, on = 0; for (let i = 0; i < src.length; i++) peak = Math.max(peak, Math.abs(src[i]));
+    while (on < src.length - 1 && Math.abs(src[on]) < peak * 0.12) on++;
+    const reach = Math.min(0.34 * sr, (src.length - on) * 0.8); // how much record passes under the needle
+    const moves = [[2, 0, 1], [1, 1, 0.1], [1, 0.1, 0.8], [0.5, 0.8, 0.2], [0.5, 0.2, 0.8], [0.5, 0.8, 0.2], [0.5, 0.2, 1], [2, 1, 0]]; // 16th notes, from, to
+    const head = Math.round(8 * unit * sr), tail = Math.min(src.length - on, 3 * sr), r = this.ctx.createBuffer(1, head + tail, sr), d = r.getChannelData(0);
+    let at = 0;
+    for (const [len, a, z] of moves) {
+      const end = Math.min(head, at + Math.round(len * unit * sr)), n = end - at;
+      for (let i = 0; i < n; i++) {
+        const p = i / n, pos = on + reach * (a + (z - a) * (0.5 - Math.cos(Math.PI * p) / 2)), j = Math.floor(pos), f = pos - j;
+        d[at + i] = ((src[j] || 0) * (1 - f) + (src[j + 1] || 0) * f) * Math.min(1, Math.sin(Math.PI * p) * 2.5); // silent where the hand turns
+      }
+      at = end;
+    }
+    for (let i = 0; i < tail; i++) d[head + i] = src[on + i] * Math.min(1, i / 200, (tail - i) / 400);
+    return (this.buffers[k] = r);
+  }
+
+  // Plays one "How it works" example, always in the plain dad-rap key and tempo.
+  demo({ id, beat, bars = 2, notes } = {}) {
+    this.stop(); const was = this.style, d = 15 / BASE_BPM, lead = this.meta[id]?.lead || 0, t0 = this.ctx.currentTime + 0.1 + (beat ? lead : 0);
+    this.wake(); this.style = 'dad';
+    if (beat) {
+      const S = STYLES.dad;
+      for (let i = 0; i < bars * 16; i++) {
+        const k = i % 16, t = t0 + i * d + this.swing(k);
+        if (S.kick[k] === 'x') this.kick(t); if (S.snare[k] === 'x') this.snare(t); if (S.hat[k] === 'x') this.hat(t, k % 4 ? 0.55 : 0.9);
+      }
+    }
+    if (notes?.length) notes.forEach((n, i) => this.play(id, { t: t0 + i * 2 * d, rate: 2 ** (n / 12), max: d * (i === notes.length - 1 ? 8 : 2) }));
+    else this.play(id, { t: t0, lead: beat ? lead : 0, align: true });
+    this.style = was;
   }
 
   // Next 16th note while the beat is running, otherwise now.
@@ -177,6 +288,7 @@ export class Engine {
     const t = this.quantized(), d = this.stepDur;
     if (mode === 'chop') { [0, 1, 2, 3, 4, 6].forEach((k) => this.play(id, { t: t + k * d, max: k < 4 ? d : d * 2 })); this.play(id, { t: t + 8 * d }); return; }
     const o = { t }; if (mode === 'chip') o.rate = 1.7; if (mode === 'monster') o.rate = 0.6; if (mode === 'reverse') o.reverse = true;
+    if (mode === 'scratch') { o.scratch = true; o.rate = this.S.bpm / BASE_BPM; }
     if (mode === 'stairs') { [0, 3, 7, 12, 7, 3, 0, 0].forEach((n, k) => this.play(id, { t: t + k * 2 * d, rate: 2 ** (n / 12), max: 2 * d })); return; }
     this.play(id, o);
   }
@@ -195,22 +307,50 @@ export class Engine {
   }
 
   // ---- instruments ----
+  hz(semi) { return this.rootHz * 2 ** ((this.S.key + semi) / 12); }
   env(bus, t, peak, dur) { const g = this.ctx.createGain(); g.gain.setValueAtTime(peak, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur); g.connect(bus); return g; }
-  osc(type, f, t, dur, dest) { const o = this.ctx.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t); o.connect(dest); o.start(t); o.stop(t + dur); return o; }
+  osc(type, f, t, dur, dest) { const o = this.ctx.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t); o.connect(dest); o.start(t); o.stop(t + dur); this.track(o); return o; }
+  track(s) { this.voices.add(s); s.onended = () => this.voices.delete(s); }
   kick(t) {
     const d = this.style === 'trap' ? 0.3 : 0.24, o = this.osc('sine', 160, t, d, this.env(this.drums, t, 1, d)); o.frequency.exponentialRampToValueAtTime(45, t + 0.09);
+    // Knock and click: the part of the kick a phone speaker can actually play.
+    const k = this.osc('triangle', 420, t, 0.07, this.env(this.drums, t, 0.4, 0.07)); k.frequency.exponentialRampToValueAtTime(190, t + 0.05);
+    this.hiss(t, 0.014, 0.35, 'bandpass', 2800);
     this.play('kit_kick', { t, gain: 0.5, bus: this.drums });
   }
-  hiss(t, dur, peak, type, f) { const s = this.ctx.createBufferSource(), q = this.ctx.createBiquadFilter(); s.buffer = this.noise; q.type = type; q.frequency.value = f; s.connect(q); q.connect(this.env(this.drums, t, peak, dur)); s.start(t, Math.random() * 0.5); s.stop(t + dur); }
-  snare(t) { this.hiss(t, 0.17, 0.5, 'highpass', 1400); this.osc('triangle', 190, t, 0.1, this.env(this.drums, t, 0.5, 0.1)); this.play('kit_snare', { t, gain: 0.6, bus: this.drums }); }
+  hiss(t, dur, peak, type, f) { const s = this.ctx.createBufferSource(), q = this.ctx.createBiquadFilter(); s.buffer = this.noise; q.type = type; q.frequency.value = f; s.connect(q); q.connect(this.env(this.drums, t, peak, dur)); s.start(t, Math.random() * 0.5); s.stop(t + dur); this.track(s); }
+  snare(t) {
+    if (this.style === 'win') { [0, 0.011, 0.023].forEach((d, i) => this.hiss(t + d, i === 2 ? 0.16 : 0.02, 0.75, 'bandpass', 1500)); this.play('kit_snare', { t, gain: 0.4, bus: this.drums }); return; }
+    this.hiss(t, 0.17, 0.5, 'highpass', 1400); this.osc('triangle', 190, t, 0.1, this.env(this.drums, t, 0.5, 0.1)); this.play('kit_snare', { t, gain: 0.6, bus: this.drums });
+  }
   hat(t, v) { this.hiss(t, 0.045, 0.22 * v, 'highpass', 8000); }
   bass(t, n) {
-    const trap = this.style === 'trap', hyper = this.style === 'hyper', d = trap ? 0.95 : hyper ? 0.14 : 0.26, f = hz(n) / 2, e = this.env(this.bassBus, t, trap ? 1 : 0.75, d);
+    const trap = this.style === 'trap', hyper = this.style === 'hyper' || this.style === 'win', d = trap ? 0.95 : hyper ? 0.14 : 0.26, f = this.hz(n) / 2, e = this.env(this.bassBus, t, trap ? 1 : 0.75, d);
     if (hyper) { const q = this.ctx.createBiquadFilter(); q.frequency.value = 900; q.connect(e); this.osc('sawtooth', f, t, d, q); this.osc('square', f * 1.005, t, d, q); }
     else { const o = this.osc('sine', trap ? f * 1.5 : f, t, d, e); if (trap) o.frequency.exponentialRampToValueAtTime(f, t + 0.05); this.osc('triangle', f, t, d, this.env(this.bassBus, t, 0.35, d)); }
   }
-  stab(t, n, d) { const q = this.ctx.createBiquadFilter(); q.type = 'lowpass'; q.frequency.value = this.style === 'hyper' ? 6000 : 1900; q.connect(this.env(this.synth, t, 0.22, d)); this.osc('sawtooth', hz(n), t, d, q); this.osc('sawtooth', hz(n) * 1.008, t, d, q); }
-  // The long "Smeethaaaa" retuned to A3 and looped, so it plays like a keyboard.
-  choir(t, n, d) { const s = this.play('inst_smeetha', { t, rate: 2 ** (n / 12), gain: 0.45, bus: this.synth }); if (s) { s.loop = true; s.loopStart = 0.15; s.loopEnd = s.buffer.duration - 0.05; s.stop(t + d); } }
-  lead(i, t) { const m = [0, null, 3, null, 7, null, 12, 10, null, 7, null, 3, 5, null, 3, null][i]; if (m !== null) this.play('inst_smeetha', { t, rate: 2 ** ((m + 12) / 12), gain: 0.7, bus: this.synth, max: this.stepDur * 1.8 }); }
+  stab(t, n, d) { const q = this.ctx.createBiquadFilter(); q.type = 'lowpass'; q.frequency.value = { hyper: 6000, win: 4200 }[this.style] || 1900; q.connect(this.env(this.synth, t, 0.22, d)); this.osc('sawtooth', this.hz(n), t, d, q); this.osc('sawtooth', this.hz(n) * 1.008, t, d, q); }
+  // The long "Smeethaaaa", tuned to 2 x rootHz and seamlessly looped, so it plays like a keyboard.
+  choir(t, n, d) { this.play('inst_smeetha', { t, rate: 2 ** ((this.S.key + n) / 12), gain: 0.45, bus: this.synth, max: d }); }
+  lead(i, t) { const m = [0, null, 3, null, 7, null, 12, 10, null, 7, null, 3, 5, null, 3, null][i]; if (m !== null) this.play('inst_smeetha', { t, rate: 2 ** ((this.S.key + m + 12) / 12), gain: 0.7, bus: this.synth, max: this.stepDur * 1.8 }); }
+
+  airhorn(t = 0, gain = 0.7) { return this.play('fx_airhorn', { t, gain, rate: 2 ** (this.S.key / 12) }); }
+  // Dancehall air horn, synthesised once into a buffer so every pad mode works on it too.
+  async renderHorn() {
+    if (this.buffers.fx_airhorn) return;
+    const sr = this.ctx.sampleRate, c = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, Math.ceil(sr * 1.5), sr);
+    let f = this.rootHz * 4; if (f > 620) f /= 2;
+    const drive = c.createWaveShaper(), hp = c.createBiquadFilter(), body = c.createBiquadFilter(), lp = c.createBiquadFilter(), vol = c.createGain();
+    drive.curve = Float32Array.from({ length: 1024 }, (_, i) => Math.tanh(3 * (i / 511.5 - 1)));
+    hp.type = 'highpass'; hp.frequency.value = 380; body.type = 'peaking'; body.frequency.value = 1500; body.gain.value = 7; lp.type = 'lowpass'; lp.frequency.value = 5500; vol.gain.value = 0.4;
+    drive.connect(hp); hp.connect(body); body.connect(lp); lp.connect(vol); vol.connect(c.destination);
+    for (const [t, d] of [[0, 0.11], [0.163, 0.11], [0.326, 0.11], [0.489, 0.85]]) {
+      const g = c.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.28, t + 0.008); g.gain.setValueAtTime(0.28, t + d * 0.75); g.gain.linearRampToValueAtTime(0, t + d); g.connect(drive);
+      for (const m of [1, 1.009, 1.5, 0.996]) {
+        const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f * m * 0.93, t); o.frequency.exponentialRampToValueAtTime(f * m, t + 0.025);
+        o.frequency.setValueAtTime(f * m, t + d * 0.7); o.frequency.exponentialRampToValueAtTime(f * m * 0.94, t + d); o.connect(g); o.start(t); o.stop(t + d);
+      }
+    }
+    this.buffers.fx_airhorn = await new Promise((ok, no) => { c.oncomplete = (e) => ok(e.renderedBuffer); c.startRendering()?.catch?.(no); });
+  }
 }

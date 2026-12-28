@@ -10,5 +10,155 @@
   "match": 1.0,
   "dur": 2.88,
   "heard": "Dad's on the mic, and he's back in town."
+ },
+ "l3": {
+  "take": 1,
+  "match": 0.8,
+  "dur": 2.24,
+  "heard": "bronze divisions coming up first"
+ },
+ "l4": {
+  "take": 1,
+  "match": 1.0,
+  "dur": 2.12,
+  "heard": "Every test case, you gotta pass!"
+ },
+ "l5": {
+  "take": 0,
+  "match": 1.0,
+  "dur": 2.68,
+  "heard": "Smitha's coming in an hour flat."
+ },
+ "l6": {
+  "take": 0,
+  "match": 1.0,
+  "dur": 2.84,
+  "heard": "No more snacks, no more group chat."
+ },
+ "l7": {
+  "take": 1,
+  "match": 1.0,
+  "dur": 2.4,
+  "heard": "Max and Jacob, they can wait!"
+ },
+ "l8": {
+  "take": 0,
+  "match": 1.0,
+  "dur": 2.56,
+  "heard": "Fix your bugs, it's getting late."
+ },
+ "l9": {
+  "take": 1,
+  "match": 1.0,
+  "dur": 2.56,
+  "heard": "Check your loops and check them twice."
+ },
+ "l10": {
+  "take": 1,
+  "match": 1.0,
+  "dur": 2.64,
+  "heard": "Off by one, take my advice."
+ },
+ "l11": {
+  "take": 0,
+  "match": 1.0,
+  "dur": 2.88,
+  "heard": "AI solves it fast, that's true."
+ },
+ "l12": {
+  "take": 0,
+  "match": 1.0,
+  "dur": 2.4,
+  "heard": "But the AI isn't you!"
+ },
+ "l13": {
+  "take": 1,
+  "match": 1.0,
+  "dur": 2.36,
+  "heard": "Stop the scrolling, hit the books."
+ },
+ "l14": {
+  "take": 0,
+  "match": 1.0,
+  "dur": 2.88,
+  "heard": "Your dad's a rapper, how's that look?"
+ },
+ "l15": {
+  "take": 0,
+  "match": 1.0,
+  "dur": 3.0,
+  "heard": "Do the work, and I'll end this song."
+ },
+ "l16": {
+  "take": 0,
+  "match": 1.0,
+  "dur": 2.8,
+  "heard": "Or I'll keep rapping all night long"
+ },
+ "win1": {
+  "take": 0,
+  "match": 1.0,
+  "dur": 3.0,
+  "heard": "Homework's done. Look at you go."
+ },
+ "win2": {
+  "take": 1,
+  "match": 0.75,
+  "dur": 2.36,
+  "heard": "Runs today, gold tomorrow."
+ },
+ "n1": {
+  "take": 0,
+  "match": 1.0,
+  "dur": 3.56,
+  "heard": "Julia, this is your father speaking. Is the homework done?"
+ },
+ "n2": {
+  "take": 0,
+  "match": 1.0,
+  "dur": 5.4,
+  "heard": "I can do this all day! I'm a computer now! I don't get tired!"
+ },
+ "n3": {
+  "take": 1,
+  "match": 1.0,
+  "dur": 5.0,
+  "heard": "Reminder, Smitha arrives soon. The problem set does not solve itself."
+ },
+ "n4": {
+  "take": 0,
+  "match": 1.0,
+  "dur": 3.48,
+  "heard": "Fun fact, this song stops when the homework is finished."
+ },
+ "n5": {
+  "take": 0,
+  "match": 1.0,
+  "dur": 3.68,
+  "heard": "I'm not mad, I'm just rapping."
+ },
+ "n6": {
+  "take": 0,
+  "match": 1.0,
+  "dur": 3.24,
+  "heard": "Have you tried reading the problem? Just an idea."
+ },
+ "n7": {
+  "take": 0,
+  "match": 1.0,
+  "dur": 3.16,
+  "heard": "Max and Jacob finished their homework, probably."
+ },
+ "n8": {
+  "take": 0,
+  "match": 1.0,
+  "dur": 4.12,
+  "heard": "Your father loves you, your father also has more verses."
+ },
+ "proud": {
+  "take": 1,
+  "match": 1.0,
+  "dur": 3.88,
+  "heard": "Homework complete. Dad is proud of you. Victory remix unlocked!"
  }
 }
