@@ -178,3 +178,7 @@ input::placeholder{color:inherit;opacity:.75}
  #toast{bottom:28px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before{transition:none!important;animation:none!important}}
+
+/* karaoke: words wait dimmed, then light up on the beat they are sung */
+#lyric span{opacity:.42;transition:opacity .07s linear}#lyric span.on{opacity:1}
+@media (prefers-reduced-motion:reduce){#lyric span{transition:none}}

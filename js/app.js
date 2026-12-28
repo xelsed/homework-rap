@@ -1,6 +1,6 @@
-import { Engine, STYLES } from './engine.js?v=11';
-import { SONG, VICTORY, PADS, NAGS } from './song.js?v=11';
-import { createStage } from './stage.js?v=11';
+import { Engine, STYLES } from './engine.js?v=12';
+import { SONG, VICTORY, PADS, NAGS } from './song.js?v=12';
+import { createStage } from './stage.js?v=12';
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
 const E = new Engine(); E.song = SONG; window.E = E;
 const calmMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -118,7 +118,7 @@ setInterval(() => {
   E.nag = lvl; $('#meter').style.width = lvl * 25 + '%'; $('#mood').textContent = won ? 'Dad is proud of you' : MOODS[Math.min(4, Math.floor(lvl))];
   if (E.playing && open && deadline && now > nextNag) {
     nextNag = now + (55 - lvl * 7) * 1000; const id = NAGS[nagI++ % NAGS.length], b = E.buffers[id];
-    if (b) { E.ramp(E.vox.gain, E.voxLevel * 0.25, 0.05); E.play(id, { gain: 1.2, bus: E.pads }); nagging = now + b.duration * 1000; $('#sec').textContent = 'Interruption'; $('#lyric').textContent = manifest.files[id].text || 'Do your homework.'; clearTimeout(duckT); duckT = setTimeout(unduck, b.duration * 1000); }
+    if (b) { E.ramp(E.vox.gain, E.voxLevel * 0.25, 0.05); E.play(id, { gain: 1.2, bus: E.pads }); line = null; nagging = now + b.duration * 1000; $('#sec').textContent = 'Interruption'; $('#lyric').textContent = manifest.files[id].text || 'Do your homework.'; clearTimeout(duckT); duckT = setTimeout(unduck, b.duration * 1000); }
   }
 }, 500);
 renderTasks();
@@ -193,11 +193,23 @@ function drawDemos() {
 }
 
 // ---------- stage hooks (the canvas itself lives in stage.js) ----------
+// Karaoke: each word lights up on the 16th note it is sung on (timings come from the audio build).
+let line = null;
+function showLine(v, startBar) {
+  const f = manifest.files[v.id], words = f.steps && f.words;
+  line = words ? { words, at: v.at || 0, startBar, n: E.song.length } : null;
+  if (!words) { $('#lyric').textContent = f.text; return; }
+  $('#lyric').replaceChildren(...words.flatMap(([w], i) => { const s = document.createElement('span'); s.textContent = w; return i ? [' ', s] : [s]; }));
+}
 E.on('step', ({ step, bar, info }) => {
   showProgress(bar, step);
+  if (line && Date.now() > nagging) {
+    const pos = ((bar - line.startBar + line.n) % line.n) * 16 + step - line.at, spans = $('#lyric').children;
+    line.words.forEach(([, at], i) => spans[i]?.classList.toggle('on', at <= pos + 0.5));
+  }
   if (step === 0 && Date.now() > nagging) {
     const v = ((info.cont ? E.song[bar - 1]?.vox : info.vox) || []).find((x) => manifest.files[x.id]?.text);
-    if (v && E.rapper) $('#lyric').textContent = manifest.files[v.id].text;
+    if (v && E.rapper) showLine(v, info.cont ? bar - 1 : bar);
     $('#sec').textContent = won ? 'Victory remix' : info.sec || '';
   }
   if (!$('#lab').hidden) $$('.cells').forEach((c) => [...c.children].forEach((b, i) => b.classList.toggle('now', i === step)));

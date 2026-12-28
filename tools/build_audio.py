@@ -24,7 +24,7 @@ raw = lambda name: dsp.load(os.path.join(RAW, name + ".m4a"))
 cut = lambda x, a, b: x[max(0, int(a * SR)): int(b * SR)]
 
 
-def put(id, x, text=None, lead=None, lossless=False, lazy=False):
+def put(id, x, text=None, lead=None, lossless=False, lazy=False, extra=None):
     x = np.asarray(x, np.float32)
     if not lossless:
         x = np.concatenate([x, np.zeros((-len(x)) % 1024, np.float32)])
@@ -34,6 +34,7 @@ def put(id, x, text=None, lead=None, lossless=False, lazy=False):
     if text: e["text"] = text
     if lead: e["lead"] = lead
     if lazy: e["lazy"] = True
+    if extra: e.update(extra)
     files[id] = e
 
 
@@ -78,6 +79,38 @@ def nsyl(word):
     import re
     w = re.sub(r"[^a-z]", "", word.lower()); n = len(re.findall(r"[aeiouy]+", w))
     return max(1, n - (1 if w.endswith("e") and n > 1 else 0))
+
+
+def word_times(text, q, steps):
+    """Which 16th each word of a line starts on, for the karaoke highlight and the icon skin.
+    The syllables' grid positions are known (q); words get syllables in proportion to their own syllable counts."""
+    ws = text.split(); c = [nsyl(w) for w in ws]; T = sum(c); n = len(q)
+    if not ws or not n: return {}
+    idx, acc = [], 0
+    for k in c:
+        idx.append(min(n - 1, int(acc / T * n + 1e-6))); acc += k
+    st = [float(q[i]) for i in idx]
+    last = float(q[max(0, n - c[-1])])                    # the rhyme word starts exactly where its syllables do
+    if len(st) < 2 or last > st[-2]: st[-1] = last
+    i = 0
+    while i < len(st):                                   # words sharing one detected syllable are spread to the next one
+        j = i
+        while j + 1 < len(st) and st[j + 1] == st[i]: j += 1
+        if j > i:
+            nxt = st[j + 1] if j + 1 < len(st) else st[i] + 2
+            for m in range(i, j + 1): st[m] = round(st[i] + (nxt - st[i]) * (m - i) / (j - i + 1), 2)
+        i = j + 1
+    out = [[w, a, round(max(0.5, min(6, (st[k + 1] if k + 1 < len(st) else a + 3) - a)), 2)] for k, (w, a) in enumerate(zip(ws, st))]
+    return dict(steps=steps, syl=[int(v) for v in q], words=out)
+
+
+def free_words(text, x):
+    """Word timing for speech that is not on the grid: spread over the sounding part, in 16ths from the file start."""
+    ws = text.split(); c = [nsyl(w) for w in ws]; T = sum(c) or 1
+    a, b = dsp.active_span(x); acc = 0; out = []
+    for w, k in zip(ws, c):
+        out.append([w, round((a + (b - a) * acc / T) / STEP, 2), round(max(0.5, (b - a) * k / T / STEP), 2)]); acc += k
+    return dict(free=True, words=out)
 
 
 def rapify(x, shout, steps=16, crew_voice="lisa", **snap):
@@ -161,7 +194,7 @@ assert sum(n for _, n, _ in SUNG) == len(W), (sum(n for _, n, _ in SUNG), len(W)
 def sung(id, x, text, steps):
     x = dsp.polish(dsp.fade(x, 0.01, 0.03))
     y, info = dsp.snap(x, STEP, steps)
-    put(id, y, text, lead=LEAD)
+    put(id, y, text, lead=LEAD, extra=word_times(text, [int(round((g - LEAD) / STEP)) for g in info["grid"]], steps))
     t, used = dsp.hard_tune(y, ROOT_HZ, bounds=[g - 0.03 for g in info["grid"]], lo=120, hi=520)
     put(id + "_t", t, text, lead=LEAD, lazy=True)
     log.append(f"{id:6s} in {len(x)/SR:4.2f}s speed x{1/info['g']:.2f} start step {info['k0']} syllables {info['syl']} pinned {info['pinned']} uses {info['steps_used']:4.1f}/{steps} steps  off-grid before {dsp.grid_error_ms(np.concatenate([np.zeros(int(LEAD*SR),np.float32),x]), STEP)}ms after {dsp.grid_error_ms(y, STEP)}ms  notes {used}")
@@ -198,7 +231,7 @@ for did, mid in (("d1", "m3"), ("d2", "m9"), ("d3", "m7"), ("d4", "m8")):
     h0, m0 = heard(fast, text); h1, m1 = heard(conv, text)
     use = conv if m1 >= 0.6 else fast
     y, info = rapify(dsp.trim(use), text.split()[-1], g_lo=0.85, g_hi=1.15)
-    put(did, y, text, lead=LEAD)
+    put(did, y, text, lead=LEAD, extra=word_times(text, info["q"], 16))
     t, _ = dsp.hard_tune(y, ROOT_HZ, bounds=[g - 0.03 for g in info["grid"]], lo=80, hi=480); put(did + "_t", t, text, lead=LEAD, lazy=True)
     f = dsp.f0_track(y, 70, 420)[1]; f = f[f > 0]
     log.append(f"{did:6s} from {mid}: {len(x)/SR:.2f}s -> one bar; words kept: squeezed {m0:.2f}, re-voiced {m1:.2f} ({'re-voiced' if use is conv else 'squeezed only'}) pitch {np.median(f) if len(f) else 0:.0f} Hz; syllables at steps {info['q']}  heard: {h1}")
@@ -233,12 +266,12 @@ for ln in lyrics["lines"]:
     if ln["kind"] == "rap":
         x = dsp.polish(dsp.squeeze_silence(x, 0.06))
         y, info = rapify(x, ln.get("shout") or ln["text"].split()[-1])
-        put(ln["id"], y, ln["text"], lead=LEAD)
+        put(ln["id"], y, ln["text"], lead=LEAD, extra=word_times(ln["text"], info["q"], 16))
         t, used = dsp.hard_tune(y, ROOT_HZ, bounds=[g - 0.03 for g in info["grid"]], lo=80, hi=480)
         put(ln["id"] + "_t", t, ln["text"], lead=LEAD, lazy=True)
         log.append(f"{ln['id']:6s} in {len(x)/SR:4.2f}s speed x{1/info['g']:.2f} syllables at steps {info['q']} shout on step {info['shout_at']}  off-grid {dsp.grid_error_ms(y, STEP)}ms")
     else:
-        x = dsp.polish(x); put(ln["id"], x, ln["text"]); log.append(f"{ln['id']:6s} spoken {len(x)/SR:4.2f}s ({ln.get('voice', 'dad')})")
+        x = dsp.polish(x); put(ln["id"], x, ln["text"], extra=free_words(ln["text"], x)); log.append(f"{ln['id']:6s} spoken {len(x)/SR:4.2f}s ({ln.get('voice', 'dad')})")
 
 # ---------- 5. instruments made from the voice ----------
 yell = raw("Smethaaaaa")
