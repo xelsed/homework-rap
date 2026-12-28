@@ -1,10 +1,10 @@
 // The things to play with: pads, effects, the filter pad, the beat lab, and the "How it works" examples.
-import { $, $$, store, toast } from './util.js?v=19';
-import { BASE_BPM } from './engine.js?v=19';
-import { PADS } from './song.js?v=19';
-import { cancelVictoryStart } from './homework.js?v=19';
-import { share } from './phone.js?v=19';
-import { plainLyric, sectionText, TITLE, OWN_BEAT } from './lyrics.js?v=19';
+import { $, $$, store, toast } from './util.js?v=20';
+import { BASE_BPM } from './engine.js?v=20';
+import { PADS } from './song.js?v=20';
+import { cancelVictoryStart } from './homework.js?v=20';
+import { share } from './phone.js?v=20';
+import { plainLyric, sectionText, TITLE, OWN_BEAT } from './lyrics.js?v=20';
 
 let app, E;
 

@@ -71,8 +71,8 @@ Research done: every screen audited, code reviewed, phone music-app practice loo
 
 Research done: a design-lead critique of every screen with one concept, what makes character apps and music toys feel alive, and how to make controls feel like objects on an iPhone without hurting the audio.
 
-- [ ] Materials and shared controls: blue cutting mat, the yellow pad as a real sheet, Play as a rubber stamp, ruler, eraser, cassettes for the styles, paper index tabs; red only where Dad has been
-- [ ] Homework tab: desk clock, Dad's taped photo with red-pen mood, ruled add line, first run, A+ victory stamp (phone and laptop)
+- [x] Materials and shared controls: blue cutting mat, the yellow pad as a real sheet, Play as a rubber stamp, ruler, eraser, cassettes for the styles, paper index tabs; red only where Dad has been
+- [x] Homework tab: desk clock, Dad's taped photo with red-pen mood, ruled add line, first run, A+ victory stamp (phone and laptop)
 - [ ] Pads, Beat lab (answer sheet with pencil bubbles and a highlighter playhead), How it works (index cards and tape strips)
 - [ ] Feel: staged tick with a climbing chime, Dad nods and blinks, hold-to-finish on the last task with a drum roll, press and release on every control, nags that do not repeat, short hints that go away, hidden beats
 - [ ] Before and after shown to the owner; published

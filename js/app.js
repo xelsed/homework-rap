@@ -1,13 +1,13 @@
 // Puts the app together: loading, transport, styles, tabs and the look. The rest lives in the modules below.
-import { Engine, STYLES } from './engine.js?v=19';
-import { SONG } from './song.js?v=19';
-import { createStage, sticker } from './stage.js?v=19';
-import { $, $$, store, toast, query, fetchBytes } from './util.js?v=19';
-import { sync } from './clock.js?v=19';
-import { initLyrics, plainLyric, sectionText, TITLE } from './lyrics.js?v=19';
-import { initHomework, syncVictory, cancelVictoryStart, allDone } from './homework.js?v=19';
-import { initPhone, revive } from './phone.js?v=19';
-import { initPanels, buildDemos, drawDemos } from './panels.js?v=19';
+import { Engine, STYLES } from './engine.js?v=20';
+import { SONG } from './song.js?v=20';
+import { createStage, sticker } from './stage.js?v=20';
+import { $, $$, store, toast, query, fetchBytes } from './util.js?v=20';
+import { sync } from './clock.js?v=20';
+import { initLyrics, plainLyric, sectionText, TITLE } from './lyrics.js?v=20';
+import { initHomework, syncVictory, cancelVictoryStart, allDone } from './homework.js?v=20';
+import { initPhone, revive } from './phone.js?v=20';
+import { initPanels, buildDemos, drawDemos } from './panels.js?v=20';
 
 const DEFAULT_SKIN = 'icons'; // what a first visit shows: 'classic' or 'icons'
 const root = document.documentElement;
@@ -136,7 +136,7 @@ E.on('style', (s) => {
   if (lent && !had) pick.add(new Option('Victory', 'win')); else if (!lent) had?.remove();
   pick.value = s;
   root.dataset.style = s; $$('.styles button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.s === s));
-  $('meta[name=theme-color]').content = { dad: '#f7dc6a', trap: '#20382f', hyper: '#ff9ad5', win: '#2450cf' }[s];
+  $('meta[name=theme-color]').content = { dad: '#2f4a9c', trap: '#20382f', hyper: '#ff9ad5', win: '#2450cf' }[s];
   paintAll(); drawDemos();
 });
 function showTab(name) {

@@ -1,139 +1,210 @@
-/* The homework is the instrument. Every control is a school supply, and each music style swaps the supplies:
-   dad = legal pad and fat erasers, trap = chalk on a blackboard, hyper = jelly gel pens, win = first-prize ribbon. */
+/* Her desk, Dad's red pen. The deck is a cutting mat; on it lie things made of paper, plastic or rubber, lit from the top left.
+   Depth is a hard shadow, never a blur, and a pressed thing moves into its shadow. Red belongs to Dad.
+   Each music style swaps the desk: dad = blue cutting mat, trap = blackboard, hyper = pink locker mat, win = prize-day blue. */
 :root{
- --paper:#f7dc6a;--rule:#8db4bf;--ink:#1d2a5b;--mark:#c9201c;--card:#fff6cf;--on:#fff;
+ /* the desk */
+ --mat:#2f4a9c;--onmat:#fff6cf;--sheet:#f7dc6a;--sheet2:#d9b53d;--shade:#1d2a5b;
+ /* on things: text and rims, a light surface, the chosen one, Dad's pen, his stamp */
+ --ink:#1d2a5b;--card:#fff6cf;--pick:#f7dc6a;--onpick:#1d2a5b;--pen:#c9201c;--mark:#c9201c;--on:#fff;--rule:#8db4bf;
+ --clock:#ff9238;--bar:#fff6cf;--eraser:#f59a94;--eraser2:#b9514f;
+ --paper:#f7dc6a;
  --p1:#f59a94;--s1:#b9514f;--t1:#1d2a5b; /* pads that nag: pink erasers */
- --p2:#2c56b8;--s2:#142e70;--t2:#fff;    /* the tutor */
+ --p2:#2f4a9c;--s2:#142e70;--t2:#fff;    /* the tutor */
  --p3:#ff9238;--s3:#b4540c;--t3:#1d2a5b; /* the chase */
  --p4:#fffdf3;--s4:#b5a670;--t4:#1d2a5b; /* feelings */
- --strip:#f7dc6a;--stript:#1d2a5b;--r:8px;--pr:12px;--bar:#f7dc6a;--bg:none;
+ --strip:#f7dc6a;--stript:#1d2a5b;--r:6px;--pr:14px;
+ --gridline:color-mix(in srgb,var(--onmat) 11%,transparent);--gridline2:color-mix(in srgb,var(--onmat) 20%,transparent);
+ --bg:repeating-linear-gradient(90deg,var(--gridline2) 0 1px,transparent 1px 120px) 11px 0,repeating-linear-gradient(var(--gridline2) 0 1px,transparent 1px 120px) 0 11px,repeating-linear-gradient(90deg,var(--gridline) 0 1px,transparent 1px 24px) 11px 0,repeating-linear-gradient(var(--gridline) 0 1px,transparent 1px 24px) 0 11px;
  --fd:Archivo,system-ui,sans-serif;--fw:900;--fs:1;--fh:'Gochi Hand',cursive;
+ --tick:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 40'%3E%3Cpath d='M4 21Q11 25 16 35Q23 15 41 4' fill='none' stroke='%23000' stroke-width='6.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+ --zigzag:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 24'%3E%3Cpath d='M-5 21L5 3L11 21L16 4L23 20L28 3L35 21L45 3' fill='none' stroke='%23000' stroke-width='3.4' stroke-linejoin='round'/%3E%3C/svg%3E");
  font-family:Archivo,system-ui,sans-serif;color:var(--ink);-webkit-text-size-adjust:100%}
 [data-style=trap]{
- --paper:#20382f;--rule:#4d6e60;--ink:#f1efe2;--mark:#f0b429;--card:#2b483d;--on:#1c2a24;
+ --mat:#20382f;--onmat:#f1efe2;--sheet:#2b483d;--sheet2:#8b5a34;--shade:#0e1a15;
+ --ink:#f1efe2;--card:#2b483d;--pick:#f0b429;--onpick:#1c2a24;--pen:#ff9a8a;--mark:#f0b429;--on:#1c2a24;--rule:#5c7f70;
+ --clock:#8b5a34;--bar:#8b5a34;--eraser:#f7a9b8;--eraser2:#a85a6b;
+ --paper:#20382f;
  --p1:#f7a9b8;--p2:#9fd0f2;--p3:#f0b429;--p4:#f1efe2;--t1:#1c2a24;--t2:#1c2a24;--t3:#1c2a24;--t4:#1c2a24;
- --strip:#20382f;--stript:#f1efe2;--r:14px 5px 12px 6px/6px 12px 5px 14px;--pr:26px 8px 22px 10px/9px 24px 8px 28px;--bar:#8b5a34;
+ --strip:#20382f;--stript:#f1efe2;--r:14px 5px 12px 6px/6px 12px 5px 14px;--pr:26px 8px 22px 10px/9px 24px 8px 28px;
  --bg:radial-gradient(60% 180px at 20% 12%,#ffffff12,transparent),radial-gradient(70% 220px at 90% 55%,#ffffff0f,transparent);
  --fd:'Cabin Sketch',Archivo,sans-serif;--fw:700;--fs:.96}
 [data-style=hyper]{
- --paper:#ff9ad5;--rule:#ffc3e6;--ink:#3a0a6b;--mark:#5b1fff;--card:#ffe3f4;--on:#fff;
+ --mat:#ff9ad5;--onmat:#3a0a6b;--sheet:#ffe3f4;--sheet2:#c98be8;--shade:#3a0a6b;
+ --ink:#3a0a6b;--card:#ffe3f4;--pick:#fff04f;--onpick:#3a0a6b;--pen:#c9004f;--mark:#5b1fff;--on:#fff;--rule:#e58cc6;
+ --clock:#3fe6ee;--bar:#fff04f;--eraser:#fff;--eraser2:#c44d9b;
+ --paper:#ff9ad5;
  --p1:#6a2bff;--s1:#3a0a9b;--t1:#fff;--p2:#fff04f;--s2:#c78a00;--t2:#3a0a6b;--p3:#3fe6ee;--s3:#0a86a8;--t3:#3a0a6b;--p4:#fff;--s4:#c44d9b;--t4:#3a0a6b;
- --strip:#fff04f;--stript:#3a0a6b;--r:22px;--pr:26px;--bar:#ffc3e6;
+ --strip:#fff04f;--stript:#3a0a6b;--r:16px;--pr:26px;
  --bg:radial-gradient(circle,#ffc3e6 0 3px,transparent 3.5px) 0 0/26px 26px;
  --fd:'Bagel Fat One',Archivo,sans-serif;--fw:400;--fs:.84}
 html[data-style=win],html[data-victory="1"]{
- --paper:#2450cf;--rule:#6d8ff0;--ink:#fff;--mark:#ffd640;--card:#173a9f;--on:#14286e;
+ --mat:#2450cf;--onmat:#fff6cf;--sheet:#fff6cf;--sheet2:#e0c878;--shade:#14286e;
+ --ink:#14286e;--card:#fff6cf;--pick:#ffd640;--onpick:#14286e;--pen:#c9201c;--mark:#c9201c;--on:#fff;--rule:#9db6e8;
+ --clock:#ffd640;--bar:#ffd640;--eraser:#f59a94;--eraser2:#b9514f;
+ --paper:#ffd640;
  --p1:#ffd640;--s1:#b97e00;--t1:#14286e;--p2:#fff;--s2:#8fa6e6;--t2:#14286e;--p3:#ff8a3c;--s3:#a8470a;--t3:#14286e;--p4:#9fd8ff;--s4:#3f86c4;--t4:#14286e;
- --strip:#ffd640;--stript:#14286e;--r:12px;--pr:18px;--bar:#ffd640;
+ --strip:#ffd640;--stript:#14286e;--r:6px;--pr:14px;
  --bg:repeating-conic-gradient(from 0deg at 50% 0,#2a59de 0 7deg,#2450cf 7deg 14deg);
- --fd:Archivo,system-ui,sans-serif;--fw:900;--fs:1;color:var(--ink)}
+ --fd:Archivo,system-ui,sans-serif;--fw:900;--fs:1}
 
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-body{min-height:100vh;min-height:100svh;background:var(--paper);padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);overflow-x:hidden}
+body{min-height:100vh;min-height:100svh;background:var(--mat);padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);overflow-x:hidden}
 main{max-width:480px;margin:auto}
 button,input{font:inherit;color:inherit}
-button{font-weight:700;border:2px solid var(--ink);background:var(--card);border-radius:var(--r);min-height:44px;padding:8px 12px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-button:active,button.hit{background:var(--mark);color:var(--on);border-color:var(--mark)}
+button{font-weight:700;min-height:44px;padding:8px 12px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 button:disabled{cursor:default}
-button:disabled:active{background:var(--card);color:inherit;border-color:var(--ink)}
-[aria-pressed=true],[aria-selected=true]{background:var(--ink);color:var(--paper)}
-:focus-visible{outline:3px solid var(--mark);outline-offset:3px}
+:focus-visible{outline:3px solid var(--focus,var(--onmat));outline-offset:3px}
+
+/* ---------- materials ----------
+   .paper   sheets, cards, tabs: no border, square corners, hard shadow
+   .plastic what a button is unless told otherwise: rim, small corners, hard shadow
+   .rubber  stamps, erasers, pads: no rim, fat corners, thick bottom edge. Set --c (top), --ce (edge), --ct (text)
+   .stamp   a rubber thing in Dad's red with a pale rim, so it reads on the mat
+   Pressing (or .hit, or aria-pressed) moves the thing into its shadow. */
+.paper{--focus:var(--ink);background:var(--sheet);color:var(--ink);border-radius:2px;box-shadow:4px 4px 0 var(--shade)}
+button,.plastic{background:var(--card);color:var(--ink);border:2px solid var(--ink);border-radius:var(--r);box-shadow:3px 4px 0 var(--shade)}
+.rubber{--c:var(--eraser);--ce:var(--eraser2);--ct:#1d2a5b;background:var(--c);color:var(--ct);border:0;border-radius:var(--pr);box-shadow:0 7px 0 var(--ce)}
+.stamp{--c:var(--mark);--ce:color-mix(in srgb,var(--mark) 55%,#000);--ct:var(--on);border:3px solid var(--card)}
+[data-style=trap]:not([data-victory="1"]) .stamp{border-color:var(--ink)}
+button{transition:translate .12s cubic-bezier(.3,1.8,.5,1)}
+button:active,button.hit,button[aria-pressed=true]{translate:3px 4px;box-shadow:none;transition:none}
+button[aria-pressed=true],button.hit{background:var(--pick);color:var(--onpick)}
+.rubber:active,.rubber.hit{translate:0 6px;box-shadow:0 1px 0 var(--ce)}
+button:disabled:active{translate:none}
 
 /* Stage: the lyric is cut into strips, so it reads over any picture */
-.stage{position:relative;height:clamp(176px,26svh,220px);overflow:hidden;background:#111}
+.stage{position:relative;height:clamp(176px,26svh,220px);overflow:hidden;background:var(--shade)}
 main:has(#pads:not([hidden]),#lab:not([hidden])) .stage{height:clamp(146px,21.5svh,180px)}
 #screen{width:100%;height:100%;object-fit:cover;image-rendering:pixelated;display:block}
 .lyricbox{position:absolute;inset:auto 0 0;padding:0 14px 10px;text-wrap:balance}
-#sec{font:22px/1 var(--fh);color:#fff;background:#000b;width:max-content;max-width:100%;padding:4px 10px 5px;margin-bottom:5px;border-radius:4px}
+#sec{font:800 17px/1 Archivo,sans-serif;font-stretch:75%;color:var(--stript);background:var(--card);width:max-content;max-width:100%;padding:5px 9px;margin-bottom:5px;border-radius:2px;rotate:-1.5deg}
 #sec:empty{display:none}
 #lyric{display:inline;font-family:var(--fd);font-weight:var(--fw);font-stretch:75%;font-size:calc(clamp(28px,8.4vw,36px)*var(--fs));line-height:var(--lh,1.24);color:var(--stript);background:var(--strip);padding:.04em .26em .08em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 [data-style=trap] #lyric{-webkit-text-stroke:.8px currentColor;box-shadow:inset 0 0 0 2px #f1efe255}
 [data-style=hyper] #lyric{--lh:1.44;border-radius:.35em}
 main:has(#pads:not([hidden]),#lab:not([hidden])) #lyric{font-size:calc(clamp(26px,7.4vw,30px)*var(--fs))}
-#start,#revive{position:absolute;left:50%;top:24%;transform:translate(-50%,-50%);rotate:-3deg;font-stretch:75%;font-weight:900;font-size:26px;line-height:1.05;min-height:64px;padding:8px 18px 11px;background:#c9201c;color:#fff;border:3px solid #fff;border-radius:var(--pr);box-shadow:0 7px 0 #6d0c0a;white-space:nowrap;z-index:2}
-#start>*{display:block;font-weight:inherit}#start small{font:23px/1 var(--fh);margin-top:4px}
-#start:active,#revive:active{transform:translate(-50%,calc(-50% + 6px));box-shadow:0 1px 0 #6d0c0a}
-#start:disabled{background:#444;box-shadow:0 7px 0 #1c1c1c}
+#start,#revive{position:absolute;left:50%;top:24%;transform:translate(-50%,-50%);rotate:-3deg;font-stretch:75%;font-weight:900;font-size:26px;line-height:1.05;min-height:64px;padding:8px 18px 11px;background:#c9201c;color:#fff;border:3px solid #fff6cf;border-radius:var(--pr);box-shadow:0 7px 0 #6d0c0a;white-space:nowrap;z-index:2}
+#start>*{display:block;font-weight:inherit}#start small{font-size:18px;font-weight:600;font-stretch:88%;margin-top:4px}
+#start:active,#revive:active{translate:0 6px;box-shadow:0 1px 0 #6d0c0a}
+#start:disabled{background:#3b4675;box-shadow:0 7px 0 #1d2a5b}#start:focus-visible,#revive:focus-visible{outline-color:#fff6cf}
 #start:not(:disabled){animation:nudge 4s 1.5s infinite}
 @keyframes nudge{0%,12%,100%{rotate:-3deg}3%{rotate:3deg}6%{rotate:-6deg}9%{rotate:1deg}}
 
-.deck{position:relative;padding:20px 14px calc(84px + env(safe-area-inset-bottom));display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:10px;background:var(--bg)}
-/* the binding along the top of the pad: gummed tape, chalk ledge, sticker edge, ribbon */
-.deck::before{content:"";position:absolute;inset:0 0 auto;height:10px;background:var(--mark)}
-[data-style=trap] .deck::before,[data-style=hyper] .deck::before,[data-style=win] .deck::before,[data-victory="1"] .deck::before{background:var(--bar)}
+.deck{position:relative;min-height:calc(100svh - 146px);padding:25px 14px calc(88px + env(safe-area-inset-bottom));display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:13px;color:var(--onmat);background:var(--bg)}
+/* where the picture meets the desk lies a ruler */
+.deck::before,.stage::after{content:"";position:absolute;inset:0 0 auto;height:14px;pointer-events:none;border-bottom:2px solid var(--shade);--tk:color-mix(in srgb,var(--shade) 80%,var(--bar));background:repeating-linear-gradient(90deg,var(--tk) 0 1.5px,transparent 1.5px 48px) 14px 0/100% 9px no-repeat,repeating-linear-gradient(90deg,var(--tk) 0 1px,transparent 1px 8px) 14px 0/100% 5px no-repeat,var(--bar)}
+.stage::after{display:none}
 
-/* Transport: play, a ruler you can scrub, and a stop button that runs away */
-.transport{display:grid;grid-template-columns:78px minmax(0,1fr) auto;gap:8px;align-items:center;position:relative;z-index:3}
-.transport button{min-height:52px;font-stretch:75%;font-weight:900;font-size:19px;padding:6px 10px;white-space:nowrap}
-.transport button:disabled{color:color-mix(in srgb,var(--ink) 65%,var(--paper));border-style:dashed}
-#play:not(:disabled){background:var(--mark);color:var(--on);border-color:var(--mark)}
-#mute{transition:transform .18s}
-#progress{height:52px;border:2px solid var(--ink);border-radius:4px;cursor:pointer;overflow:hidden;position:relative;background:var(--card);touch-action:pan-y}
-#progress i{display:block;height:100%;width:0;background:var(--mark);opacity:.85}
+/* Transport: Dad's rubber stamp, a plastic ruler you can scrub, and an eraser that runs away */
+.transport{display:grid;grid-template-columns:80px minmax(0,1fr) auto;gap:10px;align-items:center;position:relative;z-index:3;margin-bottom:4px}
+.transport button{min-height:52px;font-stretch:75%;font-weight:900;font-size:20px;padding:6px 10px;white-space:nowrap}
+#mute{font-size:18px;transition:transform .18s,translate .12s}
+.transport button:disabled{box-shadow:none;translate:0 5px}
+#play:disabled{background:color-mix(in srgb,var(--c) 45%,var(--mat));border-color:color-mix(in srgb,var(--card) 60%,var(--mat));color:var(--onmat)}
+#mute:disabled{background:color-mix(in srgb,var(--c) 72%,var(--mat));color:var(--ct)}
+#progress{--focus:var(--onmat);height:52px;border:2px solid var(--shade);border-radius:4px;box-shadow:3px 4px 0 var(--shade);cursor:pointer;overflow:hidden;position:relative;background:var(--pick);color:var(--onpick);touch-action:pan-y}
+#progress i{display:block;position:relative;height:100%;width:0;background:color-mix(in srgb,var(--onpick) 24%,transparent)}
+#progress i::after{content:"";position:absolute;inset:0 -3px 0 auto;width:4px;background:var(--needle,#c9201c)}
+[data-style=hyper]:not([data-victory="1"]) #progress{--needle:#5b1fff}
 /* the name of the part being played, or of the one under the finger */
-#progress b{position:absolute;inset:auto 0 0;z-index:1;text-align:center;background:var(--card);font:20px/23px var(--fh);overflow:hidden;white-space:nowrap;pointer-events:none}
-#progress::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 40px) 8px 0/100% 24px no-repeat,repeating-linear-gradient(90deg,var(--ink) 0 1.5px,transparent 1.5px 8px) 8px 0/100% 12px no-repeat}
+#progress b{position:absolute;inset:auto 0 4px;z-index:1;text-align:center;font:800 16px/20px Archivo,sans-serif;font-stretch:75%;overflow:hidden;white-space:nowrap;pointer-events:none}
+#progress::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(90deg,currentColor 0 2px,transparent 2px 40px) 8px 0/100% 19px no-repeat,repeating-linear-gradient(90deg,currentColor 0 1.5px,transparent 1.5px 8px) 8px 0/100% 10px no-repeat}
 
-/* Each style button is a swatch of its own paper */
-.styles,.fx,.row{display:flex;gap:8px}.styles>*,.fx>*,.row>*{flex:1 1 0;min-width:0}
-.styles button{position:relative;font-size:19px;padding:6px 4px;border-width:2px}
-.styles [data-s=dad]{background:#f7dc6a;color:#1d2a5b;border-color:#1d2a5b;border-radius:6px;font-weight:900;font-stretch:75%}
-.styles [data-s=trap]{background:#20382f;color:#f1efe2;border-color:#f1efe2;border-radius:14px 5px 12px 6px/6px 12px 5px 14px;font:26px/1 'Gochi Hand',cursive}
-.styles [data-s=hyper]{background:#ff9ad5;color:#3a0a6b;border-color:#3a0a6b;border-radius:22px;font-family:'Bagel Fat One',Archivo,sans-serif;font-weight:400;font-size:18px}
-.styles [data-s=win]{background:#2450cf;color:#fff;border-color:#ffd640;border-radius:12px;font-weight:900;font-stretch:75%}
-.styles:has([data-s=win]:not([hidden])) button{font-size:16px}.styles:has([data-s=win]:not([hidden])) [data-s=trap]{font-size:23px}
-.styles:has([data-s=win]:not([hidden])) button{flex:1 1 auto}
-.styles [aria-pressed=true]{box-shadow:0 0 0 3px var(--paper),0 0 0 5px var(--mark)}
+/* Each music style is a cassette: its own shell, a paper label, two reels. The one in the player is pushed in and its label is yellow. */
+.styles,.fx,.row{display:flex;gap:10px}.styles>*,.fx>*,.row>*{flex:1 1 0;min-width:0}
+.styles button{--shell:#1d2a5b;--label:#fff6cf;--rim:#fff6cf;height:52px;padding:0 4px 16px;border:2px solid var(--rim);border-radius:6px;font-size:19px;line-height:1;color:#1d2a5b;white-space:nowrap;
+ background:radial-gradient(circle at 50% 50%,var(--shell) 0 2px,var(--rim) 2.5px 5px,transparent 5.5px) calc(50% - 17px) 100%/16px 15px no-repeat,radial-gradient(circle at 50% 50%,var(--shell) 0 2px,var(--rim) 2.5px 5px,transparent 5.5px) calc(50% + 17px) 100%/16px 15px no-repeat,linear-gradient(var(--rim) 0 0) 50% calc(100% - 6.5px)/18px 2px no-repeat,linear-gradient(var(--label) 0 0) 50% 5px/calc(100% - 10px) 27px no-repeat,var(--shell)}
+.styles [data-s=dad]{font-weight:900;font-stretch:75%}
+.styles [data-s=trap]{--shell:#20382f;color:#20382f;-webkit-text-stroke:.9px;font:700 23px/1 'Cabin Sketch',Archivo,sans-serif}
+.styles [data-s=hyper]{--shell:#c2268b;color:#3a0a6b;font-family:'Bagel Fat One',Archivo,sans-serif;font-weight:400;font-size:17px}
+.styles [data-s=win]{--shell:#c9201c;font-weight:900;font-stretch:75%}
+.styles [aria-pressed=true]{--label:#ffd640}
+.styles:has([data-s=win]:not([hidden])){gap:7px}.styles:has([data-s=win]:not([hidden])) button{font-size:16px;flex:1 1 auto}.styles:has([data-s=win]:not([hidden])) [data-s=hyper]{font-size:14px}
 
-/* Tabs: binder dividers along the bottom, under the thumb */
-nav{position:fixed;z-index:4;left:0;right:0;bottom:0;max-width:480px;margin:auto;display:flex;align-items:flex-end;gap:4px;padding:0 8px calc(6px + env(safe-area-inset-bottom));background:linear-gradient(transparent 14px,var(--ink) 14px)}
-nav button{flex:1 1 auto;min-height:50px;padding:6px;font-size:17px;font-weight:800;font-stretch:75%;white-space:nowrap;border:0;border-radius:0 0 10px 10px;background:var(--ink);color:var(--paper)}
-nav button[aria-selected=true]{min-height:64px;background:var(--mark);color:var(--on);border-radius:10px;font-size:18px}
-nav button:focus-visible{outline-color:var(--on);outline-offset:-5px}
+/* Tabs: paper index tabs sticking up from the bottom edge, under the thumb */
+nav{position:fixed;z-index:4;left:0;right:0;bottom:0;max-width:480px;margin:auto;display:flex;align-items:flex-end;gap:5px;padding:0 8px;background:linear-gradient(transparent 16px,var(--shade) 16px)}
+nav button{flex:1 1 auto;min-height:calc(50px + env(safe-area-inset-bottom));padding:6px 6px calc(6px + env(safe-area-inset-bottom));font-size:17px;font-weight:800;font-stretch:75%;white-space:nowrap;border:0;border-radius:4px 4px 0 0;box-shadow:none;background:color-mix(in srgb,var(--card) 80%,var(--sheet2));color:var(--ink)}
+nav button:active{translate:none}
+nav button[aria-selected=true]{min-height:calc(64px + env(safe-area-inset-bottom));background:var(--pick);color:var(--onpick);font-weight:900;font-size:19px}
+nav button:focus-visible{outline-color:var(--ink);outline-offset:-5px}nav button[aria-selected=true]:focus-visible{outline-color:var(--onpick)}
 .panel{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
 .hint,#how p{font-size:15px;line-height:1.45;text-wrap:pretty}
 #how .intro p{font-size:18px;font-weight:500}
 
-/* Homework: written straight on the pad, tick boxes in the margin */
-.status{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 12px;align-items:center}
-.clock{padding:7px 10px 5px;text-align:center;line-height:1}
-.clock small{display:block;font:20px/1 var(--fh);margin-top:2px;white-space:nowrap}
-.clock small::after{content:"";display:inline-block;margin-left:6px;border:6px solid transparent;border-top-color:currentColor;border-bottom:0;vertical-align:2px}
+/* Homework: a clock, a taped photo of Dad, and the legal pad itself, a sheet you can see the edge of */
+#nag{gap:14px}
+.status{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px 14px;align-items:stretch}
+.clock{--focus:var(--onmat);position:relative;padding:5px 6px 5px;text-align:center;line-height:1;background:var(--clock);display:grid;align-content:space-between}
+.clock::before{content:"";position:absolute;left:50%;top:-8px;width:38px;height:6px;margin-left:-19px;background:var(--ink);border-radius:3px 3px 0 0}
+.clock[aria-expanded=true]::before{top:-5px;height:3px}
+#count{display:block;background:var(--card);border-radius:3px;box-shadow:inset 3px 3px 0 color-mix(in srgb,var(--ink) 26%,var(--card));padding:7px 9px 5px;font-family:Archivo,sans-serif;font-weight:900;font-stretch:75%;font-size:44px;line-height:.86;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.clock small{display:block;font:800 16px/1 Archivo,sans-serif;font-stretch:80%;margin-top:6px;white-space:nowrap}
+.clock small::after{content:"";display:inline-block;margin-left:6px;border:5px solid transparent;border-top-color:currentColor;border-bottom:0;vertical-align:2px}
 .clock[aria-expanded=true] small::after{rotate:180deg}
-#count{display:block;font-family:var(--fd);font-weight:var(--fw);font-stretch:75%;font-size:calc(42px*var(--fs));line-height:.88;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-#clockset{grid-column:1/-1}#clockset button{font-size:18px}#nexthour{flex:2.4 1 0}
-input{background:var(--card);border:2px solid var(--ink);border-radius:var(--r);padding:8px 12px;min-height:48px;font-size:17px;min-width:0}
-input::placeholder{color:inherit;opacity:.75}
-.meter{display:grid;gap:4px}.meter span{font:21px/.95 var(--fh);min-height:40px;display:flex;align-items:center;text-wrap:balance}
-.meter div{height:16px;border:2px solid var(--ink);border-radius:var(--r);overflow:hidden;background:var(--card)}
-#meter{display:block;height:100%;width:0;background:repeating-linear-gradient(115deg,var(--mark) 0 7px,color-mix(in srgb,var(--mark) 72%,var(--card)) 7px 10px);transition:width .5s}
-#tasks{list-style:none;padding:0;margin:0 -14px;border-top:1.5px solid var(--rule);background:linear-gradient(90deg,transparent 52px,var(--mark) 52px 54px,transparent 54px 57px,var(--mark) 57px 59px,transparent 59px)}
-#tasks li{display:flex;border-bottom:1.5px solid var(--rule)}
-#tasks button{color:inherit;border:0;border-radius:0;background:none!important;min-height:49px}
-#tasks button.t{flex:1;min-width:0;display:grid;grid-template-columns:28px minmax(0,1fr);gap:28px;align-items:center;text-align:left;padding:4px 4px 4px 14px;font:25px/1.1 var(--fh);overflow-wrap:anywhere}
-#tasks button.t::before{content:"";width:28px;height:28px;border:2.5px solid var(--ink);border-radius:7px 4px 8px 5px;background:var(--card)}
-#tasks .done button.t{text-decoration:line-through;text-decoration-color:var(--mark);text-decoration-thickness:3px}
-#tasks .done button.t::before{content:"✓\FE0E";font:900 38px/20px Archivo,sans-serif;color:var(--mark);text-indent:1px}
-#tasks button.x{width:52px;padding:0;font-size:24px;font-weight:500}
-#tasks button:focus-visible{outline-offset:-4px}
-#addform{display:flex;gap:8px}#addform input{flex:1}#addform button{min-width:72px;background:var(--ink);color:var(--paper)}
-.foot{display:flex;gap:12px;align-items:center}.foot button{flex:none;padding-inline:18px}
+[data-style=trap]:not([data-victory="1"]) .clock{border-color:var(--shade)}
+#clockset{grid-column:1/-1;margin-bottom:2px}#clockset button{font-size:17px;padding-inline:4px}#nexthour{flex:2.4 1 0}
+.meter{position:relative;min-height:94px;display:grid;grid-template-columns:minmax(0,1fr);gap:7px;align-content:center;padding:12px;background:var(--card)}
+.meter::before{content:"";position:absolute;left:14px;top:-9px;width:52px;height:17px;rotate:-5deg;background:color-mix(in srgb,var(--pick) 82%,transparent);clip-path:polygon(0 0,4% 25%,0 50%,4% 75%,0 100%,100% 100%,96% 75%,100% 50%,96% 25%,100% 0)}
+.meter span{line-height:1.22}
+#mood{display:inline;font-family:Archivo,sans-serif;font-stretch:75%;font-weight:900;font-size:17px;color:var(--onpick);background:var(--pick);padding:.08em .3em .1em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+/* how annoyed he is: his pen, going over the same line */
+.scribble{height:22px;background:linear-gradient(var(--rule) 0 0) 0 100%/100% 2px no-repeat}
+#meter{display:block;height:20px;width:0;background:var(--pen);-webkit-mask:var(--zigzag) 0 50%/33px 20px repeat-x;mask:var(--zigzag) 0 50%/33px 20px repeat-x}
+.meter .streak{display:none}
+
+.pad{--row:48px;--ml:49px;margin:0 -6px;position:relative;display:flex;flex-direction:column;padding-top:16px;box-shadow:0 2px 0 var(--sheet2),2px 4px 0 var(--sheet),2px 6px 0 var(--sheet2),6px 10px 0 var(--shade);
+ background:linear-gradient(90deg,transparent var(--ml),var(--pen) var(--ml) calc(var(--ml) + 1.5px),transparent calc(var(--ml) + 1.5px) calc(var(--ml) + 5px),var(--pen) calc(var(--ml) + 5px) calc(var(--ml) + 6.5px),transparent calc(var(--ml) + 6.5px)) 0 16px no-repeat,var(--sheet)}
+/* the glued binding, with the stitches the sheets tear off along */
+.pad::before{content:"";position:absolute;inset:0 0 auto;height:16px;border-radius:2px 2px 0 0;background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--card) 70%,var(--ink)) 0 6px,transparent 6px 12px) 3px 11px/100% 2px no-repeat,var(--binding,var(--ink))}
+[data-style=trap]:not([data-victory="1"]) .pad{--binding:#8b5a34}
+#tasks{list-style:none;padding:0}
+#tasks li{display:flex;border-bottom:2px solid var(--rule)}
+#tasks button,#addform button{color:inherit;border:0;border-radius:0;background:none;box-shadow:none;translate:none;min-height:calc(var(--row) - 2px)}
+#tasks button.t{flex:1;min-width:0;display:grid;grid-template-columns:28px minmax(0,1fr);gap:23px;align-items:center;text-align:left;padding:4px 0 4px 11px;font:25px/1.1 var(--fh);overflow-wrap:anywhere;position:relative}
+#tasks button.t::before{content:"";width:27px;height:27px;border:2.5px solid var(--ink);border-radius:5px 3px 6px 4px;background:var(--card)}
+/* checked: Dad goes over it in red */
+#tasks .done button.t{text-decoration:line-through;text-decoration-color:var(--pen);text-decoration-thickness:3px;text-decoration-skip-ink:none}
+#tasks .done button.t::after{content:"";position:absolute;left:9px;top:50%;width:42px;height:38px;margin-top:-26px;background:var(--pen);-webkit-mask:var(--tick) 0 0/contain no-repeat;mask:var(--tick) 0 0/contain no-repeat;animation:tick .16s ease-out}
+@keyframes tick{from{opacity:0;transform:scale(1.5)}}
+#tasks button.t:active::before{background:var(--pick)}
+#tasks button.x{width:44px;padding:0;font-size:22px;font-weight:500}
+.pad button:focus-visible{outline-offset:-4px}
+/* the grade steps aside while she writes, and an empty page gets none */
+#addform:focus-within~.aplus{visibility:hidden}#nolist:not([hidden])~.aplus{display:none!important}
+#nolist{padding:10px 14px 9px calc(var(--ml) + 13px);font-weight:600;font-size:17px;line-height:1.3;border-bottom:2px solid var(--rule)}
+/* the next ruled line is where you write */
+#addform{display:flex;position:relative;border-bottom:2px solid var(--rule)}
+#addform::before{content:"+";position:absolute;left:11px;width:28px;top:0;font:700 30px/calc(var(--row) - 3px) Archivo,sans-serif;text-align:center;pointer-events:none}
+#newtask{flex:1;min-width:0;border:0;border-radius:0;background:none;padding:4px 4px 4px calc(var(--ml) + 13px);min-height:var(--row);font:25px/1.1 var(--fh);outline-offset:-4px}
+#newtask::placeholder{color:inherit;opacity:.72}
+#addform button{min-width:64px;font-weight:900;font-stretch:75%;font-size:19px;background:var(--ink);color:var(--sheet)}
+#newtask:placeholder-shown+button{display:none}
+.blank{flex:1;min-height:14px}
+.aplus{display:none;position:absolute;right:18px;bottom:6px;height:112px;rotate:-8deg;pointer-events:none;fill:none;stroke:var(--pen);stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
+.foot{display:flex;gap:16px;align-items:center;margin-top:4px}.foot button{flex:none;padding-inline:16px;font-weight:900;font-stretch:75%;font-size:19px}
+
+/* All done: same pad, graded */
+[data-victory="1"] .aplus{display:block;animation:stamp .25s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes stamp{from{opacity:0;transform:scale(1.7)}}
+[data-victory="1"] .blank{min-height:78px;background:repeating-linear-gradient(transparent 0 calc(var(--row) - 2px),var(--rule) calc(var(--row) - 2px) var(--row))}
+[data-victory="1"] .scribble{display:none}[data-victory="1"] .meter .streak{display:block;font-size:16px;font-weight:700;line-height:1.25}
+[data-victory="1"] .meter{gap:4px}.meter .streak span{display:none}
 
 /* Pads: thick slabs that sink when hit. Color says what kind of thing Dad is shouting. */
 /* On a phone the style swatches fold into one, at the head of the row that scrolls sideways */
 .playrow{display:flex;gap:8px;margin-right:-14px;align-items:center}
-#stylepick{flex:none;font:900 17px Archivo,sans-serif;font-stretch:75%;height:44px;padding:0 28px 0 12px;color:var(--ink);border:2px solid var(--ink);border-radius:var(--r);-webkit-appearance:none;appearance:none;cursor:pointer;touch-action:manipulation;background:linear-gradient(45deg,transparent 50%,currentColor 50%) right 15px top 18px/6px 6px no-repeat,linear-gradient(-45deg,transparent 50%,currentColor 50%) right 9px top 18px/6px 6px no-repeat,var(--paper);box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--mark);margin-left:4px}
+#stylepick{flex:none;font:900 17px Archivo,sans-serif;font-stretch:75%;height:44px;padding:0 28px 0 12px;color:var(--onpick);border:2px solid var(--ink);border-radius:var(--r);-webkit-appearance:none;appearance:none;cursor:pointer;touch-action:manipulation;background:linear-gradient(45deg,transparent 50%,currentColor 50%) right 15px top 18px/6px 6px no-repeat,linear-gradient(-45deg,transparent 50%,currentColor 50%) right 9px top 18px/6px 6px no-repeat,var(--pick);box-shadow:3px 4px 0 var(--shade)}
 #stylepick option{background:#fff;color:#111}
 .modes{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:5px 14px 5px 5px;overscroll-behavior-x:contain}
 .modes::-webkit-scrollbar{display:none}
 .modes button{flex:none;font-size:16px;padding:6px 12px}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px;padding-bottom:8px;user-select:none;-webkit-user-select:none}
+.grid{--focus:var(--ink);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 8px;margin:0 -6px;padding:10px 8px 18px;border-radius:6px;background:var(--card);box-shadow:4px 4px 0 var(--shade);user-select:none;-webkit-user-select:none}
 .grid button{--p:var(--p1);--s:var(--s1);--t:var(--t1);min-height:clamp(58px,8.5svh,72px);touch-action:none;padding:6px 4px;font-family:var(--fd);font-weight:var(--fw);font-stretch:75%;font-size:calc(var(--ps,20px)*var(--fs));line-height:1;text-wrap:balance;position:relative;border:0;border-radius:var(--pr);background:var(--p);color:var(--t);box-shadow:0 8px 0 var(--s);transition:transform .16s cubic-bezier(.3,1.8,.5,1),box-shadow .16s}
 .grid button:is(:nth-child(3),:nth-child(12)){--p:var(--p2);--s:var(--s2);--t:var(--t2)}
 .grid button:is(:nth-child(4),:nth-child(5),:nth-child(7)){--p:var(--p3);--s:var(--s3);--t:var(--t3)}
 .grid button:is(:nth-child(9),:nth-child(10),:nth-child(11)){--p:var(--p4);--s:var(--s4);--t:var(--t4)}
-.grid button:active,.grid button.hit{transform:translateY(7px);box-shadow:0 1px 0 var(--s);filter:brightness(1.12);transition:none}
+.grid button:active,.grid button.hit{translate:none;background:var(--p);color:var(--t);transform:translateY(7px);box-shadow:0 1px 0 var(--s);filter:brightness(1.12);transition:none}
 .grid button:nth-child(3){--ps:19px}
 .grid kbd{display:none}
 /* chalk pads are outlines that fill in */
@@ -141,13 +212,13 @@ input::placeholder{color:inherit;opacity:.75}
 [data-style=trap]:not([data-victory="1"]) .grid button:is(:active,.hit){background:var(--p);color:var(--t);transform:scale(.95);transition:none}
 [data-style=trap]:not([data-victory="1"]) .grid button{font:21px/.95 var(--fh)}
 [data-style=trap]:not([data-victory="1"]) .grid button:nth-child(3){font-size:19px}
-[data-style=trap] .grid{row-gap:8px;padding:0}
+[data-style=trap]:not([data-victory="1"]) .grid{row-gap:8px;padding:8px}
 /* jelly pads carry one wet highlight */
 [data-style=hyper]:not([data-victory="1"]) .grid button::before{content:"";position:absolute;left:16px;right:34%;top:8px;height:9px;border-radius:9px;background:#fff;opacity:.55}
 [data-style=hyper] .grid button:nth-child(n+9):nth-child(-n+11)::before{background:#ffc3e6!important;opacity:1!important}
 .fx{gap:6px;align-items:center}.fx span{flex:none;font:24px/1 var(--fh)}
 .fx button{min-height:52px;padding:6px 2px;touch-action:none;font-size:18px;font-stretch:75%;font-weight:900;border-width:3px}
-#xy{height:120px;border:3px solid var(--ink);border-radius:var(--r);position:relative;touch-action:none;display:flex;justify-content:space-between;align-items:center;padding:0 8px;overflow:hidden;user-select:none;-webkit-user-select:none;cursor:crosshair;background:linear-gradient(var(--rule) 0 0) 50%/2px 100% no-repeat,linear-gradient(var(--rule) 0 0) 50%/100% 2px no-repeat,repeating-linear-gradient(90deg,color-mix(in srgb,var(--rule) 45%,transparent) 0 1px,transparent 1px 20px),repeating-linear-gradient(color-mix(in srgb,var(--rule) 45%,transparent) 0 1px,transparent 1px 20px),var(--card)}
+#xy{color:var(--ink);height:120px;border:3px solid var(--ink);border-radius:var(--r);position:relative;touch-action:none;display:flex;justify-content:space-between;align-items:center;padding:0 8px;overflow:hidden;user-select:none;-webkit-user-select:none;cursor:crosshair;background:linear-gradient(var(--rule) 0 0) 50%/2px 100% no-repeat,linear-gradient(var(--rule) 0 0) 50%/100% 2px no-repeat,repeating-linear-gradient(90deg,color-mix(in srgb,var(--rule) 45%,transparent) 0 1px,transparent 1px 20px),repeating-linear-gradient(color-mix(in srgb,var(--rule) 45%,transparent) 0 1px,transparent 1px 20px),var(--card)}
 #xy em{font:20px/1 var(--fh);background:var(--card);padding:4px 5px;pointer-events:none}
 #xy span{font:24px/1 var(--fh);background:var(--card);padding:6px 10px;pointer-events:none}
 #xy i{position:absolute;width:64px;height:64px;border-radius:50%;background:var(--mark);border:4px solid var(--card);transform:translate(-50%,-50%);display:none;pointer-events:none}
@@ -156,8 +227,8 @@ input::placeholder{color:inherit;opacity:.75}
 .row button{font-size:16px;padding:6px 4px}
 .labbar{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:8px 0;column-gap:4px}
 .labbar button{white-space:nowrap;padding:6px 4px;font-size:16px}
-#shuffle{grid-column:span 9}#clear{grid-column:span 5}#sharebeat{grid-column:span 10}#playbeat,#rapper{grid-column:span 12;font-size:18px;min-height:48px}#playbeat{background:var(--mark);color:var(--on);border-color:var(--mark)}
-.mix{display:flex;gap:8px;align-items:center;font-weight:700}.mix input{flex:1;padding:0;border:0;background:none;accent-color:var(--mark);min-height:44px}
+#shuffle{grid-column:span 9}#clear{grid-column:span 5}#sharebeat{grid-column:span 10}#playbeat,#rapper{grid-column:span 12;font-size:18px;min-height:48px}#playbeat{background:var(--mark);color:var(--on);border-color:var(--card)}
+.mix{display:flex;gap:8px;align-items:center;font-weight:700}.mix input{flex:1;padding:0;border:0;background:none;accent-color:var(--pick);min-height:44px}
 #seq{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
 .track{display:grid;grid-template-columns:minmax(0,1fr);gap:3px}
 .track header{display:flex;gap:8px;align-items:center;font:24px/1 var(--fh);white-space:nowrap}
@@ -165,15 +236,15 @@ input::placeholder{color:inherit;opacity:.75}
 .pitch output{width:38px;text-align:center;font:800 17px/1 Archivo,sans-serif;font-variant-numeric:tabular-nums}.pitch output::after{content:"pitch";display:block;font:16px/1 var(--fh);margin-top:1px}
 .pitch button:disabled{opacity:.4}
 .cells{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px;margin:0 -6px}
-.cells button{min-height:44px;padding:0;background:var(--card);border-radius:var(--r)}
+.cells button{min-height:44px;padding:0;background:var(--card);border-radius:var(--r)}.cells button:nth-child(n){box-shadow:none;translate:none}
 .cells button:nth-child(8n+1),.cells button:nth-child(8n+2),.cells button:nth-child(8n+3),.cells button:nth-child(8n+4){background:color-mix(in srgb,var(--ink) 16%,var(--card))}
 .cells button.on:nth-child(n){background:var(--mark)}
-.cells button.now{box-shadow:inset 0 0 0 4px var(--ink)}
-.cells button.on.now{box-shadow:inset 0 0 0 4px var(--card)}
+.cells button.now:nth-child(n){box-shadow:inset 0 0 0 4px var(--ink)}
+.cells button.on.now:nth-child(n){box-shadow:inset 0 0 0 4px var(--card)}
 
 .intro{display:grid;gap:10px;justify-items:start}
 #demos{display:grid;gap:18px}
-.demo{border-top:3px solid var(--ink);padding:12px 0 0;display:grid;gap:10px;align-content:start}
+.demo{border-top:3px solid currentColor;padding:12px 0 0;display:grid;gap:10px;align-content:start}
 .demo h3,#settings h2{font-family:var(--fd);font-weight:var(--fw);font-stretch:75%;font-size:calc(28px*var(--fs));line-height:1.05}.demo p{font-size:16px;line-height:1.45}
 .demo .ab{display:grid;gap:8px}.demo .ab button{display:grid;grid-template-columns:16px 92px minmax(0,1fr);align-items:center;gap:8px;text-align:left;font-size:16px;min-height:54px}
 /* a play mark that turns into a stop mark */
@@ -181,20 +252,24 @@ input::placeholder{color:inherit;opacity:.75}
 .demo .ab button[aria-pressed=true]::before{height:14px;clip-path:none}
 .demo canvas{width:100%;height:36px;display:block;background:linear-gradient(var(--rule) 0 0) 50%/100% 2px no-repeat}
 .demo [aria-pressed=true] canvas{background-color:var(--card);border-radius:4px}
-#settings{display:grid;gap:12px;border:3px solid var(--ink);border-radius:var(--r);padding:16px 14px;margin:14px 0 6px;background:var(--card);scroll-margin:16px}
-#settings h2:focus{outline:0}#settings button:not([aria-pressed=true]){background:var(--paper)}#settings button:not([aria-pressed=true]):active{background:var(--mark)}
+#settings{--focus:var(--ink);color:var(--ink);box-shadow:4px 4px 0 var(--shade);display:grid;gap:12px;border-radius:2px;padding:16px 14px;margin:14px 0 6px;background:var(--card);scroll-margin:16px}
+#settings h2:focus{outline:0}
 /* Messages land on the stage, where they cover the picture and nothing you press */
-#toast{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translate(-50%,-24px);opacity:0;visibility:hidden;pointer-events:none;background:var(--ink);color:var(--paper);border:3px solid var(--paper);padding:10px 16px;border-radius:var(--r);font:25px/1.1 var(--fh);transition:transform .25s,opacity .2s,visibility .25s;max-width:min(92vw,440px);width:max-content;z-index:5}
+#toast{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translate(-50%,-24px);opacity:0;visibility:hidden;pointer-events:none;background:var(--pick);color:var(--onpick);box-shadow:4px 5px 0 var(--shade);padding:9px 14px 10px;border-radius:2px;font:900 22px/1.1 Archivo,sans-serif;font-stretch:75%;transition:transform .25s,opacity .2s,visibility .25s;max-width:min(92vw,440px);width:max-content;z-index:5}
 #toast.show{transform:translate(-50%,0) rotate(-2deg);opacity:1;visibility:visible}
 #toast.ask{display:flex;align-items:center;gap:14px;padding:6px 6px 6px 16px}#toast.show.ask{pointer-events:auto;transform:translate(-50%,0)}
-#toast button{font:700 17px Archivo,sans-serif;background:var(--paper);color:var(--ink);border-color:var(--paper)}
+#toast button{font:800 17px Archivo,sans-serif;background:var(--card);color:var(--ink)}
 
 /* Phone: the short stage has room for the button or the lyric, not both */
 @media(max-width:899px){
- #toast{font-size:23px;text-wrap:balance}
- [data-victory="1"] .stage:has(#start:not([hidden])) .lyricbox{visibility:hidden}[data-victory="1"] #start{top:48%}
- main:has(#pads:not([hidden]),#lab:not([hidden])) .stage:has(#start:not([hidden]),#revive:not([hidden])) .lyricbox{visibility:hidden}
- main:has(#pads:not([hidden]),#lab:not([hidden])) :is(#start,#revive){top:48%}
+ #toast{font-size:20px;text-wrap:balance}
+ /* before the first play: Dad's face, and under it the button */
+ .stage:has(#start:not([hidden])) #screen{object-position:50% 0}
+ .stage:has(#start:not([hidden])) .lyricbox{visibility:hidden}
+ #start{top:auto!important;bottom:18px;transform:translate(-50%,0)}
+ main:has(#pads:not([hidden]),#lab:not([hidden])) #start{font-size:23px;min-height:50px;bottom:14px}main:has(#pads:not([hidden]),#lab:not([hidden])) #start small{display:none}
+ main:has(#pads:not([hidden]),#lab:not([hidden])) .stage:has(#revive:not([hidden])) .lyricbox{visibility:hidden}
+ main:has(#pads:not([hidden]),#lab:not([hidden])) #revive{top:48%}
  main:has(#pads:not([hidden])) .styles{display:none}
  [data-skin=icons] #sec{display:none}
  [data-skin=icons] #lyric.long{font-size:calc(25px*var(--fs))!important}
@@ -203,8 +278,8 @@ input::placeholder{color:inherit;opacity:.75}
  [data-skin=icons][data-style=trap]:not([data-victory="1"]) .grid button:nth-child(n){font-size:18px;line-height:.85}
 }
 @media(max-width:899px) and (max-height:720px){
- .deck{padding-top:18px;gap:8px}.panel{gap:8px}
- .stage:has(#start:not([hidden]),#revive:not([hidden])) .lyricbox{visibility:hidden}#start,#revive{top:48%}
+ .deck{padding-top:24px;gap:10px}.panel,#nag{gap:11px}.pad{--row:46px}#start{font-size:22px;min-height:50px;bottom:12px}#start small{font-size:16px;margin-top:2px}
+ .stage:has(#revive:not([hidden])) .lyricbox{visibility:hidden}#revive{top:48%}
  [data-skin=icons] .grid button{gap:1px;--ps:16px;padding:3px 4px}[data-skin=icons] .grid .stk{width:24px;height:24px}}
 
 @media(min-width:900px){
@@ -212,19 +287,19 @@ input::placeholder{color:inherit;opacity:.75}
  main{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(460px,1.1fr);height:100vh;height:100dvh}
  .stage,main:has(#pads:not([hidden]),#lab:not([hidden])) .stage{height:100%}
  .lyricbox{padding:0 32px 36px}
- #lyric,main:has(#pads:not([hidden]),#lab:not([hidden])) #lyric{font-size:calc(clamp(38px,4.1vw,80px)*var(--fs))}#sec{font-size:32px;margin-bottom:8px}
- #start,#revive{font-size:36px;padding:18px 30px 20px;top:36%}#start small{font-size:30px}
- .deck{height:100%;overflow:auto;padding:26px 28px 20px;gap:12px}
- .transport{grid-template-columns:92px minmax(0,1fr) auto}
- #play::after{content:"Space bar";display:block;font:700 13px/1.1 Archivo,sans-serif}
- nav{position:static;max-width:none;width:100%;margin:0;padding:0;background:linear-gradient(var(--ink) 0 0) bottom/100% 5px no-repeat}
- nav button{border-radius:10px 10px 0 0;min-height:46px;background:var(--card);color:var(--ink);border:2px solid var(--ink);border-bottom:0;font-size:18px}
- nav button[aria-selected=true]{min-height:54px;border-radius:10px 10px 0 0;border-color:var(--mark);font-size:19px}
+ #lyric,main:has(#pads:not([hidden]),#lab:not([hidden])) #lyric{font-size:calc(clamp(38px,4.1vw,80px)*var(--fs))}#sec{font-size:23px;padding:7px 12px;margin-bottom:10px}
+ #start,#revive{font-size:36px;padding:16px 28px 18px;top:59%}#start small{font-size:22px}#revive{top:36%}
+ .deck{height:100%;min-height:0;overflow:auto;padding:24px 28px 28px;gap:16px}.deck:has(#nag:not([hidden])){grid-template-rows:auto auto auto minmax(min-content,1fr)}
+ .deck::before{display:none}
+ .stage::after{display:block;inset:0 0 0 auto;width:16px;height:auto;border:0;border-left:2px solid var(--shade);background:repeating-linear-gradient(var(--tk) 0 1.5px,transparent 1.5px 48px) 0 14px/10px 100% no-repeat,repeating-linear-gradient(var(--tk) 0 1px,transparent 1px 8px) 0 14px/6px 100% no-repeat,var(--bar)}
+ .transport{grid-template-columns:96px minmax(0,1fr) auto}
+ #play::after{content:"Space bar";display:block;font:600 13px/1.1 Archivo,sans-serif}
+ nav{position:static;max-width:none;width:100%;margin:0;padding:0;background:linear-gradient(var(--sheet) 0 0) bottom/100% 8px no-repeat;box-shadow:4px 4px 0 var(--shade)}
+ nav button{min-height:44px;margin-bottom:8px;font-size:18px;padding:6px}
+ nav button[aria-selected=true]{min-height:54px;margin-bottom:0;padding-bottom:12px;box-shadow:inset 0 4px 0 var(--pick);background:var(--sheet);color:var(--ink);font-size:20px}nav button[aria-selected=true]:focus-visible{outline-color:var(--ink)}
  .panel{gap:14px}
- .clock{padding:12px 18px 8px}.clock small{font-size:24px}#count{font-size:calc(72px*var(--fs))}.status{gap:12px 20px}
- .meter span{font-size:28px;min-height:0}.meter div{height:24px}
- #clockset{max-width:480px}
- #tasks{margin:0}#tasks button{min-height:56px}
+ .status{gap:16px 20px}.pad{--row:54px}#mood{font-size:22px}#nag .hint{font-size:16px}
+ [data-victory="1"] .aplus{height:200px;right:40px;bottom:30px}.blank{background:repeating-linear-gradient(transparent 0 calc(var(--row) - 2px),var(--rule) calc(var(--row) - 2px) var(--row))}
  .hint{max-width:70ch}
  .playrow{margin:0}#stylepick{display:none}.modes{flex:1;padding:0;flex-wrap:wrap}.modes button{flex:1 1 auto}
  .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 10px}.grid button{min-height:clamp(84px,12svh,112px);--ps:23px}.grid button:nth-child(3){--ps:21px}
@@ -238,35 +313,42 @@ input::placeholder{color:inherit;opacity:.75}
 @media(min-width:1240px){
  main{grid-template-columns:minmax(0,1fr) 810px}
  #toast{left:calc((100vw - 810px)/2)}
- .deck{grid-template-columns:minmax(0,1fr) 330px;column-gap:16px}.deck>nav,.deck>.panel{grid-column:1/-1}
+ .deck{grid-template-columns:minmax(0,1fr) 330px;column-gap:18px}.deck:has(#nag:not([hidden])){grid-template-rows:auto auto minmax(min-content,1fr)}.deck>nav,.deck>.panel{grid-column:1/-1}
  .styles{align-items:center}.styles button{min-height:52px}
  #lab{grid-template-columns:minmax(0,1fr) 172px;gap:10px 14px}#lab>#seq,#lab>.hint{grid-column:1/-1;grid-row:2}#lab>.hint{grid-row:3}.mix{grid-area:1/2;font-size:15px}.mix{gap:6px}.mix input{width:0}
  .labbar{gap:6px;flex-wrap:nowrap}#lab>.hint{max-width:none}.labbar button:nth-child(n){font-size:15px;padding:6px 7px}
  #seq{gap:clamp(4px,1.2svh,12px)}.track{gap:2px}
  .cells{grid-template-columns:repeat(16,minmax(0,1fr));margin:0}
  .cells button:is(:nth-child(8n+5),:nth-child(8n+6),:nth-child(8n+7),:nth-child(8n)){background:var(--card)}
- #count{font-size:calc(96px*var(--fs))}.meter span{font-size:34px}.meter div{height:30px}
- #tasks button{min-height:66px}#tasks button.t{font-size:30px}#newtask{font-size:19px;min-height:54px}
+ /* Homework: the pad runs to the bottom of the desk; clock, photo and nagging lie beside it */
+ #nag{grid-template-columns:minmax(0,1fr) 230px;grid-template-rows:auto 1fr;gap:20px 26px}
+ .pad{--row:60px;grid-area:1/1/3/2}.status{grid-area:1/2;grid-template-columns:minmax(0,1fr);gap:20px;margin-top:10px}.foot{grid-area:2/2;flex-direction:column;align-items:stretch;justify-content:start;gap:14px}
+ #tasks button.t,#newtask{font-size:30px}.foot button{min-height:56px;font-size:23px}
+ .clock{padding:8px 8px 8px}#count{font-size:78px;padding:12px 8px 10px}.clock small{font-size:18px;margin-top:8px}
+ #clockset{grid-row:2;flex-wrap:wrap}#clockset button{flex:1 1 28%}#nexthour{flex-basis:100%!important}
+ .meter{padding:22px 18px 18px;gap:12px}.meter::before{left:50%;margin-left:-38px;width:76px;height:22px;top:-11px}.scribble{height:28px}#meter{height:26px;-webkit-mask-size:43px 26px;mask-size:43px 26px}
+ [data-victory="1"] .aplus{height:250px;right:56px;bottom:44px}[data-victory="1"] .meter .streak{font-size:17px}.meter .streak span{display:inline;font-weight:500}[data-victory="1"] .foot .streak{display:none}
  .intro{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:24px}
  #demos{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 28px}
  #settings{grid-template-columns:1fr 1fr;gap:14px 28px}#settings h2{grid-column:1/-1}#share{justify-self:start;padding-inline:20px}
 }
-@media(prefers-reduced-motion:reduce){*,*::before{transition:none!important;animation:none!important}}
+@media(min-width:900px) and (max-width:1239px){#start{font-size:29px;padding:12px 22px 14px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 
 /* karaoke: words wait dimmed, then light up on the beat they are sung */
 #lyric span{opacity:.6;transition:opacity .07s linear}#lyric span.on{opacity:1}
 
 /* Look: classic, or the icon skin. Icons sit on their own paper tiles, stuck onto the supplies */
-.looks,[data-skin=icons] .timing{display:flex;gap:8px;align-items:center}.looks span,.timing span{font:26px/1 var(--fh);margin-right:4px}.looks button,.timing button{flex:1 1 0;font-size:18px}
+.looks,[data-skin=icons] .timing{display:flex;gap:8px;align-items:center}.looks span,.timing span{font:700 17px/1.1 Archivo,sans-serif;margin-right:4px}.looks button,.timing button{flex:1 1 0;font-size:18px}
 .timing{display:none}.timing output{min-width:70px;text-align:center;font-weight:700;white-space:nowrap}
 .stk{display:none;width:40px;height:40px;image-rendering:pixelated;flex:none}
 [data-skin=icons] .stk{display:block}
 [data-skin=icons] .grid button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
 [data-skin=icons] .grid .stk{rotate:-4deg}[data-skin=icons] .grid button:nth-child(even) .stk{rotate:3deg}
 [data-skin=icons] .meter{grid-template-columns:auto minmax(0,1fr);column-gap:10px;align-items:center}
-[data-skin=icons] .meter .stk{grid-row:span 2;width:60px;height:60px}
+[data-skin=icons] .meter .stk{grid-row:span 2;width:60px;height:60px;rotate:-2deg}
 [data-skin=icons] .meter .stk[hidden]~*{grid-column:1/-1}
 /* two rows of lyric, always the same height, so the shelf above it stands still */
 [data-skin=icons] .lyricbox{min-height:98px}[data-skin=icons] #lyric span.off{display:none}
 @media(min-width:900px){[data-skin=icons] .lyricbox{min-height:calc(clamp(38px,4.1vw,80px)*2.6 + 76px)}}
-@media(min-width:1240px){[data-skin=icons] .meter .stk{width:100px;height:100px}[data-skin=icons] .meter{column-gap:16px}}
+@media(min-width:1240px){[data-skin=icons] .meter{grid-template-columns:minmax(0,1fr)}[data-skin=icons] .meter .stk{grid-row:auto;width:160px;height:160px;justify-self:center}}

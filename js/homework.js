@@ -1,7 +1,7 @@
 // The homework list, the countdown, Dad's mood and interruptions, and the victory remix.
-import { $, $$, store, toast, hideToast } from './util.js?v=19';
-import { SONG, VICTORY, NAGS } from './song.js?v=19';
-import { lyricText, sectionText, interrupt, release } from './lyrics.js?v=19';
+import { $, $$, store, toast, hideToast } from './util.js?v=20';
+import { SONG, VICTORY, NAGS } from './song.js?v=20';
+import { lyricText, sectionText, interrupt, release } from './lyrics.js?v=20';
 
 const MOODS = ['Dad is warming up', 'Dad cleared his throat', 'Dad found the chorus', 'Dad is doing the hand moves', 'Dad is calling your friends'];
 const FIRST_TASKS = ['Problem set for Smitha', 'USACO Bronze practice', 'Fix every failing test case'].map((t) => ({ t, done: false }));
@@ -43,7 +43,12 @@ const dayName = (ago = 0) => { const d = new Date(); d.setDate(d.getDate() - ago
 const readStreak = () => store.get('streak', { day: '', n: 0 }, (s) => typeof s.day === 'string' && Number.isInteger(s.n));
 function showStreak() {
   const { day, n } = readStreak(), on = n > 0 && [dayName(), dayName(1)].includes(day);
-  $('#streak').hidden = !on; if (on) $('#streak').textContent = `Homework finished ${n} day${n > 1 ? 's' : ''} running. ${n > 1 ? 'Dad is telling everyone.' : 'Dad has marked the calendar.'}`;
+  $('#goal').hidden = on || store.get('checked', false); // the hint stays until the first check mark
+  for (const p of $$('.streak')) p.hidden = !on;
+  if (!on) return;
+  const days = `${n} day${n > 1 ? 's' : ''} running.`, proud = n > 1 ? 'Dad is telling everyone.' : 'Dad has marked the calendar.', more = document.createElement('span');
+  more.textContent = ` ${proud}`; $('.meter .streak').replaceChildren(days, more); // on the victory card a phone has room for the days only
+  $('.foot .streak').textContent = `Homework finished ${days} ${proud}`;
 }
 function countStreak() {
   const { day, n } = readStreak(); if (day === dayName()) return;
@@ -85,11 +90,12 @@ function leaveVictory() {
 // ---------- the list ----------
 function changed() { store.set('tasks', tasks); syncVictory(); app.showStart(); }
 function renderTasks() {
+  $('#nolist').hidden = tasks.length > 0;
   $('#tasks').replaceChildren(...tasks.map((k) => {
     const li = document.createElement('li'), b = document.createElement('button'), x = document.createElement('button');
     const show = () => { li.className = k.done ? 'done' : ''; b.setAttribute('aria-pressed', k.done); };
     b.className = 't'; b.textContent = k.t; show();
-    b.onclick = () => { k.done = !k.done; show(); if (k.done) ticked(); changed(); };
+    b.onclick = () => { k.done = !k.done; show(); if (k.done) { store.set('checked', true); showStreak(); ticked(); } changed(); };
     x.className = 'x'; x.textContent = '×'; x.setAttribute('aria-label', `Remove ${k.t}`);
     x.onclick = () => {
       const at = tasks.indexOf(k); tasks = tasks.filter((t) => t !== k); renderTasks(); changed();

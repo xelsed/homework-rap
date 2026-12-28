@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#f7dc6a">
+<meta name="theme-color" content="#2f4a9c">
 <meta name="robots" content="noindex">
 <title>Do Your Homework: The Song</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,10 +18,11 @@
 <link rel="manifest" href="manifest.webmanifest">
 <script>
 // Phones keep an old copy of this page for a while. Ask the server which version is current and jump to it.
-const V = 19;
+const V = 20;
 fetch('version.json', { cache: 'no-store' }).then((r) => r.json()).then((j) => { const u = new URL(location.href); if (j.v > V && u.searchParams.get('v') !== String(j.v)) { u.searchParams.set('v', j.v); location.replace(u); } }).catch(() => {});
 </script>
-<link rel="stylesheet" href="style.css?v=19">
+<link rel="stylesheet" href="style.css?v=20">
+<link rel="stylesheet" href="feel.css?v=20">
 </head>
 <body>
 <main>
@@ -34,9 +35,9 @@ fetch('version.json', { cache: 'no-store' }).then((r) => r.json()).then((j) => {
 
   <section class="deck">
     <div class="transport">
-      <button id="play" aria-label="Play" disabled>Play</button>
+      <button id="play" class="rubber stamp" aria-label="Play" disabled>Play</button>
       <div id="progress" role="slider" tabindex="0" aria-label="Song position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-disabled="true"><i></i><b id="scrubname">Loading…</b></div>
-      <button id="mute" disabled>Make it stop</button>
+      <button id="mute" class="rubber" disabled>Make it stop</button>
     </div>
     <div class="styles" role="group" aria-label="Music style">
       <button data-s="dad" aria-pressed="true">Dad rap</button><button data-s="trap" aria-pressed="false">Trap</button><button data-s="hyper" aria-pressed="false">Hyperpop</button><button data-s="win" aria-pressed="false" hidden>Victory</button>
@@ -47,14 +48,18 @@ fetch('version.json', { cache: 'no-store' }).then((r) => r.json()).then((j) => {
 
     <div class="panel" id="nag">
       <div class="status">
-        <button id="clock" class="clock" aria-expanded="false" aria-controls="clockset"><span id="count">60:00</span><small>until Smitha</small></button>
-        <div class="meter" aria-label="Annoyance level"><span id="mood">Dad is warming up</span><div><i id="meter"></i></div></div>
+        <button id="clock" class="clock plastic" aria-expanded="false" aria-controls="clockset"><span id="count">60:00</span><small>until Smitha</small></button>
+        <div class="meter paper" aria-label="Annoyance level"><span><b id="mood">Dad is warming up</b></span><div class="scribble"><i id="meter"></i></div><p class="streak" hidden></p></div>
         <div class="row" id="clockset" role="group" aria-label="Change the countdown" hidden><button data-min="-5" aria-label="5 minutes less">−5</button><button data-min="5" aria-label="5 minutes more">+5</button><button id="more" data-min="10" aria-label="10 minutes more">+10</button><button id="nexthour">Top of the hour</button></div>
       </div>
-      <ul id="tasks"></ul>
-      <form id="addform"><input id="newtask" maxlength="60" placeholder="Add homework" aria-label="Add homework"><button>Add</button></form>
-      <div class="foot"><button id="nagnow">Nag me now</button><p class="hint" id="streak" hidden></p></div>
-      <p class="hint">Every task you finish calms Dad down. Finish them all to unlock the victory remix.</p>
+      <div class="pad paper">
+        <ul id="tasks"></ul>
+        <p id="nolist" hidden>Nothing to do? Dad has questions. Write one down.</p>
+        <form id="addform"><input id="newtask" maxlength="60" placeholder="Write one more…" aria-label="Add homework" enterkeyhint="done" autocomplete="off"><button>Add</button></form>
+        <div class="blank"></div>
+        <svg class="aplus" viewBox="0 0 200 150" aria-hidden="true"><path d="M150 20C108 2 40 8 18 54C2 98 42 143 106 138C172 133 197 92 183 53C171 20 128 6 88 17M58 113L91 38L119 115M68 89L115 84M148 56L146 93M128 76L167 72"/></svg>
+      </div>
+      <div class="foot"><button id="nagnow">Go on, nag me</button><p class="hint streak" hidden></p><p class="hint" id="goal" hidden>Check them all off and Dad plays the victory remix.</p></div>
     </div>
 
     <div class="panel" id="pads" hidden>
@@ -85,6 +90,6 @@ fetch('version.json', { cache: 'no-store' }).then((r) => r.json()).then((j) => {
   </section>
 </main>
 <div id="toast" role="status"></div>
-<script type="module" src="js/app.js?v=19"></script>
+<script type="module" src="js/app.js?v=20"></script>
 </body>
 </html>
