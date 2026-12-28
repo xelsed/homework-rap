@@ -1,6 +1,6 @@
-import { Engine, STYLES } from './engine.js?v=15';
-import { SONG, VICTORY, PADS, NAGS } from './song.js?v=15';
-import { createStage, sticker, query } from './stage.js?v=15';
+import { Engine, STYLES } from './engine.js?v=16';
+import { SONG, VICTORY, PADS, NAGS } from './song.js?v=16';
+import { createStage, sticker, query, sync, nudged } from './stage.js?v=16';
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
 const DEFAULT_SKIN = 'icons'; // what a first visit shows: 'classic' or 'icons'
 const E = new Engine(); E.song = SONG; window.E = E;
@@ -17,9 +17,12 @@ let atlas = null;
 const stickers = []; // [canvas, () => icon name]
 const newSticker = (name) => { const c = document.createElement('canvas'); c.className = 'stk'; c.hidden = true; c.setAttribute('aria-hidden', 'true'); stickers.push([c, name]); return c; };
 const paint = ([c, name]) => { const d = document.documentElement.dataset; if (atlas && d.skin === 'icons') sticker(c, atlas.icons[name()], d.victory ? 'win' : d.style); };
+let nudge = +(query('nudge') ?? store.get('nudge', 0)) || 0; // icon timing against the sound in ms, later is positive; the classic look ignores it
+function setNudge(ms) { nudge = Math.max(-200, Math.min(200, Math.round(ms / 20) * 20)); sync.ms = document.documentElement.dataset.skin === 'icons' ? nudge : 0; $('#nudge').textContent = `${nudge > 0 ? '+' : ''}${nudge} ms`; }
+$$('.timing button').forEach((b) => { b.onclick = () => { setNudge(nudge + +b.dataset.d); store.set('nudge', nudge); }; });
 function setSkin(name) {
   document.documentElement.dataset.skin = name; $$('.looks button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.k === name));
-  stage.setSkin(name).then((a) => { if (a) { atlas = a; stickers.forEach(paint); } });
+  setNudge(nudge); stage.setSkin(name).then((a) => { if (a) { atlas = a; stickers.forEach(paint); } });
 }
 $$('.looks button').forEach((b) => { b.onclick = () => { store.set('skin', b.dataset.k); setSkin(b.dataset.k); }; });
 setSkin([query('skin'), store.get('skin', null), DEFAULT_SKIN].find((s) => s === 'icons' || s === 'classic'));
@@ -221,9 +224,7 @@ function showLine(v, startBar) {
     if (len + w.length > 38) { part++; len = 0; } const p = part; len += w.length + 1; if (len > 18 && /[,.?!]$/.test(w)) { part++; len = 0; } return p; });
   $('#lyric').replaceChildren(...words.flatMap(([w], i) => { const s = document.createElement('span'); s.textContent = w; s.className = line.part[i] ? 'off' : ''; return i ? [' ', s] : [s]; }));
 }
-E.on('step', ({ step, bar, info }) => {
-  if (!manifest) return;
-  showProgress(bar, step);
+const sing = nudged(E, ({ step, bar, info }) => {
   if (line && Date.now() > nagging) {
     const pos = ((bar - line.startBar + line.n) % line.n) * 16 + step - line.at, spans = $('#lyric').children;
     let now = 0; line.words.forEach(([, at], i) => { spans[i]?.classList.toggle('on', at <= pos + 0.5); if (at <= pos + 1.5) now = line.part[i]; });
@@ -234,6 +235,10 @@ E.on('step', ({ step, bar, info }) => {
     if (v && E.rapper) showLine(v, info.cont ? bar - 1 : bar);
     $('#sec').textContent = won ? 'Victory remix' : info.sec || '';
   }
+});
+E.on('step', (ev) => {
+  if (!manifest) return;
+  const { step } = ev; showProgress(ev.bar, step); sing(ev);
   if (!$('#lab').hidden) $$('.cells').forEach((c) => [...c.children].forEach((b, i) => b.classList.toggle('now', i === step)));
 });
 

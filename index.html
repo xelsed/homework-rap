@@ -18,10 +18,10 @@
 <link rel="manifest" href="manifest.webmanifest">
 <script>
 // Phones keep an old copy of this page for a while. Ask the server which version is current and jump to it.
-const V = 15;
+const V = 16;
 fetch('version.json', { cache: 'no-store' }).then((r) => r.json()).then((j) => { if (j.v > V) { const u = new URL(location.href); u.searchParams.set('v', j.v); location.replace(u); } }).catch(() => {});
 </script>
-<link rel="stylesheet" href="style.css?v=15">
+<link rel="stylesheet" href="style.css?v=16">
 </head>
 <body>
 <main>
@@ -70,12 +70,13 @@ fetch('version.json', { cache: 'no-store' }).then((r) => r.json()).then((j) => {
     <div class="panel" id="how" hidden>
       <p>Dad recorded voice clips on a phone. Everything else was made from them on a laptop, with no cloud AI service.</p>
       <div class="looks" role="group" aria-label="Look"><span>Look</span><button data-k="classic" aria-pressed="true">Classic</button><button data-k="icons" aria-pressed="false">Icons</button></div>
+      <div class="timing" role="group" aria-label="Icon timing"><span>Icon timing</span><button data-d="-20">Earlier</button><output id="nudge">0 ms</output><button data-d="20">Later</button></div>
       <div id="demos"></div>
       <p class="hint"><b>AI vocals:</b> the rap verses, hook and nagging are computer-generated copies of real voices, used with permission. Dad's sung parts and the pads are real recordings. The photos were shrunk to 48 by 48 pixels before upload. Air horn aside, the scratch, clap and crowd are public-domain sounds from BigSoundBank and VCSL.</p>
     </div>
   </section>
 </main>
 <div id="toast" role="status"></div>
-<script type="module" src="js/app.js?v=15"></script>
+<script type="module" src="js/app.js?v=16"></script>
 </body>
 </html>

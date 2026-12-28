@@ -184,7 +184,8 @@ input::placeholder{color:inherit;opacity:.75}
 @media (prefers-reduced-motion:reduce){#lyric span{transition:none}}
 
 /* Look: classic, or the icon skin. Icons sit on their own paper tiles, stuck onto the supplies */
-.looks{display:flex;gap:8px;align-items:center}.looks span{font:26px/1 var(--fh);margin-right:4px}.looks button{flex:1 1 0;font-size:18px}
+.looks,[data-skin=icons] .timing{display:flex;gap:8px;align-items:center}.looks span,.timing span{font:26px/1 var(--fh);margin-right:4px}.looks button,.timing button{flex:1 1 0;font-size:18px}
+.timing{display:none}.timing output{min-width:70px;text-align:center;font-weight:700;white-space:nowrap}
 .stk{display:none;width:40px;height:40px;image-rendering:pixelated;flex:none}
 [data-skin=icons] .stk{display:block}
 [data-skin=icons] .grid button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:104px}
@@ -197,4 +198,4 @@ input::placeholder{color:inherit;opacity:.75}
 [data-skin=icons] .lyricbox{min-height:106px}[data-skin=icons] #lyric span.off{display:none}
 @media(max-width:899px){[data-skin=icons] #lyric.long{font-size:calc(26px*var(--fs))!important}}
 @media(max-width:899px){[data-skin=icons] #sec{display:none}}
-@media(min-width:900px){[data-skin=icons] .lyricbox{min-height:calc(clamp(44px,5vw,80px)*2.6 + 76px)}}
+@media(min-width:900px){[data-skin=icons] .modes{grid-template-columns:repeat(7,auto)}[data-skin=icons] .lyricbox{min-height:calc(clamp(44px,5vw,80px)*2.6 + 76px)}}

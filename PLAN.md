@@ -47,3 +47,10 @@
 - [ ] Watch the icon look against the playing song and on the real iPhone 12: are the icons on their words, is it smooth (needs the owner's eyes and ears)
 - [x] Which look Julia sees first: icons (owner said to pick one, 28 Dec); classic is under How it works > Look
 - [ ] Other family choices in plans/v3-icon-skin/OPEN-QUESTIONS.md, all with working defaults
+
+## Finishing (added 28 Dec, after the owner said: complete the plan, add anything missing)
+
+- [x] Icon look tidy-up: victory pile capped at 12 and dimmer, pops kept clear of the band row, laptop-width layout and reduced motion looked at
+- [x] Icon timing nudge under How it works (Earlier / Later in 20 ms steps, saved on the device; not yet judged by ear)
+- [ ] Voice push: more takes for every line whose voice match was under 0.78 or whose words were not exact, and for Lisa's four lines; keep the best
+- [ ] Rebuild the audio with the better takes and publish
