@@ -16,7 +16,12 @@
 <link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png">
 <link rel="apple-touch-icon" href="img/icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=8">
+<script>
+// Phones keep an old copy of this page for a while. Ask the server which version is current and jump to it.
+const V = 9;
+fetch('version.json', { cache: 'no-store' }).then((r) => r.json()).then((j) => { if (j.v > V) { const u = new URL(location.href); u.searchParams.set('v', j.v); location.replace(u); } }).catch(() => {});
+</script>
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 <main>
@@ -70,6 +75,6 @@
   </section>
 </main>
 <div id="toast" role="status"></div>
-<script type="module" src="js/app.js?v=8"></script>
+<script type="module" src="js/app.js?v=9"></script>
 </body>
 </html>
