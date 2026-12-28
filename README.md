@@ -14,6 +14,7 @@ A dad-rap music toy for one very specific audience. It plays a song built from f
 - **Beat lab.** A 16-step sequencer for adding clips to the beat, with Play my beat, a voices-against-band slider and a link that carries your beat to someone else.
 - **On a phone.** Plays with the ringer switch off, keeps the screen awake while the song runs, and offers Tap to bring Dad back after a call. Drag the ruler to jump to a section.
 - **How it works.** Before-and-after buttons for each audio trick, and the switch between the two looks.
+- **The desk.** Everything below the stage is a school supply on a blue cutting mat: Play is a rubber stamp, the progress bar a ruler, the styles cassettes, the task list a yellow pad that Dad marks in red pen, the pads erasers in a pencil tray, the beat lab a multiple-choice answer sheet. Ticking a task plays a chime that climbs with each one; the last task needs a hold, with a drum roll.
 - **Two looks.** Classic, and the icon look: 86 small pixel icons drawn as text grids. A shelf above the lyric stamps each picture on the word it belongs to, the band along the top is school supplies hitting on the beat, the pads and beat-lab tracks carry stickers, Dad's mood has a face, and in the victory remix the icons pile up. The icon look is what a first visit shows; switch under How it works > Look, or open with `?skin=classic`.
 
 ## How the audio was made

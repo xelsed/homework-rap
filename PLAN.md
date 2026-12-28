@@ -73,6 +73,7 @@ Research done: a design-lead critique of every screen with one concept, what mak
 
 - [x] Materials and shared controls: blue cutting mat, the yellow pad as a real sheet, Play as a rubber stamp, ruler, eraser, cassettes for the styles, paper index tabs; red only where Dad has been
 - [x] Homework tab: desk clock, Dad's taped photo with red-pen mood, ruled add line, first run, A+ victory stamp (phone and laptop)
-- [ ] Pads, Beat lab (answer sheet with pencil bubbles and a highlighter playhead), How it works (index cards and tape strips)
-- [ ] Feel: staged tick with a climbing chime, Dad nods and blinks, hold-to-finish on the last task with a drum roll, press and release on every control, nags that do not repeat, short hints that go away, hidden beats
-- [ ] Before and after shown to the owner; published
+- [x] Pads, Beat lab (answer sheet with pencil bubbles and a highlighter playhead), How it works (index cards and tape strips)
+- [x] Feel: staged tick with a climbing chime, Dad nods and blinks, hold-to-finish on the last task with a drum roll, press and release on every control, nags that do not repeat, short hints that go away, hidden beats
+- [x] Before and after shown to the owner; published as version 21
+- [ ] Owner's verdict, and the iPhone: in Safari's shorter window some bottom controls sit behind the tabs; VoiceOver may need a hold on the last task; none of the new sounds (chime, drum roll) has been heard

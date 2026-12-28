@@ -18,11 +18,11 @@
 <link rel="manifest" href="manifest.webmanifest">
 <script>
 // Phones keep an old copy of this page for a while. Ask the server which version is current and jump to it.
-const V = 20;
+const V = 21;
 fetch('version.json', { cache: 'no-store' }).then((r) => r.json()).then((j) => { const u = new URL(location.href); if (j.v > V && u.searchParams.get('v') !== String(j.v)) { u.searchParams.set('v', j.v); location.replace(u); } }).catch(() => {});
 </script>
-<link rel="stylesheet" href="style.css?v=20">
-<link rel="stylesheet" href="feel.css?v=20">
+<link rel="stylesheet" href="style.css?v=21">
+<link rel="stylesheet" href="feel.css?v=21">
 </head>
 <body>
 <main>
@@ -59,37 +59,37 @@ fetch('version.json', { cache: 'no-store' }).then((r) => r.json()).then((j) => {
         <div class="blank"></div>
         <svg class="aplus" viewBox="0 0 200 150" aria-hidden="true"><path d="M150 20C108 2 40 8 18 54C2 98 42 143 106 138C172 133 197 92 183 53C171 20 128 6 88 17M58 113L91 38L119 115M68 89L115 84M148 56L146 93M128 76L167 72"/></svg>
       </div>
-      <div class="foot"><button id="nagnow">Go on, nag me</button><p class="hint streak" hidden></p><p class="hint" id="goal" hidden>Check them all off and Dad plays the victory remix.</p></div>
+      <div class="foot"><button id="nagnow">Go on, nag me</button><p class="hint streak" hidden></p><p class="hint" id="goal" hidden>Tick them all: Dad plays the victory remix.</p></div>
     </div>
 
     <div class="panel" id="pads" hidden>
       <div class="playrow"><select id="stylepick" aria-label="Music style"><option value="dad">Dad rap</option><option value="trap">Trap</option><option value="hyper">Hyperpop</option></select><div class="modes" id="modes" role="group" aria-label="How pads play"></div></div>
       <div class="grid" id="grid"></div>
-      <div class="fx" id="fx" role="group" aria-label="Effects, hold to use"><span>Hold</span><button data-fx="stutter">Stutter</button><button data-fx="crush">Crush</button><button data-fx="robot">Robot</button><button data-fx="echo">Echo</button></div>
-      <div id="xy" aria-label="Filter pad. Drag left to muffle the sound, right to make it tinny."><em>muffled</em><span>Drag the filter</span><em>tinny</em><i></i></div>
+      <div class="fx" id="fx" role="group" aria-labelledby="fxname"><button data-fx="stutter"><span class="clip"><b>Stutter</b></span></button><button data-fx="crush"><span class="clip"><b>Crush</b></span></button><button data-fx="robot"><span class="clip"><b>Robot</b></span></button><button data-fx="echo"><span class="clip"><b>Echo</b></span></button><p id="fxname">Hold these down</p></div>
+      <div id="xy" class="paper" aria-label="Filter pad. Drag left to muffle the sound, right to make it tinny."><b>Smudge the sound</b><em>muffled</em><em>tinny</em><i></i></div>
     </div>
 
     <div class="panel" id="lab" hidden>
-      <div class="labbar"><button id="playbeat">Play my beat</button><button id="rapper" aria-pressed="true">Dad’s rap: on</button><button id="shuffle">Surprise me</button><button id="clear">Clear</button><button id="sharebeat">Send this beat</button></div>
-      <div id="seq"></div>
+      <div class="playbar"><button id="playbeat" class="rubber stamp">Play my beat</button><button id="rapper" aria-pressed="true"><span>Dad’s rap: on</span><i></i></button></div>
+      <div class="labbar"><button id="shuffle">Dad picks</button><button id="clear" class="rubber">Rub it out</button><button id="sharebeat">Send this beat</button></div>
+      <div id="seq" class="paper"><div class="sheethead"><p id="labhint">Fill a bubble and Dad shouts right there.</p><b>pitch</b></div><div id="tracks"></div></div>
       <label class="mix">Voices <input id="mix" type="range" min="-100" max="100" step="5" value="0" aria-label="Mix: voices on the left, band on the right"> Band</label>
-      <p class="hint">Tap squares to add voices to the beat. “Play my beat” leaves Dad’s rap out, so you hear only yours.</p>
     </div>
 
     <div class="panel" id="how" hidden>
       <div class="intro"><p>Dad recorded voice clips on a phone. Everything else was made from them on a laptop, with no cloud AI service.</p><button id="tosettings">Go to settings</button></div>
       <div id="demos"></div>
-      <section id="settings" aria-labelledby="settitle">
+      <p class="hint credits"><b>AI vocals:</b> the rap verses, hook and nagging are computer-generated copies of real voices, used with permission. Dad's sung parts and the pads are real recordings. The photos were shrunk to 48 by 48 pixels before upload. Air horn aside, the scratch, clap and crowd are public-domain sounds from BigSoundBank and VCSL.</p>
+      <section id="settings" class="paper" aria-labelledby="settitle">
         <h2 id="settitle" tabindex="-1">Settings</h2>
-        <div class="looks" role="group" aria-label="Look"><span>Look</span><button data-k="classic" aria-pressed="true">Classic</button><button data-k="icons" aria-pressed="false">Icons</button></div>
-        <div class="timing" role="group" aria-label="Icon timing"><span>Icon timing</span><button data-d="-20">Earlier</button><output id="nudge">0 ms</output><button data-d="20">Later</button></div>
+        <div class="looks" role="group" aria-label="Stickers"><span>Stickers</span><button data-k="classic" aria-pressed="true">Off</button><button data-k="icons" aria-pressed="false">On</button></div>
+        <div class="timing" role="group" aria-label="When the pictures appear"><span>Pictures</span><button data-d="-20">Sooner</button><output id="nudge">0 ms</output><button data-d="20">Later</button></div>
         <button id="share">Send this song</button>
       </section>
-      <p class="hint"><b>AI vocals:</b> the rap verses, hook and nagging are computer-generated copies of real voices, used with permission. Dad's sung parts and the pads are real recordings. The photos were shrunk to 48 by 48 pixels before upload. Air horn aside, the scratch, clap and crowd are public-domain sounds from BigSoundBank and VCSL.</p>
     </div>
   </section>
 </main>
 <div id="toast" role="status"></div>
-<script type="module" src="js/app.js?v=20"></script>
+<script type="module" src="js/app.js?v=21"></script>
 </body>
 </html>

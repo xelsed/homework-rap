@@ -1,13 +1,14 @@
 // Puts the app together: loading, transport, styles, tabs and the look. The rest lives in the modules below.
-import { Engine, STYLES } from './engine.js?v=20';
-import { SONG } from './song.js?v=20';
-import { createStage, sticker } from './stage.js?v=20';
-import { $, $$, store, toast, query, fetchBytes } from './util.js?v=20';
-import { sync } from './clock.js?v=20';
-import { initLyrics, plainLyric, sectionText, TITLE } from './lyrics.js?v=20';
-import { initHomework, syncVictory, cancelVictoryStart, allDone } from './homework.js?v=20';
-import { initPhone, revive } from './phone.js?v=20';
-import { initPanels, buildDemos, drawDemos } from './panels.js?v=20';
+import { Engine, STYLES } from './engine.js?v=21';
+import { SONG } from './song.js?v=21';
+import { createStage, sticker } from './stage.js?v=21';
+import { $, $$, store, toast, query, fetchBytes } from './util.js?v=21';
+import { sync } from './clock.js?v=21';
+import { initLyrics, plainLyric, sectionText, TITLE } from './lyrics.js?v=21';
+import { initHomework, syncVictory, cancelVictoryStart, allDone } from './homework.js?v=21';
+import { initPhone, revive } from './phone.js?v=21';
+import { initPanels, buildDemos, drawDemos } from './panels.js?v=21';
+import { initFeel } from './feel.js?v=21';
 
 const DEFAULT_SKIN = 'icons'; // what a first visit shows: 'classic' or 'icons'
 const root = document.documentElement;
@@ -151,7 +152,7 @@ $('#tosettings').onclick = () => { $('#settings').scrollIntoView({ behavior: cal
 addEventListener('click', (e) => { if (e.detail) e.target.closest?.('button')?.blur(); });
 
 // ---------- start up ----------
-initLyrics(app); initHomework(app); initPanels(app); initPhone(app);
+initLyrics(app); initHomework(app); initPanels(app); initPhone(app); initFeel();
 app.style = store.get('style', 'dad', (s) => ['dad', 'trap', 'hyper'].includes(s));
 E.setStyle(app.style);
 $$('.timing button').forEach((b) => { b.onclick = () => { setNudge(nudge + +b.dataset.d); store.set('nudge', nudge); }; });

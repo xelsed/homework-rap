@@ -1,6 +1,6 @@
 // The lyric box. Karaoke: each word lights up on the 16th note it is sung on (timings come from the audio build).
-import { $ } from './util.js?v=20';
-import { nudged } from './clock.js?v=20';
+import { $ } from './util.js?v=21';
+import { nudged } from './clock.js?v=21';
 
 let app, line = null, held = 0; // the line being sung; until when an interruption owns the box
 

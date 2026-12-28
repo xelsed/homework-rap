@@ -2,7 +2,7 @@
 // Every vocal line is rendered offline on a BASE_BPM grid, so a style can play it at
 // bpm / BASE_BPM: trap gets deep and slow, hyperpop gets chipmunked. Each style's bpm is the
 // exact ratio of its key shift, so the sped-up voices and the band stay in the same key.
-import { fetchBytes } from './util.js?v=20';
+import { fetchBytes } from './util.js?v=21';
 
 export const BASE_BPM = 92;
 const BAR = 240 / BASE_BPM; // seconds of source audio per bar
@@ -363,6 +363,25 @@ export class Engine {
   // The long "Smeethaaaa", tuned to 2 x rootHz and seamlessly looped, so it plays like a keyboard.
   choir(t, n, d) { this.play('inst_smeetha', { t, rate: 2 ** ((this.S.key + n) / 12), gain: 0.45, bus: this.synth, max: d }); }
   lead(m, t) { this.play('inst_smeetha', { t, rate: 2 ** ((this.S.key + m + 12) / 12), gain: 0.7, bus: this.synth, max: this.stepDur * 1.8 }); }
+
+  // ---- rewards: heard when a task is ticked, playing or not. They need init() but no loaded files (the roll does). ----
+  // A small bell, n steps up the minor scale the current style is in. Not in `voices`, so the victory's stop() lets it ring.
+  chime(n = 0) {
+    const c = this.ctx; if (!c) return; this.wake();
+    const k = Math.max(0, Math.min(14, n)), f = this.hz([0, 2, 3, 5, 7, 8, 10][k % 7] + 12 * Math.floor(k / 7) + 24), t = c.currentTime + 0.07; // with the pen stroke
+    for (const [m, peak, dur] of [[1, 0.2, 0.7], [2, 0.09, 0.4], [3.01, 0.04, 0.2]]) {
+      const o = c.createOscillator(), g = c.createGain(); o.frequency.value = f * m; o.connect(g); g.connect(this.pads);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + 0.005); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      o.start(t); o.stop(t + dur); o.onended = () => g.disconnect();
+    }
+  }
+  // Snare roll, quiet to loud and ever faster. Returns a function that cuts it off.
+  roll(dur = 1.2) {
+    const c = this.ctx, id = ['drum_snare', 'kit_snare'].find((k) => this.buffers[k]); if (!c || !id) return () => {};
+    this.wake(); const hits = [], t0 = c.currentTime + 0.02;
+    for (let t = 0, gap = 0.12; t < dur; t += gap, gap = Math.max(0.036, gap * 0.9)) hits.push(this.play(id, { t: t0 + t, gain: 0.12 + 0.6 * (t / dur) ** 1.6, bus: this.drums, max: 0.16 }));
+    return () => { const now = c.currentTime; for (const s of hits) { if (!s) continue; s.amp.gain.cancelScheduledValues(now); s.amp.gain.setTargetAtTime(0, now, 0.012); try { s.stop(now + 0.05); } catch {} } };
+  }
 
   airhorn(t = 0, gain = 0.7) { return this.play('fx_airhorn', { t, gain, rate: 2 ** (this.S.key / 12) }); }
   // Dancehall air horn, synthesised once into a buffer so every pad mode works on it too.

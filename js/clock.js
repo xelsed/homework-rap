@@ -1,5 +1,5 @@
 // The clock for everything seen in time with the music: the lyric (lyrics.js) and the icons (stage.js).
-import { hitsAt } from './engine.js?v=20';
+import { hitsAt } from './engine.js?v=21';
 
 // ms: the owner's icon timing nudge, positive is later. lag: how long after its time a sound really leaves the speaker.
 export const sync = { ms: 0, lag: 0 };

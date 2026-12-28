@@ -1,6 +1,6 @@
 // Getting along with the phone: waking the sound, keeping the screen on, coming back after a call, lock-screen buttons, sharing.
 // Every one of these is optional. Where the browser lacks it, nothing happens.
-import { $, toast } from './util.js?v=20';
+import { $, toast } from './util.js?v=21';
 
 let app, E;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

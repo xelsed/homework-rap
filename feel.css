@@ -1,1 +1,53 @@
-/* Motion and tap feedback. Loaded after style.css. */
+/* Motion and tap feedback. Loaded after style.css; the parts that need timing live in js/feel.js.
+   Only transform, opacity and translate/rotate/scale move. Springs are keyframes that overshoot, never an overshooting bezier. */
+
+/* Every button drops into its shadow at once; js/feel.js springs it back. --sink says how far it dropped, `none` opts out. */
+button,.plastic{--sink:3px 4px;transition:translate .12s ease-out}
+.rubber,#start,#revive{--sink:0px 6px}
+nav button,#tasks button,#addform button,.cells button{--sink:none}
+.grid button{--sink:0px 0px}
+#mute{transition:transform .18s ease-out}
+
+/* The tick, half a second: the box fills, Dad's red tick goes in, his pen strikes the words out (js), the row settles. */
+#tasks button.t{isolation:isolate}
+#tasks .done button.t::after{content:none}
+.t .txt{position:relative;min-width:0;display:block}
+.t .fill{position:absolute;left:13.5px;top:50%;width:22px;height:22px;margin-top:-11px;border-radius:3px;background:var(--pen);opacity:0}
+.tickmark{position:absolute;left:9px;top:50%;width:42px;height:38px;margin-top:-26px;overflow:visible;pointer-events:none;fill:none;stroke:var(--pen);stroke-width:6.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 2;opacity:0}
+.done .tickmark{opacity:1}
+.ticking .fill{animation:boxfill .34s ease-out both}
+.ticking .tickmark path{animation:draw .2s .07s ease-out both}
+.ticking .txt{animation:settle .22s .42s both}
+#tasks .ticking button.t{text-decoration-color:transparent}
+@keyframes boxfill{0%{transform:scale(0);opacity:.9}35%{transform:scale(1);opacity:.55}100%{transform:scale(1);opacity:0}}
+@keyframes draw{0%{stroke-dashoffset:1;opacity:0}5%{opacity:1}100%{stroke-dashoffset:0;opacity:1}}
+@keyframes settle{0%{transform:none;animation-timing-function:ease-out}45%{transform:translateY(3px) scale(1.01,.95);animation-timing-function:ease-in-out}78%{transform:translateY(-1px)}100%{transform:none}}
+.strike{position:absolute;height:9px;margin-top:-4.5px;overflow:hidden;pointer-events:none}
+.strike i{position:absolute;inset:0;background:var(--pen);-webkit-mask:var(--scrawl) 0 0/120px 9px repeat-x;mask:var(--scrawl) 0 0/120px 9px repeat-x;
+ --scrawl:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 9' preserveAspectRatio='none'%3E%3Cpath d='M-4 4.5Q8 2 20 4.5T48 5T80 4T124 4.5' fill='none' stroke='%23000' stroke-width='3'/%3E%3C/svg%3E")}
+
+/* The last one: hold it, and Dad's red runs across the row while he drums */
+.t .holdbar{position:absolute;z-index:-1;inset:0 0 0 3px;transform:scaleX(0);transform-origin:0 50%;background:color-mix(in srgb,var(--pen) 38%,transparent)}
+#tasks .holding::before{background:var(--pick)}
+#tasks button.t{-webkit-user-select:none;user-select:none}
+
+/* A+ comes down like a stamp, once the tick is in */
+[data-victory="1"] .aplus{animation:slap .3s .5s both}
+@keyframes slap{0%{transform:translateY(-34px) rotate(-12deg) scale(1.6);opacity:0;animation-timing-function:ease-in}55%{transform:scale(.93);opacity:1;animation-timing-function:ease-out}78%{transform:rotate(2deg) scale(1.04);animation-timing-function:ease-in-out}100%{transform:none;opacity:1}}
+.bit{position:absolute;z-index:3;width:11px;height:11px;margin:-5px;pointer-events:none;background:var(--pen)}
+.bit.c1{background:var(--ink);width:8px;height:14px}.bit.c2{background:var(--clock)}.bit.c3{background:var(--mat);width:14px;height:7px}
+
+/* Dad's photo: js nods it on the beat, the lids blink by themselves at uneven moments */
+.dadpic{display:none;position:relative;rotate:-2deg;transform-origin:50% 90%}
+[data-skin=icons] .dadpic{display:block;grid-row:span 2;align-self:center}
+.dadpic:has(.stk[hidden]){display:none!important}
+[data-skin=icons] .dadpic:has(.stk[hidden])~*{grid-column:1/-1}
+[data-skin=icons] .meter .dadpic .stk{rotate:none}
+.dadpic .lids{position:absolute;inset:0;opacity:0;animation:blink 17s 2s infinite}
+@keyframes blink{0%,14%{opacity:0}14.1%,14.9%{opacity:1}15%,37%{opacity:0}37.1%,37.9%{opacity:1}38%,39.4%{opacity:0}39.5%,40.2%{opacity:1}40.3%,71%{opacity:0}71.1%,72%{opacity:1}72.1%,88%{opacity:0}88.1%,88.9%{opacity:1}89%,100%{opacity:0}}
+
+/* Clock digits sit in cells of their own, so one that changes can roll */
+#count{display:flex;justify-content:center}
+#count span{display:block;position:relative;overflow:hidden}
+#count b,#count i{display:block;font:inherit}#count i{position:absolute;inset:0}
+@media(min-width:1240px){[data-skin=icons] .dadpic{grid-row:auto;justify-self:center}}
