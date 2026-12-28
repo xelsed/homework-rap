@@ -2,31 +2,33 @@
 // Every vocal line is rendered offline on a BASE_BPM grid, so a style can play it at
 // bpm / BASE_BPM: trap gets deep and slow, hyperpop gets chipmunked. Each style's bpm is the
 // exact ratio of its key shift, so the sped-up voices and the band stay in the same key.
+import { fetchBytes } from './util.js?v=18';
+
 export const BASE_BPM = 92;
 const BAR = 240 / BASE_BPM; // seconds of source audio per bar
 const inKey = (key) => ({ key, bpm: BASE_BPM * 2 ** (key / 12) });
 
 export const STYLES = {
   dad: {
-    name: 'Dad rap', ...inKey(0), swing: 0.16,
+    ...inKey(0), swing: 0.16,
     kick:  'x.....x...x.....', snare: '....x.......x..x', hat: 'x.x.x.x.x.x.x.xx', mouth: '..x...x...x...x.',
     bass:  [0, null, null, 0, null, null, 3, null, 5, null, null, 5, null, 3, null, null],
     chords: [[0, 3, 7], [0, 3, 7], [5, 8, 12], [3, 7, 10]],
   },
   trap: {
-    name: 'Trap', vox: 2.1, ...inKey(-3), tuned: true, swing: 0,
+    vox: 2.1, ...inKey(-3), tuned: true, swing: 0,
     kick:  'x......x..x.....', snare: '........x.......', hat: 'xxxxxxrxxxxxrxRx', mouth: '....x.......x...',
     bass:  [0, null, null, null, null, null, null, 0, null, null, -4, null, null, null, null, null],
     chords: [[0, 3, 7], [-4, 0, 3], [-2, 2, 5], [0, 3, 7]],
   },
   hyper: {
-    name: 'Hyperpop', vox: 1.25, ...inKey(4), tuned: true, swing: 0,
+    vox: 1.25, ...inKey(4), tuned: true, swing: 0,
     kick:  'x...x...x...x.x.', snare: '....x.......x...', hat: '..x...x...x...x.', mouth: 'x.xx.xx.x.xx.xxx', clap: '....x.......x...',
     bass:  [0, null, 0, 0, null, 0, null, 0, 0, null, 0, 0, null, 0, 12, 0],
     chords: [[0, 3, 7, 12], [-4, 0, 3, 8], [3, 7, 10, 15], [-2, 2, 5, 10]],
   },
   win: {
-    name: 'Victory', vox: 1.15, ...inKey(2), tuned: true, swing: 0,
+    vox: 1.15, ...inKey(2), tuned: true, swing: 0,
     kick:  'x...x...x...x...', snare: '....x.......x...', hat: 'x.x.x.x.x.x.x.xx', mouth: '..x..x....x..x..', clap: '....x.......x...',
     bass:  [null, null, 0, null, null, null, 0, 12, null, null, 0, null, null, 0, 12, null], roots: [0, -4, 3, -2],
     chords: [[0, 3, 7, 12], [-4, 0, 3, 8], [3, 7, 10, 15], [-2, 2, 5, 10]],
@@ -50,7 +52,7 @@ export class Engine {
   constructor() {
     this.buffers = {}; this.meta = {}; this.rootHz = 110; this.latched = null; this.fresh = false; this.style = 'dad'; this.nextStyle = null;
     this.playing = false; this.bar = 0; this.step = 0; this.song = [];
-    this.rapper = true; this.seq = []; this.nag = 0;
+    this.rapper = true; this.seq = []; this.nag = 0; this.mix = 0; this.ducked = false;
     this.voices = new Set(); this.events = []; this.listeners = {};
   }
   on(n, f) { (this.listeners[n] ||= []).push(f); }
@@ -63,32 +65,32 @@ export class Engine {
     const c = this.ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
     const g = (v = 1) => { const n = c.createGain(); n.gain.value = v; return n; };
     // Levels set from measurement (tools note in README): voices sit about 4 dB above the band.
-    this.voxLevel = 2.6; this.drums = g(0.5); this.bassBus = g(0.36); this.synth = g(0.3); this.vox = g(this.voxLevel); this.pads = g(1.7);
-    const mix = g(0.8);
+    this.drums = g(); this.bassBus = g(); this.synth = g(); this.vox = g(); this.pads = g(1.7); this.setMix(this.mix, true);
+    const sum = g(0.8);
 
     // Robot: ring modulator across all voices.
     this.ringDry = g(1); this.ringWet = g(0);
     const ring = g(0); this.ringOsc = c.createOscillator(); this.ringOsc.frequency.value = 55; this.ringOsc.connect(ring.gain); this.ringOsc.start();
     for (const b of [this.vox, this.pads]) { b.connect(this.ringDry); b.connect(ring); }
-    ring.connect(this.ringWet); this.ringDry.connect(mix); this.ringWet.connect(mix);
+    ring.connect(this.ringWet); this.ringDry.connect(sum); this.ringWet.connect(sum);
 
     // Echo throw.
     this.echoSend = g(0); this.echo = c.createDelay(2); const fb = g(0.45), ef = c.createBiquadFilter();
     ef.type = 'highpass'; ef.frequency.value = 500;
     this.ringDry.connect(this.echoSend); this.ringWet.connect(this.echoSend);
-    this.echoSend.connect(this.echo); this.echo.connect(ef); ef.connect(fb); fb.connect(this.echo); ef.connect(mix);
+    this.echoSend.connect(this.echo); this.echo.connect(ef); ef.connect(fb); fb.connect(this.echo); ef.connect(sum);
 
-    for (const b of [this.drums, this.bassBus, this.synth]) b.connect(mix);
+    for (const b of [this.drums, this.bassBus, this.synth]) b.connect(sum);
 
     // Phone speakers drop everything under 200 Hz: add the bass line's upper harmonics, which the ear reads as bass.
     const drive = c.createWaveShaper(), hp = c.createBiquadFilter(), lp = c.createBiquadFilter(), harm = g(0.34);
     drive.curve = Float32Array.from({ length: 2048 }, (_, i) => Math.tanh(3.5 * (i / 1023.5 - 1) + 0.5) - Math.tanh(0.5)); drive.oversample = '2x';
     hp.type = 'highpass'; hp.frequency.value = 170; lp.type = 'lowpass'; lp.frequency.value = 1800;
-    this.bassBus.connect(drive); drive.connect(hp); hp.connect(lp); lp.connect(harm); harm.connect(mix);
+    this.bassBus.connect(drive); drive.connect(hp); hp.connect(lp); lp.connect(harm); harm.connect(sum);
 
     // Finger-controlled filter, then bit crusher.
     this.filter = c.createBiquadFilter(); this.filter.type = 'lowpass'; this.filter.frequency.value = 20000;
-    mix.connect(this.filter);
+    sum.connect(this.filter);
     this.crushDry = g(1); this.crushWet = g(0); const ws = c.createWaveShaper();
     ws.curve = Float32Array.from({ length: 4096 }, (_, i) => Math.round((i / 2047.5 - 1) * 5) / 5);
     this.filter.connect(this.crushDry); this.filter.connect(ws); ws.connect(this.crushWet);
@@ -112,7 +114,7 @@ export class Engine {
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     this.syncTempo();
     // Phone calls and Siri interrupt the context; pick the song up again afterwards.
-    c.onstatechange = () => { if (this.playing) this.wake(); };
+    c.onstatechange = () => { if (this.playing) this.wake(); this.emit('ctx', c.state); };
   }
   wake() { const c = this.ctx; if (c && c.state !== 'running' && c.state !== 'closed') c.resume().catch(() => {}); }
 
@@ -122,9 +124,7 @@ export class Engine {
     this.meta = manifest.files; let done = 0;
     const all = Object.keys(manifest.files), first = all.filter((id) => !manifest.files[id].lazy), later = all.filter((id) => manifest.files[id].lazy);
     const get = async (id) => {
-      const f = manifest.files[id], r = await fetch(f.src);
-      if (!r.ok) throw new Error(`${f.src}: ${r.status}`);
-      const data = await r.arrayBuffer();
+      const f = manifest.files[id], data = await fetchBytes(f.src);
       let b = await new Promise((ok, no) => this.ctx.decodeAudioData(data, ok, no));
       // Some browsers keep the AAC encoder's 1024-sample lead-in at the front of the sound. The build pads every
       // .m4a to whole frames, so a decoded file longer than the manifest says still has it: cut it to stay on the beat.
@@ -136,14 +136,24 @@ export class Engine {
       }
       this.buffers[id] = b;
     };
-    const fetchAll = (ids, tick) => Promise.all(ids.map(async (id) => {
-      if (!this.buffers[id]) await get(id).catch(() => get(id)).catch((e) => console.warn(id, e));
-      tick?.();
-    }));
+    // Eight at a time, so the 15-second limit times a download and not its place in the queue.
+    const fetchAll = async (ids, tick) => {
+      const queue = ids.filter((id) => !this.buffers[id]); let failed = 0; // failures in a row
+      ids.forEach((id) => { if (this.buffers[id]) tick?.(); });
+      const worker = async () => {
+        while (queue.length && failed < 8) {
+          const id = queue.shift();
+          try { await get(id).catch(() => get(id)); failed = 0; } catch (e) { failed++; console.warn(id, e); }
+          tick?.();
+        }
+      };
+      await Promise.all(Array.from({ length: 8 }, worker));
+      if (failed >= 8) throw new Error('The connection is gone'); // what did arrive is kept for the next try
+    };
     await this.renderHorn().catch((e) => console.warn(e));
     await fetchAll(first, () => progress?.(++done / first.length));
     if (first.length && !first.some((id) => this.buffers[id])) throw new Error('No audio could be loaded');
-    this.extras = fetchAll(later);
+    fetchAll(later).catch((e) => console.warn(e));
   }
 
   get S() { return STYLES[this.style]; }
@@ -305,6 +315,13 @@ export class Engine {
   }
 
   ramp(p, v, s = 0.02) { p.cancelScheduledValues(this.ctx.currentTime); p.setTargetAtTime(v, this.ctx.currentTime, s); }
+  // Voices against the band: -1 is 6 dB more voice and 6 dB less band, 1 the reverse, 0 the measured balance.
+  setMix(m, now) {
+    this.mix = m; const up = 2 ** m; this.voxLevel = 2.6 / up; if (!this.ctx) return;
+    const set = (bus, v) => { if (now) bus.gain.value = v; else this.ramp(bus.gain, v); };
+    set(this.drums, 0.5 * up); set(this.bassBus, 0.36 * up); set(this.synth, 0.3 * up); set(this.vox, this.voxLevel * (this.ducked ? 0.25 : 1));
+  }
+  duck(on) { this.ducked = on; if (this.ctx) this.ramp(this.vox.gain, this.voxLevel * (on ? 0.25 : 1), on ? 0.05 : 0.1); } // the song's voices step back for an interruption
   fx(name, on) {
     if (name === 'stutter') { this.ramp(this.stRec.gain, on ? 0 : 1, 0.002); this.ramp(this.stFb.gain, on ? 1 : 0, 0.002); this.ramp(this.stWet.gain, on ? 1 : 0, 0.002); this.ramp(this.stDry.gain, on ? 0 : 1, 0.002); }
     if (name === 'crush') { this.ramp(this.crushDry.gain, on ? 0 : 1); this.ramp(this.crushWet.gain, on ? 0.7 : 0); }

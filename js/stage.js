@@ -4,8 +4,10 @@
 // Preview without sound: ?stagedemo=1 cycles every scene; ?stagedemo=Hook (or idle, Victory, ...) holds one; ?stagedemo=postcards holds the postcard set; &nag=0-4.
 // ?skin=icons adds the band rail and the lyric icons (icons/, built by tools/build_iconset.py). There a held scene plays the real bars of that section
 // (?skin=icons&stagedemo=Hook, Family, Dad sings, Victory...); &line=12 holds one rap line, or that bar of another section; &say=n1 shows a nag slip; &pad=clip_do a pad hit.
-import { hitsAt } from './engine.js?v=17';
-import { SONG, VICTORY } from './song.js?v=17';
+import { hitsAt } from './engine.js?v=18';
+import { SONG, VICTORY } from './song.js?v=18';
+import { query } from './util.js?v=18';
+import { nudged, sync } from './clock.js?v=18';
 const N = 96, TAU = Math.PI * 2;
 const RAMP = {
   dad: [[29, 42, 91], [210, 35, 31], [247, 196, 72], [255, 246, 207]],
@@ -22,31 +24,12 @@ const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
 const mod = (v, n) => ((v % n) + n) % n;
 const hash = (n) => mod(Math.sin(n * 127.1) * 43758.5453, 1);
 
-export function query(name) { // own URL first, then the preview frame's URL
-  const own = new URLSearchParams(location.search).get(name);
-  if (own) return own;
-  try { return new URLSearchParams(window.parent.location.search).get(name); } catch { return null; }
-}
-
 // An icon on its own little paper tile, in one style's inks: lightest for paper, darkest for the rim. Used on pads, beat-lab tracks and the mood line.
 export function sticker(canvas, art, style) {
   canvas.hidden = !art; if (!art) return;
   const c = canvas.getContext('2d'), ramp = RAMP[style] || RAMP.dad, dot = (x, y, w, h, i) => { c.fillStyle = `rgb(${ramp[i]})`; c.fillRect(x, y, w, h); };
   canvas.width = canvas.height = 20; dot(1, 0, 18, 20, 0); dot(0, 1, 20, 18, 0); dot(1, 1, 18, 18, 3);
   for (let i = 0; i < 256; i++) if (art[i] !== '.') dot(2 + i % 16, 2 + (i >> 4), 1, 1, 'KRYC'.indexOf(art[i]));
-}
-
-// Icon timing nudge: wraps a step listener so it runs sync.ms after the sound (or before it, by being handed the step that comes next).
-export const sync = { ms: 0 };
-export function nudged(E, fn) {
-  let was = 0; E.on('state', () => { was = 0; });
-  return (ev) => {
-    const { ms } = sync; if (!ms) { was = 0; fn(ev); return; }
-    const d = E.stepDur, { song, playing } = E, k = Math.max(0, Math.ceil(-ms / 1000 / d)), n = ev.bar * 16 + ev.step + k, step = n % 16, bar = (n >> 4) % (song.length || 1);
-    const info = k ? song[bar] || ev.info : ev.info, wait = ms / 1000 + k * d + E.swing(step) - E.swing(ev.step), hits = k && ev.hits ? hitsAt(ev.style, info, step, (info.ch ?? bar) % 4) : ev.hits;
-    if (k > was) fn(ev); // first step after a start: nothing ran ahead of it
-    was = k; setTimeout(() => { if (E.song === song && E.playing === playing) fn({ ...ev, step, bar, info, hits, t: ev.t && ev.t + wait }); }, Math.max(0, wait * 1000));
-  };
 }
 
 export function createStage(canvas, E) {
@@ -484,7 +467,7 @@ export function createStage(canvas, E) {
   function hear({ step, bar: b, t: due, info, style: st, hits }) { // runs inside the audio scheduler: store numbers, nothing else
     const now = performance.now() / 1000; if (step <= ancStep || now - heardAt > 1.5) cBars++;
     heardAt = now; cBar = b; cue = info;
-    ancStep = step; ancAt = due && E.ctx ? now - (E.ctx.currentTime - due) - E.swing(step) + (E.ctx.outputLatency || 0) : now;
+    ancStep = step; ancAt = due && E.ctx ? now - (E.ctx.currentTime - due) - E.swing(step) : now;
     if (!hits) return;
     kitStyle = st; drumsOn = info?.drums !== 0; leadOn = !!info?.lead;
     if (hits.kick) hitAt.kick = now; if (hits.snare) hitAt.snare = now; if (hits.hat) hitAt.hat = now; if (hits.clap) hitAt.clap = now; if (hits.bass !== null) hitAt.bass = now;
@@ -553,7 +536,7 @@ export function createStage(canvas, E) {
   E.on('state', () => { slip.cues = null; rest = []; });
   E.on('pad', ({ id, t: due, steps }) => {
     const c = icons && sheet && cell(atlas.pads?.[id]); if (!c) return;
-    const p = pops[popNo++ % pops.length]; p.c = c; p.steps = steps; p.at = performance.now() / 1000 + (due && E.ctx ? Math.max(0, due - E.ctx.currentTime) : 0);
+    const p = pops[popNo++ % pops.length]; p.c = c; p.steps = steps; p.at = performance.now() / 1000 + (due && E.ctx ? Math.max(0, due - E.ctx.currentTime) + sync.lag / 1000 : 0);
   });
   function fit() { // stand the shelf on the lyric, whatever the screen shape; runs only when a size changes
     const lyric = document.querySelector('.lyricbox'), w = canvas.clientWidth, h = canvas.clientHeight, s = Math.max(w, h) / N; if (!s) return;

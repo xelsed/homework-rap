@@ -50,9 +50,9 @@ main:has(#pads:not([hidden])) .stage,main:has(#lab:not([hidden])) .stage{height:
 [data-style=trap] #lyric{-webkit-text-stroke:.8px currentColor;box-shadow:inset 0 0 0 2px #f1efe255}
 [data-style=hyper] #lyric{--lh:1.44;border-radius:.35em}
 main:has(#pads:not([hidden]),#lab:not([hidden])) #lyric{font-size:calc(clamp(28px,8.2vw,32px)*var(--fs))}
-#start{position:absolute;left:50%;top:27%;transform:translate(-50%,-50%);rotate:-3deg;font-stretch:75%;font-weight:900;font-size:26px;line-height:1.05;min-height:68px;padding:14px 22px;background:#c9201c;color:#fff;border:3px solid #fff;border-radius:var(--pr);box-shadow:0 7px 0 #6d0c0a;white-space:nowrap;z-index:2}
+#start,#revive{position:absolute;left:50%;top:27%;transform:translate(-50%,-50%);rotate:-3deg;font-stretch:75%;font-weight:900;font-size:26px;line-height:1.05;min-height:68px;padding:14px 22px;background:#c9201c;color:#fff;border:3px solid #fff;border-radius:var(--pr);box-shadow:0 7px 0 #6d0c0a;white-space:nowrap;z-index:2}
 main:has(#pads:not([hidden]),#lab:not([hidden])) .stage:has(#start:not([hidden])) #sec{display:none}
-#start:active{transform:translate(-50%,calc(-50% + 6px));box-shadow:0 1px 0 #6d0c0a}
+#start:active,#revive:active{transform:translate(-50%,calc(-50% + 6px));box-shadow:0 1px 0 #6d0c0a}
 #start:disabled{background:#444;box-shadow:0 7px 0 #1c1c1c}
 #start:not(:disabled){animation:nudge 4s 1.5s infinite}
 @keyframes nudge{0%,12%,100%{rotate:-3deg}3%{rotate:3deg}6%{rotate:-6deg}9%{rotate:1deg}}
@@ -68,8 +68,9 @@ main:has(#pads:not([hidden]),#lab:not([hidden])) .stage:has(#start:not([hidden])
 .transport button:disabled{color:color-mix(in srgb,var(--ink) 65%,var(--paper));border-style:dashed}
 #play:not(:disabled){background:var(--mark);color:var(--on);border-color:var(--mark)}
 #mute{transition:transform .18s}
-#progress{height:52px;border:2px solid var(--ink);border-radius:4px;cursor:pointer;overflow:hidden;position:relative;background:var(--card);touch-action:manipulation}
+#progress{height:52px;border:2px solid var(--ink);border-radius:4px;cursor:pointer;overflow:hidden;position:relative;background:var(--card);touch-action:pan-y}
 #progress i{display:block;height:100%;width:0;background:var(--mark);opacity:.85}
+#progress b{position:absolute;inset:auto 0 0;z-index:1;text-align:center;background:var(--card);font:20px/24px var(--fh);white-space:nowrap;pointer-events:none}
 #progress::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 40px) 8px 0/100% 24px no-repeat,repeating-linear-gradient(90deg,var(--ink) 0 1.5px,transparent 1.5px 8px) 8px 0/100% 12px no-repeat}
 
 /* Each style button is a swatch of its own paper */
@@ -101,7 +102,7 @@ input::placeholder{color:inherit;opacity:.75}
 #meter{display:block;height:100%;width:0;background:repeating-linear-gradient(115deg,var(--mark) 0 7px,color-mix(in srgb,var(--mark) 72%,var(--card)) 7px 10px);transition:width .5s}
 #tasks{list-style:none;padding:0;margin:0 -14px;border-top:1.5px solid var(--rule);background:linear-gradient(90deg,transparent 52px,var(--mark) 52px 54px,transparent 54px 57px,var(--mark) 57px 59px,transparent 59px)}
 #tasks li{display:flex;border-bottom:1.5px solid var(--rule)}
-#tasks button{border:0;border-radius:0;background:none!important;min-height:54px}
+#tasks button{color:inherit;border:0;border-radius:0;background:none!important;min-height:54px}
 #tasks button.t{flex:1;min-width:0;display:grid;grid-template-columns:28px minmax(0,1fr);gap:28px;align-items:center;text-align:left;padding:6px 4px 6px 14px;font:25px/1.1 var(--fh);overflow-wrap:anywhere}
 #tasks button.t::before{content:"";width:28px;height:28px;border:2.5px solid var(--ink);border-radius:7px 4px 8px 5px;background:var(--card)}
 #tasks .done button.t{text-decoration:line-through;text-decoration-color:var(--mark);text-decoration-thickness:3px}
@@ -138,6 +139,7 @@ input::placeholder{color:inherit;opacity:.75}
 
 /* Beat lab: fill in the bubbles */
 .row button{font-size:16px;padding:6px 4px}
+.mix{display:flex;gap:8px;align-items:center;font-weight:700}.mix input{flex:1;padding:0;border:0;background:none;accent-color:var(--mark)}
 .track{display:grid;gap:4px;margin-bottom:16px}
 .track header{display:flex;justify-content:space-between;align-items:center;font:26px/1 var(--fh)}
 .track header button{font:700 15px Archivo,sans-serif;min-width:88px}
@@ -169,7 +171,6 @@ input::placeholder{color:inherit;opacity:.75}
  .modes{grid-template-columns:repeat(6,auto)}
  .cells{grid-template-columns:repeat(16,minmax(0,1fr));margin:0}
  .cells button:nth-child(8n+5),.cells button:nth-child(8n+6),.cells button:nth-child(8n+7),.cells button:nth-child(8n){background:var(--card)}
- .cells button.on:nth-child(n){background:var(--mark)}
  #tasks{margin:0}
  .grid{grid-template-columns:repeat(4,minmax(0,1fr))}.grid button{min-height:92px;--ps:23px}.grid button:nth-child(3){--ps:21px}
  [data-style=trap]:not([data-victory="1"]) .grid button:nth-child(n){font-size:25px}[data-style=trap]:not([data-victory="1"]) .grid button:nth-child(3){font-size:22px}
@@ -181,7 +182,6 @@ input::placeholder{color:inherit;opacity:.75}
 
 /* karaoke: words wait dimmed, then light up on the beat they are sung */
 #lyric span{opacity:.42;transition:opacity .07s linear}#lyric span.on{opacity:1}
-@media (prefers-reduced-motion:reduce){#lyric span{transition:none}}
 
 /* Look: classic, or the icon skin. Icons sit on their own paper tiles, stuck onto the supplies */
 .looks,[data-skin=icons] .timing{display:flex;gap:8px;align-items:center}.looks span,.timing span{font:26px/1 var(--fh);margin-right:4px}.looks button,.timing button{flex:1 1 0;font-size:18px}

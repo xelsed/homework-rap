@@ -48,4 +48,4 @@ Source recordings live in `samples/` on the family computer and are not in this 
 - Icons show things and roles, never likenesses of real people.
 - Photos are shrunk to 48 by 48 pixels (28 for the close-up) and then dithered to four colours in the app.
 - Scratch and crowd sounds: BigSoundBank (CC0). Clap: Versilian Community Sample Library (CC0). Kick, snare and hi-hat: the Sonic Pi sample set (CC0). Voice model: Chatterbox Turbo by Resemble AI (MIT). Fonts from Google Fonts.
-- To publish a change: raise the number in `version.json`, the `const V` line and the `?v=` links in `index.html`, `js/app.js` and `js/stage.js` together, so open pages jump to the new version.
+- To publish a change: raise the number in `version.json`, the `const V` line and the `?v=` links in `index.html` and in every file in `js/` together, so open pages jump to the new version.

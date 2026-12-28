@@ -59,9 +59,9 @@
 
 Research done: every screen audited, code reviewed, phone music-app practice looked up.
 
-- [ ] Bugs found by the review: stale deadline that stops the song at once, possible reload loop on publish, vocals stuck quiet after jumping during a nag, loading that can hang, saved data that can break the app, victory not triggering in three cases
-- [ ] Code split into modules (util, clock, lyrics, homework, panels); dead code and the 20 unused audio files removed
-- [ ] Phone niceties: sound even with the ringer switch off, screen stays awake while playing, "Tap to bring Dad back" after a call or switching apps, lock-screen play/pause where Safari allows it
-- [ ] New functions: drag to jump with section names, Nag me now, voice/band mix, +10 minutes, share link, style remembered, pictures offset by the device's output delay
+- [x] Bugs found by the review: stale deadline that stops the song at once, possible reload loop on publish, vocals stuck quiet after jumping during a nag, loading that can hang, saved data that can break the app, victory not triggering in three cases
+- [x] Code split into modules (util, clock, lyrics, homework, panels, phone); dead code and the 20 unused audio files removed
+- [x] Phone niceties written: sound with the ringer switch off, screen stays awake while playing, "Tap to bring Dad back", lock-screen play/pause (none of it tried on a real iPhone yet)
+- [x] New functions: drag to jump with section names, Make it stop rewinds, Nag me now, voice/band mix, +10 minutes, share link and share-a-beat link, style remembered, pictures offset by the output delay, a new Dad excuse per ticked task, a streak count
 - [ ] Screens rearranged from the audit (phone and laptop), first tap obvious, 16 steps that fit a phone
 - [ ] Silent run, publish; then the owner tries it on the iPhone (lock the screen, take a call, switch apps)
