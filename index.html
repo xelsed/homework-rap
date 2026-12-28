@@ -18,10 +18,10 @@
 <link rel="manifest" href="manifest.webmanifest">
 <script>
 // Phones keep an old copy of this page for a while. Ask the server which version is current and jump to it.
-const V = 12;
+const V = 13;
 fetch('version.json', { cache: 'no-store' }).then((r) => r.json()).then((j) => { if (j.v > V) { const u = new URL(location.href); u.searchParams.set('v', j.v); location.replace(u); } }).catch(() => {});
 </script>
-<link rel="stylesheet" href="style.css?v=12">
+<link rel="stylesheet" href="style.css?v=13">
 </head>
 <body>
 <main>
@@ -75,6 +75,6 @@ fetch('version.json', { cache: 'no-store' }).then((r) => r.json()).then((j) => {
   </section>
 </main>
 <div id="toast" role="status"></div>
-<script type="module" src="js/app.js?v=12"></script>
+<script type="module" src="js/app.js?v=13"></script>
 </body>
 </html>

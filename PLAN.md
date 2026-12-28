@@ -38,7 +38,7 @@
 ## Version 3: the icon skin (plan in plans/v3-icon-skin/PLAN.md)
 
 - [x] Phase 0: word timing in the manifest; the lyric lights up word by word in the classic look
-- [ ] Phase 1: icon set and the stamp shelf on the 24 rap bars (open with ?skin=icons)
+- [x] Phase 1: 42 icons and the stamp shelf on the 24 rap bars (open with ?skin=icons); not yet watched against the playing song
 - [ ] Phase 2: band rail, instruments as school supplies hitting on the beat
 - [ ] Phase 3: icons on the rest of the song (hook, sung bridge, chopped verse, family lines)
 - [ ] Phase 4: pad and beat-lab stickers

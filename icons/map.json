@@ -1,0 +1,29 @@
+{
+ "version": 1,
+ "lines": {
+  "r1": [{"on": "Julia", "icon": "you"}, {"on": "phone", "icon": "phone"}],
+  "r2": [{"on": "set", "icon": "problem-set"}, {"on": "solve", "icon": "pencil", "mod": "no"}],
+  "r3": [{"on": "minutes", "icon": "clock"}, {"on": "hour", "icon": "hourglass"}],
+  "r4": [{"on": "screen", "icon": "phone"}, {"on": "low", "icon": "battery-low"}],
+  "r5": [{"on": "scrolling#1", "icon": "phone"}, {"on": "thumb's", "icon": "thumb"}, {"on": "strong", "icon": "dumbbell"}],
+  "r6": [{"on": "code's", "icon": "code"}, {"on": "wrong", "icon": "cross"}],
+  "r7": [{"on": "asked", "icon": "speech"}, {"on": "thrice", "icon": "times-three"}],
+  "r8": [{"on": "Dad", "icon": "dad"}, {"on": "rapping", "icon": "mic"}, {"on": "price", "icon": "coin"}],
+  "r9": [{"on": "USACO", "icon": "cow"}, {"on": "Bronze", "icon": "medal-b"}, {"on": "fast", "icon": "rocket"}],
+  "r10": [{"on": "test", "icon": "tests"}, {"on": "pass", "icon": "check"}],
+  "r11": [{"on": "Farmer", "icon": "farmer"}, {"on": "cows", "icon": "cow"}, {"on": "you", "icon": "you"}],
+  "r12": [{"on": "Bessie's", "icon": "cow"}, {"on": "loop", "icon": "loop"}],
+  "r13": [{"on": "Print", "icon": "printer"}, {"on": "variables", "icon": "variable"}],
+  "r14": [{"on": "infinite", "icon": "infinity"}, {"on": "loop", "icon": "loop"}],
+  "r15": [{"on": "Time", "icon": "clock"}, {"on": "cry", "icon": "tear", "mod": "no"}],
+  "r16": [{"on": "machine", "icon": "laptop"}, {"on": "fly", "icon": "plane", "mod": "no"}],
+  "r17": [{"on": "Smitha's", "icon": "tutor"}, {"on": "hour", "icon": "clock"}],
+  "r18": [{"on": "problem", "icon": "problem-set"}, {"on": "power", "icon": "bolt"}],
+  "r19": [{"on": "Max", "icon": "friend-a"}, {"on": "Jacob", "icon": "friend-b"}, {"on": "wait", "icon": "hourglass"}],
+  "r20": [{"on": "chat", "icon": "chat"}, {"on": "memes", "icon": "meme"}],
+  "r21": [{"on": "turtle", "icon": "turtle"}, {"on": "done", "icon": "done"}],
+  "r22": [{"on": "turtle", "icon": "turtle"}, {"on": "fun", "icon": "gamepad"}],
+  "r23": [{"on": "finished", "icon": "flag"}, {"on": "deal", "icon": "gift"}],
+  "r24": [{"on": "read", "icon": "eyes"}, {"on": "Quicksilver", "icon": "book-thick"}]
+ }
+}

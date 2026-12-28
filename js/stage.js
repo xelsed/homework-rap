@@ -2,6 +2,7 @@
 // Contract with app.js: createStage(canvas, engine) -> { flash(), confetti(frames), setVictory(on) }.
 // Pipeline: scenes are drawn in grey on a hidden 96x96 canvas, then ordered-dithered to a 4-ink palette.
 // Preview without sound: ?stagedemo=1 cycles every scene; ?stagedemo=Hook (or idle, Victory, ...) holds one; ?stagedemo=postcards holds the postcard set; &nag=0-4.
+// ?skin=icons adds the lyric icon shelf (icons/, built by tools/build_iconset.py); ?skin=icons&stagedemo=AI Dad raps walks through the rap lines, &line=12 holds one.
 const N = 96, TAU = Math.PI * 2;
 const RAMP = {
   dad: [[29, 42, 91], [210, 35, 31], [247, 196, 72], [255, 246, 207]],
@@ -45,14 +46,14 @@ export function createStage(canvas, E) {
   let last = 0, t = 0, dt = 0, beat = 0, ph = 0, stepAt = 0, stepNo = 0, stepDur = 0.163, bars = 0, bar = 0;
   let kick = 0, snap = 0, flash = 0, wipe = 0, party = 0, victory = false;
   let kickAt = -9, snapAt = -9, flashAt = -9, wipeAt = -9; // pulses are pure functions of time, so dropped frames never stretch them
-  let sec = 'Intro', secBeat = 0, secFrom = 0, voice = 0, peak = 90, mouth = 0, nag = 0, style = 'dad', live = false, demoStep = -1;
+  let sec = 'Intro', secBeat = 0, secFrom = 0, voice = 0, peak = 90, mouth = 0, nag = 0, style = 'dad', live = false, demoStep = -1, entry = null;
 
   // ---------- beat clock ----------
   function onStep({ step, bar: b, kick: k, info }) {
     const now = performance.now() / 1000, gap = now - stepAt;
     if (gap > 0.05 && gap < 0.4) stepDur += (gap - stepDur) * 0.15;
     if (step <= stepNo || gap > 1.5) bars++;
-    stepAt = now; stepNo = step; bar = b;
+    stepAt = now; stepNo = step; bar = b; entry = info;
     if (k) kickAt = now;
     if (step === 4 || step === 12) snapAt = now;
     const s = info?.sec || 'Dad sings';
@@ -66,10 +67,12 @@ export function createStage(canvas, E) {
     while (demoStep < want) {
       const n = ++demoStep, b = Math.floor(n / 16), s = n % 16;
       const name = demo === '1' ? DEMO[Math.floor(b / 2) % DEMO.length] : demo;
-      onStep({ step: s, bar: b, kick: name !== 'Breakdown' && [0, 3, 6, 10].includes(s), info: { sec: name } });
+      onStep({ step: s, bar: b, kick: name !== 'Breakdown' && [0, 3, 6, 10].includes(s), info: demoInfo(name, b) });
     }
     for (let i = 0; i < 160; i++) freq[i] = clamp(0.35 + 0.3 * Math.sin(i * 0.4 + now * 5) + 0.25 * kick) * 230 * (1 - i / 260);
   }
+  const demoLine = clamp(+query('line') || 0, 0, 24);
+  const demoInfo = (name, b) => (icons && name === 'AI Dad raps' ? { sec: name, vox: [{ id: `r${demoLine || (b % 24) + 1}` }] } : { sec: name });
   function listen() {
     if (demo) voice = Math.abs(Math.sin(t * 9) * Math.sin(t * 2.3));
     else if (live && E.analyser) {
@@ -366,6 +369,69 @@ export function createStage(canvas, E) {
     if (nag >= 3.5) for (let i = 0; i < 2; i++) { const o = hop(i / 2) * 9; at(i ? 98 - o : -2 + o, 38 + i * 8, 0.6); sprite(bigDad, hop(i / 2) * 8, 0, i ? -2 : 2); }
   }
 
+  // ---------- icon shelf (?skin=icons): this line's icons wait as pencil outlines and are inked when their word is sung ----------
+  const icons = query('skin') === 'icons', cells = {}, cueCache = {}, shelf = { row: 46, top: 11, gap: 32 };
+  let sheet = null, cueMap = {}, files = null, line = null, lineBar = 0, lineAt = 0, cueBar = -1, dim = 0;
+  const plain = (w) => w.toLowerCase().replace(/[^a-z0-9]/g, ''); // same rule as tools/build_iconset.py
+  function bake(atlas) { // one row of inked cells, one row of pencilled ones, in the stage's greys
+    const names = Object.keys(atlas.icons), W = names.length * 16, c = document.createElement('canvas'); c.width = W; c.height = 32;
+    const cg = c.getContext('2d', { willReadFrequently: true }), im = cg.createImageData(W, 32), GREY = { K: 32, R: 96, Y: 160, C: 224 };
+    names.forEach((name, n) => {
+      const a = atlas.icons[name], ink = (x, y) => (x < 0 || y < 0 || x > 15 || y > 15 ? '.' : a[y * 16 + x]); cells[name] = n * 16;
+      const dot = (x, y, v) => { const o = (y * W + n * 16 + x) * 4; im.data[o] = im.data[o + 1] = im.data[o + 2] = v; im.data[o + 3] = 255; };
+      for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+        const k = ink(x, y); if (k === '.') continue; dot(x, y, GREY[k]);
+        const rim = [ink(x - 1, y), ink(x + 1, y), ink(x, y - 1), ink(x, y + 1)].includes('.');
+        dot(x, y + 16, rim ? 176 : k === 'K' ? 112 : 32);
+      }
+    });
+    cg.putImageData(im, 0, 0); cueMap = atlas.lines; sheet = c;
+  }
+  function cuesFor(id) { // worked out once per line; without measured words they are spread over 16ths 2 to 12
+    if (cueCache[id]) return cueCache[id];
+    const f = E.meta?.[id]?.text ? E.meta[id] : files?.[id]; if (!cueMap[id] || !f?.text) return null;
+    const said = f.text.split(/\s+/), gap = 10 / Math.max(1, said.length - 1), words = f.words?.length ? f.words : said.map((w, i) => [w, 2 + i * gap, gap]);
+    const cues = cueMap[id].map((c) => {
+      const [on, nth] = (c.on || '').split('#'), w = words.filter((q) => plain(q[0]) === plain(on))[(nth || 1) - 1], name = c.icon + (c.mod ? '+' + c.mod : '');
+      return { start: c.at ?? w?.[1], hold: c.hold || clamp(w?.[2] || 0, 2, 6), x: cells[name], x2: cells[name + '/2'] ?? cells[name] };
+    }).filter((c) => c.start >= 0 && c.x >= 0).sort((a, b) => a.start - b.start);
+    return (cueCache[id] = cues);
+  }
+  function pickLine() { // once per bar
+    cueBar = bar; if (entry?.cont && line) return;
+    line = null; if (!E.rapper && !demo) return;
+    for (const v of entry?.vox || []) if ((line = cuesFor(v.id))) {
+      lineBar = bar; lineAt = v.at || 0;
+      if (demo && files?.[v.id]) document.getElementById('lyric').textContent = files[v.id].text; // app.js does this in a real song
+      return;
+    }
+  }
+  function drawShelf(now) {
+    if (!live) { line = null; cueBar = -1; } else if (bar !== cueBar) pickLine();
+    dim += ((line ? 0.7 : 0) - dim) * Math.min(1, dt * (line ? 9 : 2)); // the scene steps back behind the icons
+    if (dim > 0.02) { g.globalAlpha = dim; g.fillStyle = TONE[0]; g.fillRect(0, 0, N, N); g.globalAlpha = 1; }
+    if (!line) return;
+    const n = line.length, { row, top, gap } = shelf, pos = (bar - lineBar) * 16 + stepNo + clamp((now - stepAt) / stepDur) - lineAt;
+    at(48, row); P(-gap * n / 2, 0, gap * n, 2, 0); P(-gap * n / 2 + 1, 0, gap * n - 2, 1, 2);
+    for (let i = 0; i < n; i++) {
+      const c = line[i], age = (pos - c.start) / c.hold, pop = !calm && age >= 0 && age < 1, s = pop ? 32 : 16;
+      const x = Math.round(48 + (i - (n - 1) / 2) * gap) + (!calm && nag >= 3 ? Math.round(Math.sin(now * 40 + i * 2)) : 0);
+      const y = Math.max(top, row - s - (pop ? Math.round(Math.max(0, 1 - age * 3) * 4) : 0));
+      if (pop && age < 0.6) { at(x, y + 16); for (let k = 0; k < 8; k++) { const q = (k + 0.5) * TAU / 8, d = 17 + age * 12; P(Math.cos(q) * d - 1, Math.sin(q) * d - 1, 2, 2, 3); } }
+      g.drawImage(sheet, pop && Math.floor(pos - c.start) % 2 ? c.x2 : c.x, age >= 0 ? 0 : 16, 16, 16, x - s / 2, y, s, s);
+    }
+  }
+  if (icons) {
+    const get = (url) => fetch(url, { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(`${url}: ${r.status}`); return r.json(); });
+    (demo ? get('audio/manifest.json').then((m) => { files = m.files; }) : Promise.resolve()).then(() => get('icons/atlas.json')).then(bake).catch((e) => console.warn('icon shelf off:', e));
+    const lyric = document.querySelector('.lyricbox'), fit = () => { // stand the shelf on the lyric, whatever the screen shape; runs only when a size changes
+      const w = canvas.clientWidth, h = canvas.clientHeight, s = Math.max(w, h) / N; if (!s) return;
+      shelf.top = Math.ceil((N - h / s) / 2); shelf.gap = Math.min(32, Math.floor(w / s / 3));
+      shelf.row = clamp(Math.floor(shelf.top + (lyric ? lyric.offsetTop : h * 0.6) / s) - 3, shelf.top + 17, 58);
+    };
+    if (window.ResizeObserver) { const ro = new ResizeObserver(fit); ro.observe(canvas); if (lyric) ro.observe(lyric); } else fit();
+  }
+
   // ---------- frame ----------
   function frame() {
     requestAnimationFrame(frame);
@@ -381,7 +447,8 @@ export function createStage(canvas, E) {
     kick = Math.exp((kickAt - now) * 8); snap = Math.exp((snapAt - now) * 7); flash = Math.exp((flashAt - now) * 9); wipe = calm ? 0 : clamp(1 - (now - wipeAt) * 3); listen();
 
     (won ? SCENES.Victory : !live ? SCENES.idle : SCENES[sec] || SCENES['Dad sings'])();
-    if (live && !won) chaos();
+    if (live && !won && !line) chaos();
+    if (sheet) drawShelf(now);
 
     const alarm = !calm && live && nag >= 3 && Math.floor(beat / 2) % 2, ink = inks[won ? 'win' : alarm ? 'alarm' : style] || inks.dad, src = g.getImageData(0, 0, N, N).data;
     const amp = calm || !live ? 0 : kick * (sec === 'Hook' ? 1.5 : 0.4) + kick * Math.max(0, nag - 1) * 1.1;
