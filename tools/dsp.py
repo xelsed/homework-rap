@@ -277,6 +277,79 @@ def resample(x, ratio):
     return np.interp(np.arange(n) * ratio, np.arange(len(x)), x).astype(np.float32)
 
 
+def shift(x, semis, sr=SR):
+    """Pitch and formants moved together (like tape speed) with the length kept: sounds like a bigger or smaller person."""
+    y = resample(x, 2 ** (semis / 12))
+    return warp(y, [0, len(y) / sr], [0, len(x) / sr], sr)[:len(x)]
+
+
+def chant(x, bounds, accents=(), median_hz=None, squeeze=0.5, fall=2.5, lift=1.5, lo=70, hi=420, sr=SR):
+    """Speech to rap chant: narrow the pitch range, let the line fall, lift the accented syllables,
+    and optionally move the whole line to a target pitch (formants are kept, so it is still the same voice)."""
+    import parselmouth
+    from parselmouth.praat import call
+    snd = parselmouth.Sound(np.asarray(x, np.float64), sr)
+    man = call(snd, "To Manipulation", 0.01, lo, hi)
+    tier = call(man, "Extract pitch tier")
+    n = int(call(tier, "Get number of points"))
+    if n < 3: return np.asarray(x, np.float32)
+    t = np.array([call(tier, "Get time from index", i + 1) for i in range(n)])
+    f = np.array([call(tier, "Get value at index", i + 1) for i in range(n)])
+    med = float(np.median(f)); semi = 12 * np.log2(f / med)
+    seg = np.searchsorted(np.asarray(bounds), t) - 1
+    span = max(t[-1] - t[0], 1e-3)
+    new = squeeze * np.clip(semi, -9, 9) - fall * ((t - t[0]) / span - 0.5) + lift * np.isin(seg, list(accents))
+    base = min(med, median_hz) if median_hz else med
+    call(tier, "Remove points between", 0.0, float(snd.duration))
+    for ti, v in zip(t, base * 2 ** (new / 12)):
+        call(tier, "Add point", float(ti), float(v))
+    call([tier, man], "Replace pitch tier")
+    y = call(man, "Get resynthesis (overlap-add)").values[0].astype(np.float32)
+    return y[:len(x)] if len(y) >= len(x) else np.concatenate([y, np.zeros(len(x) - len(y), np.float32)])
+
+
+def accent(x, onsets, gains_db, sr=SR):
+    """Per-syllable loudness: each syllable (from its onset to the next) gets its own gain."""
+    g = np.ones(len(x), np.float32)
+    edges = [max(0, int((o - 0.03) * sr)) for o in onsets] + [len(x)]
+    for i, db in enumerate(gains_db):
+        g[edges[i]:edges[i + 1]] = 10 ** (db / 20)
+    k = int(0.012 * sr); g = np.convolve(g, np.ones(k) / k, "same")
+    return (x * g).astype(np.float32)
+
+
+def crew(seg, voices=((3, 0.018, 0.5), (-4, 0.030, 0.5), (7, 0.045, 0.25)), sr=SR):
+    """The gang shout: the same word again as bigger and smaller people, each a little late."""
+    out = np.zeros(len(seg), np.float32)
+    for semis, delay, gain in voices:
+        y = shift(seg, semis, sr); d = int(delay * sr)
+        out[d:] += gain * y[:len(seg) - d]
+    return out
+
+
+def compress(x, thr=0.1, ratio=4.0, rel=0.08, sr=SR):
+    """Even out the loudness (fast attack, slow release), so every word punches through the beat."""
+    n = len(x) // HOP + 1
+    pk = np.abs(np.concatenate([x, np.zeros(n * HOP - len(x), np.float32)])).reshape(n, HOP).max(1)
+    env = np.zeros(n); c = np.exp(-HOP / (rel * sr)); e = 0.0
+    for i, v in enumerate(pk):
+        e = v if v > e else e * c + v * (1 - c); env[i] = e
+    g = np.where(env > thr, (np.maximum(env, 1e-6) / thr) ** (1 / ratio - 1), 1.0)
+    return (x * np.interp(np.arange(len(x)) / HOP, np.arange(n) + 0.5, g)).astype(np.float32)
+
+
+def drive(x, amt=1.8):
+    """A little tape-style grit."""
+    return (np.tanh(np.asarray(x, np.float32) * amt) / np.tanh(amt)).astype(np.float32)
+
+
+def slapback(x, delay=0.105, gain=0.18, sr=SR):
+    """One quick echo, the old-school vocal room."""
+    d = int(delay * sr); y = np.concatenate([x, np.zeros(d, np.float32)])
+    y[d:] += gain * fft_filter(x, 300, 4000, sr)
+    return y.astype(np.float32)
+
+
 def save_mp3(path, x, sr=SR, kbps=64):
     """MP3: the one compressed format every phone browser decodes in Web Audio (AAC failed on Android)."""
     x = np.clip(np.asarray(x, np.float32), -1, 1)

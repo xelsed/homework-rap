@@ -319,13 +319,15 @@ export class Engine {
     const k = this.osc('triangle', 420, t, 0.07, this.env(this.drums, t, 0.4, 0.07)); k.frequency.exponentialRampToValueAtTime(190, t + 0.05);
     this.hiss(t, 0.014, 0.35, 'bandpass', 2800);
     this.play('kit_kick', { t, gain: 0.5, bus: this.drums });
+    if (this.buffers.drum_kick && this.style !== 'trap') this.play('drum_kick', { t, gain: 0.85, bus: this.drums }); // a real drum on top
   }
   hiss(t, dur, peak, type, f) { const s = this.ctx.createBufferSource(), q = this.ctx.createBiquadFilter(); s.buffer = this.noise; q.type = type; q.frequency.value = f; s.connect(q); q.connect(this.env(this.drums, t, peak, dur)); s.start(t, Math.random() * 0.5); s.stop(t + dur); this.track(s); }
   snare(t) {
+    if (this.buffers.drum_snare) this.play('drum_snare', { t, gain: this.style === 'dad' ? 0.8 : 0.5, bus: this.drums });
     if (this.style === 'win') { [0, 0.011, 0.023].forEach((d, i) => this.hiss(t + d, i === 2 ? 0.16 : 0.02, 0.75, 'bandpass', 1500)); this.play('kit_snare', { t, gain: 0.4, bus: this.drums }); return; }
     this.hiss(t, 0.17, 0.5, 'highpass', 1400); this.osc('triangle', 190, t, 0.1, this.env(this.drums, t, 0.5, 0.1)); this.play('kit_snare', { t, gain: 0.6, bus: this.drums });
   }
-  hat(t, v) { this.hiss(t, 0.045, 0.22 * v, 'highpass', 8000); }
+  hat(t, v) { this.hiss(t, 0.045, 0.22 * v, 'highpass', 8000); if (this.buffers.drum_hat && this.style === 'dad') this.play('drum_hat', { t, gain: 0.3 * v, bus: this.drums }); }
   bass(t, n) {
     const trap = this.style === 'trap', hyper = this.style === 'hyper' || this.style === 'win', d = trap ? 0.95 : hyper ? 0.14 : 0.26, f = this.hz(n) / 2, e = this.env(this.bassBus, t, trap ? 1 : 0.75, d);
     if (hyper) { const q = this.ctx.createBiquadFilter(); q.frequency.value = 900; q.connect(e); this.osc('sawtooth', f, t, d, q); this.osc('square', f * 1.005, t, d, q); }

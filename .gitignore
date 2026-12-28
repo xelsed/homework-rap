@@ -6,3 +6,4 @@ __pycache__/
 # Source recordings, original photos and the video stay on this computer only.
 samples/
 tools/generated/*.wav
+tools/generated/vc/

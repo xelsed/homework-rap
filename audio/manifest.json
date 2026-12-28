@@ -322,242 +322,448 @@
   },
   "ref_dad": {
    "src": "audio/ref_dad.mp3",
-   "dur": 6.4,
-   "text": "The real recording the voice model listened to"
+   "dur": 7.6373,
+   "text": "The real clips the voice model listened to"
   },
-  "l1": {
-   "src": "audio/l1.mp3",
-   "dur": 2.6027,
-   "text": "Yo Julia, put the phone down",
+  "d1": {
+   "src": "audio/d1.mp3",
+   "dur": 2.4747,
+   "text": "If you don't do your work, you're going to think I'm a jerk",
    "lead": 0.14
   },
-  "l1_t": {
-   "src": "audio/l1_t.mp3",
-   "dur": 2.6027,
-   "text": "Yo Julia, put the phone down",
+  "d1_t": {
+   "src": "audio/d1_t.mp3",
+   "dur": 2.4747,
+   "text": "If you don't do your work, you're going to think I'm a jerk",
    "lead": 0.14,
    "lazy": true
   },
-  "l2": {
-   "src": "audio/l2.mp3",
-   "dur": 2.6027,
-   "text": "Dad's on the mic and he's back in town",
+  "d2": {
+   "src": "audio/d2.mp3",
+   "dur": 3.2853,
+   "text": "Do your work so your daddy doesn't have to be a jerk",
    "lead": 0.14
   },
-  "l2_t": {
-   "src": "audio/l2_t.mp3",
-   "dur": 2.6027,
-   "text": "Dad's on the mic and he's back in town",
+  "d2_t": {
+   "src": "audio/d2_t.mp3",
+   "dur": 3.2853,
+   "text": "Do your work so your daddy doesn't have to be a jerk",
    "lead": 0.14,
    "lazy": true
   },
-  "l3": {
-   "src": "audio/l3.mp3",
+  "d3": {
+   "src": "audio/d3.mp3",
+   "dur": 2.6453,
+   "text": "There's no time to debate this silly song",
+   "lead": 0.14
+  },
+  "d3_t": {
+   "src": "audio/d3_t.mp3",
+   "dur": 2.6453,
+   "text": "There's no time to debate this silly song",
+   "lead": 0.14,
+   "lazy": true
+  },
+  "d4": {
+   "src": "audio/d4.mp3",
+   "dur": 3.0293,
+   "text": "Instead you've got to solve the mathematics you've got wrong",
+   "lead": 0.14
+  },
+  "d4_t": {
+   "src": "audio/d4_t.mp3",
+   "dur": 3.0293,
+   "text": "Instead you've got to solve the mathematics you've got wrong",
+   "lead": 0.14,
+   "lazy": true
+  },
+  "chop_homework": {
+   "src": "audio/chop_homework.mp3",
    "dur": 2.5173,
-   "text": "Bronze division's coming up fast",
+   "text": "Home-home-home-HOMEWORK!",
    "lead": 0.14
   },
-  "l3_t": {
-   "src": "audio/l3_t.mp3",
-   "dur": 2.5173,
-   "text": "Bronze division's coming up fast",
-   "lead": 0.14,
-   "lazy": true
-  },
-  "l4": {
-   "src": "audio/l4.mp3",
-   "dur": 2.3893,
-   "text": "Every test case, you gotta pass",
-   "lead": 0.14
-  },
-  "l4_t": {
-   "src": "audio/l4_t.mp3",
-   "dur": 2.3893,
-   "text": "Every test case, you gotta pass",
-   "lead": 0.14,
-   "lazy": true
-  },
-  "l5": {
-   "src": "audio/l5.mp3",
-   "dur": 2.5173,
-   "text": "Smitha's coming in an hour flat",
-   "lead": 0.14
-  },
-  "l5_t": {
-   "src": "audio/l5_t.mp3",
-   "dur": 2.5173,
-   "text": "Smitha's coming in an hour flat",
-   "lead": 0.14,
-   "lazy": true
-  },
-  "l6": {
-   "src": "audio/l6.mp3",
-   "dur": 2.432,
-   "text": "No more snacks, no more group chat",
-   "lead": 0.14
-  },
-  "l6_t": {
-   "src": "audio/l6_t.mp3",
-   "dur": 2.432,
-   "text": "No more snacks, no more group chat",
-   "lead": 0.14,
-   "lazy": true
-  },
-  "l7": {
-   "src": "audio/l7.mp3",
+  "chop_usaco": {
+   "src": "audio/chop_usaco.mp3",
    "dur": 2.6027,
+   "text": "You-you-you've got the USACO competition!",
+   "lead": 0.14
+  },
+  "chop_smeetha": {
+   "src": "audio/chop_smeetha.mp3",
+   "dur": 2.6027,
+   "text": "S-s-s-SMEETHA!",
+   "lead": 0.14
+  },
+  "drum_kick": {
+   "src": "audio/drum_kick.flac",
+   "dur": 0.2701
+  },
+  "drum_snare": {
+   "src": "audio/drum_snare.flac",
+   "dur": 0.3502
+  },
+  "drum_hat": {
+   "src": "audio/drum_hat.flac",
+   "dur": 0.12
+  },
+  "r1": {
+   "src": "audio/r1.mp3",
+   "dur": 2.688,
+   "text": "Yo Julia! Put down the phone",
+   "lead": 0.14
+  },
+  "r1_t": {
+   "src": "audio/r1_t.mp3",
+   "dur": 2.688,
+   "text": "Yo Julia! Put down the phone",
+   "lead": 0.14,
+   "lazy": true
+  },
+  "r2": {
+   "src": "audio/r2.mp3",
+   "dur": 2.56,
+   "text": "That problem set won't solve on its own",
+   "lead": 0.14
+  },
+  "r2_t": {
+   "src": "audio/r2_t.mp3",
+   "dur": 2.56,
+   "text": "That problem set won't solve on its own",
+   "lead": 0.14,
+   "lazy": true
+  },
+  "r3": {
+   "src": "audio/r3.mp3",
+   "dur": 2.56,
+   "text": "Five more minutes? That was an hour ago",
+   "lead": 0.14
+  },
+  "r3_t": {
+   "src": "audio/r3_t.mp3",
+   "dur": 2.56,
+   "text": "Five more minutes? That was an hour ago",
+   "lead": 0.14,
+   "lazy": true
+  },
+  "r4": {
+   "src": "audio/r4.mp3",
+   "dur": 2.6027,
+   "text": "Your screen time's high and your progress is low",
+   "lead": 0.14
+  },
+  "r4_t": {
+   "src": "audio/r4_t.mp3",
+   "dur": 2.6027,
+   "text": "Your screen time's high and your progress is low",
+   "lead": 0.14,
+   "lazy": true
+  },
+  "r5": {
+   "src": "audio/r5.mp3",
+   "dur": 2.688,
+   "text": "Scrolling and scrolling, your thumb's getting strong",
+   "lead": 0.14
+  },
+  "r5_t": {
+   "src": "audio/r5_t.mp3",
+   "dur": 2.688,
+   "text": "Scrolling and scrolling, your thumb's getting strong",
+   "lead": 0.14,
+   "lazy": true
+  },
+  "r6": {
+   "src": "audio/r6.mp3",
+   "dur": 2.688,
+   "text": "But the code's not written and the output's wrong",
+   "lead": 0.14
+  },
+  "r6_t": {
+   "src": "audio/r6_t.mp3",
+   "dur": 2.688,
+   "text": "But the code's not written and the output's wrong",
+   "lead": 0.14,
+   "lazy": true
+  },
+  "r7": {
+   "src": "audio/r7.mp3",
+   "dur": 2.5173,
+   "text": "I asked you nicely, not once, but thrice",
+   "lead": 0.14
+  },
+  "r7_t": {
+   "src": "audio/r7_t.mp3",
+   "dur": 2.5173,
+   "text": "I asked you nicely, not once, but thrice",
+   "lead": 0.14,
+   "lazy": true
+  },
+  "r8": {
+   "src": "audio/r8.mp3",
+   "dur": 2.688,
+   "text": "Now Dad is rapping, so pay the price",
+   "lead": 0.14
+  },
+  "r8_t": {
+   "src": "audio/r8_t.mp3",
+   "dur": 2.688,
+   "text": "Now Dad is rapping, so pay the price",
+   "lead": 0.14,
+   "lazy": true
+  },
+  "r9": {
+   "src": "audio/r9.mp3",
+   "dur": 2.688,
+   "text": "USACO Bronze is coming up fast",
+   "lead": 0.14
+  },
+  "r9_t": {
+   "src": "audio/r9_t.mp3",
+   "dur": 2.688,
+   "text": "USACO Bronze is coming up fast",
+   "lead": 0.14,
+   "lazy": true
+  },
+  "r10": {
+   "src": "audio/r10.mp3",
+   "dur": 2.56,
+   "text": "Ten test cases and you've got to pass",
+   "lead": 0.14
+  },
+  "r10_t": {
+   "src": "audio/r10_t.mp3",
+   "dur": 2.56,
+   "text": "Ten test cases and you've got to pass",
+   "lead": 0.14,
+   "lazy": true
+  },
+  "r11": {
+   "src": "audio/r11.mp3",
+   "dur": 2.4747,
+   "text": "Farmer John's cows are counting on you",
+   "lead": 0.14
+  },
+  "r11_t": {
+   "src": "audio/r11_t.mp3",
+   "dur": 2.4747,
+   "text": "Farmer John's cows are counting on you",
+   "lead": 0.14,
+   "lazy": true
+  },
+  "r12": {
+   "src": "audio/r12.mp3",
+   "dur": 2.5173,
+   "text": "Bessie's stuck till your loop gets through",
+   "lead": 0.14
+  },
+  "r12_t": {
+   "src": "audio/r12_t.mp3",
+   "dur": 2.5173,
+   "text": "Bessie's stuck till your loop gets through",
+   "lead": 0.14,
+   "lazy": true
+  },
+  "r13": {
+   "src": "audio/r13.mp3",
+   "dur": 2.688,
+   "text": "Read the problem, then read it twice",
+   "lead": 0.14
+  },
+  "r13_t": {
+   "src": "audio/r13_t.mp3",
+   "dur": 2.688,
+   "text": "Read the problem, then read it twice",
+   "lead": 0.14,
+   "lazy": true
+  },
+  "r14": {
+   "src": "audio/r14.mp3",
+   "dur": 2.6453,
+   "text": "Off by one? Take your dad's advice",
+   "lead": 0.14
+  },
+  "r14_t": {
+   "src": "audio/r14_t.mp3",
+   "dur": 2.6453,
+   "text": "Off by one? Take your dad's advice",
+   "lead": 0.14,
+   "lazy": true
+  },
+  "r15": {
+   "src": "audio/r15.mp3",
+   "dur": 2.7307,
+   "text": "Time limit exceeded? Don't you cry",
+   "lead": 0.14
+  },
+  "r15_t": {
+   "src": "audio/r15_t.mp3",
+   "dur": 2.7307,
+   "text": "Time limit exceeded? Don't you cry",
+   "lead": 0.14,
+   "lazy": true
+  },
+  "r16": {
+   "src": "audio/r16.mp3",
+   "dur": 2.688,
+   "text": "\u201cIt works on my machine\u201d won't fly",
+   "lead": 0.14
+  },
+  "r16_t": {
+   "src": "audio/r16_t.mp3",
+   "dur": 2.688,
+   "text": "\u201cIt works on my machine\u201d won't fly",
+   "lead": 0.14,
+   "lazy": true
+  },
+  "r17": {
+   "src": "audio/r17.mp3",
+   "dur": 2.6453,
+   "text": "Smitha's coming at the top of the hour",
+   "lead": 0.14
+  },
+  "r17_t": {
+   "src": "audio/r17_t.mp3",
+   "dur": 2.6453,
+   "text": "Smitha's coming at the top of the hour",
+   "lead": 0.14,
+   "lazy": true
+  },
+  "r18": {
+   "src": "audio/r18.mp3",
+   "dur": 2.688,
+   "text": "Show her that problem set, show her your power",
+   "lead": 0.14
+  },
+  "r18_t": {
+   "src": "audio/r18_t.mp3",
+   "dur": 2.688,
+   "text": "Show her that problem set, show her your power",
+   "lead": 0.14,
+   "lazy": true
+  },
+  "r19": {
+   "src": "audio/r19.mp3",
+   "dur": 2.5173,
    "text": "Max and Jacob, they can wait",
    "lead": 0.14
   },
-  "l7_t": {
-   "src": "audio/l7_t.mp3",
-   "dur": 2.6027,
+  "r19_t": {
+   "src": "audio/r19_t.mp3",
+   "dur": 2.5173,
    "text": "Max and Jacob, they can wait",
    "lead": 0.14,
    "lazy": true
   },
-  "l8": {
-   "src": "audio/l8.mp3",
-   "dur": 2.432,
-   "text": "Fix your bugs, it's getting late",
-   "lead": 0.14
-  },
-  "l8_t": {
-   "src": "audio/l8_t.mp3",
-   "dur": 2.432,
-   "text": "Fix your bugs, it's getting late",
-   "lead": 0.14,
-   "lazy": true
-  },
-  "l9": {
-   "src": "audio/l9.mp3",
+  "r20": {
+   "src": "audio/r20.mp3",
    "dur": 2.5173,
-   "text": "Check your loops and check them twice",
+   "text": "Those group chat memes are second rate",
    "lead": 0.14
   },
-  "l9_t": {
-   "src": "audio/l9_t.mp3",
+  "r20_t": {
+   "src": "audio/r20_t.mp3",
    "dur": 2.5173,
-   "text": "Check your loops and check them twice",
+   "text": "Those group chat memes are second rate",
    "lead": 0.14,
    "lazy": true
   },
-  "l10": {
-   "src": "audio/l10.mp3",
-   "dur": 2.56,
-   "text": "Off by one? Take my advice",
-   "lead": 0.14
-  },
-  "l10_t": {
-   "src": "audio/l10_t.mp3",
-   "dur": 2.56,
-   "text": "Off by one? Take my advice",
-   "lead": 0.14,
-   "lazy": true
-  },
-  "l11": {
-   "src": "audio/l11.mp3",
-   "dur": 2.432,
-   "text": "AI solves it fast, that's true",
-   "lead": 0.14
-  },
-  "l11_t": {
-   "src": "audio/l11_t.mp3",
-   "dur": 2.432,
-   "text": "AI solves it fast, that's true",
-   "lead": 0.14,
-   "lazy": true
-  },
-  "l12": {
-   "src": "audio/l12.mp3",
-   "dur": 2.304,
-   "text": "But the AI isn't you",
-   "lead": 0.14
-  },
-  "l12_t": {
-   "src": "audio/l12_t.mp3",
-   "dur": 2.304,
-   "text": "But the AI isn't you",
-   "lead": 0.14,
-   "lazy": true
-  },
-  "l13": {
-   "src": "audio/l13.mp3",
-   "dur": 2.3893,
-   "text": "Stop the scrolling, hit the books",
-   "lead": 0.14
-  },
-  "l13_t": {
-   "src": "audio/l13_t.mp3",
-   "dur": 2.3893,
-   "text": "Stop the scrolling, hit the books",
-   "lead": 0.14,
-   "lazy": true
-  },
-  "l14": {
-   "src": "audio/l14.mp3",
+  "r21": {
+   "src": "audio/r21.mp3",
    "dur": 2.6027,
-   "text": "Your dad's a rapper. How's that look?",
+   "text": "The turtle is slow, but he gets it done",
    "lead": 0.14
   },
-  "l14_t": {
-   "src": "audio/l14_t.mp3",
+  "r21_t": {
+   "src": "audio/r21_t.mp3",
    "dur": 2.6027,
-   "text": "Your dad's a rapper. How's that look?",
+   "text": "The turtle is slow, but he gets it done",
    "lead": 0.14,
    "lazy": true
   },
-  "l15": {
-   "src": "audio/l15.mp3",
-   "dur": 2.6453,
-   "text": "Do the work and I'll end this song",
+  "r22": {
+   "src": "audio/r22.mp3",
+   "dur": 2.6027,
+   "text": "Be like the turtle, then go have fun",
    "lead": 0.14
   },
-  "l15_t": {
-   "src": "audio/l15_t.mp3",
-   "dur": 2.6453,
-   "text": "Do the work and I'll end this song",
+  "r22_t": {
+   "src": "audio/r22_t.mp3",
+   "dur": 2.6027,
+   "text": "Be like the turtle, then go have fun",
    "lead": 0.14,
    "lazy": true
   },
-  "l16": {
-   "src": "audio/l16.mp3",
-   "dur": 2.688,
-   "text": "Or I'll keep rapping all night long",
+  "r23": {
+   "src": "audio/r23.mp3",
+   "dur": 2.432,
+   "text": "And when you're finished, here's the deal",
    "lead": 0.14
   },
-  "l16_t": {
-   "src": "audio/l16_t.mp3",
-   "dur": 2.688,
-   "text": "Or I'll keep rapping all night long",
+  "r23_t": {
+   "src": "audio/r23_t.mp3",
+   "dur": 2.432,
+   "text": "And when you're finished, here's the deal",
+   "lead": 0.14,
+   "lazy": true
+  },
+  "r24": {
+   "src": "audio/r24.mp3",
+   "dur": 2.5173,
+   "text": "You still got to read Quicksilver, for real",
+   "lead": 0.14
+  },
+  "r24_t": {
+   "src": "audio/r24_t.mp3",
+   "dur": 2.5173,
+   "text": "You still got to read Quicksilver, for real",
    "lead": 0.14,
    "lazy": true
   },
   "win1": {
    "src": "audio/win1.mp3",
-   "dur": 2.688,
+   "dur": 2.816,
    "text": "Homework's done, look at you go!",
    "lead": 0.14
   },
   "win1_t": {
    "src": "audio/win1_t.mp3",
-   "dur": 2.688,
+   "dur": 2.816,
    "text": "Homework's done, look at you go!",
    "lead": 0.14,
    "lazy": true
   },
   "win2": {
    "src": "audio/win2.mp3",
-   "dur": 2.3467,
+   "dur": 2.4747,
    "text": "Bronze today, gold tomorrow!",
    "lead": 0.14
   },
   "win2_t": {
    "src": "audio/win2_t.mp3",
-   "dur": 2.3467,
+   "dur": 2.4747,
    "text": "Bronze today, gold tomorrow!",
    "lead": 0.14,
    "lazy": true
+  },
+  "a1": {
+   "src": "audio/a1.mp3",
+   "dur": 2.048,
+   "text": "Dad. Please. Stop."
+  },
+  "a2": {
+   "src": "audio/a2.mp3",
+   "dur": 1.5787,
+   "text": "Nobody asked for this!"
+  },
+  "a3": {
+   "src": "audio/a3.mp3",
+   "dur": 2.2613,
+   "text": "Okay, that one was kind of good."
+  },
+  "a4": {
+   "src": "audio/a4.mp3",
+   "dur": 2.3467,
+   "text": "Just do the homework so he stops!"
   },
   "n1": {
    "src": "audio/n1.mp3",
@@ -669,8 +875,24 @@
      "label": "Real Dad"
     },
     {
-     "id": "l1",
+     "id": "r1",
      "label": "AI Dad",
+     "beat": true,
+     "bars": 1
+    }
+   ]
+  },
+  {
+   "title": "Singing turned into rap",
+   "text": "Dad's real two-bar sung line is squeezed into one bar, then a model re-voices it: his words and timing, moved from his singing voice to his speaking voice. Last, the pitch is flattened into a chant and the rhyme word is doubled by a crew made from copies of him and a family voice.",
+   "steps": [
+    {
+     "id": "raw_m3",
+     "label": "As sung"
+    },
+    {
+     "id": "d1",
+     "label": "As rap",
      "beat": true,
      "bars": 1
     }

@@ -77,6 +77,19 @@ class Cloner:
         return np.asarray(wav, np.float32).reshape(-1)
 
 
+def _convert(self, audio, voice):
+    """Voice conversion: keep the words and timing of `audio`, change who is saying them.
+    The recording is turned into speech tokens (25 a second) and decoded again as the target voice."""
+    a = np.asarray(audio, np.float32)[None, :]
+    _, src, _, _ = self.encoder.run(None, {"audio_values": a})
+    speech = np.concatenate([voice["prompt"], src, np.full((1, 3), SILENCE, np.int64)], axis=1)
+    wav = self.decoder.run(None, dict(speech_tokens=speech, speaker_embeddings=voice["emb"], speaker_features=voice["feat"]))[0]
+    return np.asarray(wav, np.float32).reshape(-1)
+
+
+Cloner.convert = _convert
+
+
 if __name__ == "__main__":
     import sys, wave
     from faster_whisper.audio import decode_audio

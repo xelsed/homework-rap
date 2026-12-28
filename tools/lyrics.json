@@ -1,33 +1,378 @@
 {
-  "note": "say = what the voice model is asked to pronounce, text = what the screen shows. kind rap = one bar, spoken = free time.",
-  "voice_ref": {"file": "samples/raw/More.m4a", "start": 0, "end": 11.2},
-  "lines": [
-    {"id": "l1",  "kind": "rap", "text": "Yo Julia, put the phone down",          "say": "Yo Julia, put the phone down."},
-    {"id": "l2",  "kind": "rap", "text": "Dad's on the mic and he's back in town", "say": "Dad's on the mic, and he's back in town."},
-    {"id": "l3",  "kind": "rap", "text": "Bronze division's coming up fast",       "say": "Bronze division's coming up fast."},
-    {"id": "l4",  "kind": "rap", "text": "Every test case, you gotta pass",        "say": "Every test case, you gotta pass."},
-    {"id": "l5",  "kind": "rap", "text": "Smitha's coming in an hour flat",        "say": "Smeetha's coming in an hour flat."},
-    {"id": "l6",  "kind": "rap", "text": "No more snacks, no more group chat",     "say": "No more snacks, no more group chat."},
-    {"id": "l7",  "kind": "rap", "text": "Max and Jacob, they can wait",           "say": "Max and Jacob, they can wait."},
-    {"id": "l8",  "kind": "rap", "text": "Fix your bugs, it's getting late",       "say": "Fix your bugs, it's getting late."},
-    {"id": "l9",  "kind": "rap", "text": "Check your loops and check them twice",  "say": "Check your loops, and check them twice."},
-    {"id": "l10", "kind": "rap", "text": "Off by one? Take my advice",             "say": "Off by one? Take my advice."},
-    {"id": "l11", "kind": "rap", "text": "AI solves it fast, that's true",         "say": "A.I. solves it fast, that's true."},
-    {"id": "l12", "kind": "rap", "text": "But the AI isn't you",                   "say": "But the A.I. isn't you."},
-    {"id": "l13", "kind": "rap", "text": "Stop the scrolling, hit the books",      "say": "Stop the scrolling, hit the books."},
-    {"id": "l14", "kind": "rap", "text": "Your dad's a rapper. How's that look?",  "say": "Your dad's a rapper. How's that look?"},
-    {"id": "l15", "kind": "rap", "text": "Do the work and I'll end this song",     "say": "Do the work, and I'll end this song."},
-    {"id": "l16", "kind": "rap", "text": "Or I'll keep rapping all night long",    "say": "Or I'll keep rapping all night long."},
-    {"id": "win1", "kind": "rap", "text": "Homework's done, look at you go!",      "say": "Homework's done, look at you go!"},
-    {"id": "win2", "kind": "rap", "text": "Bronze today, gold tomorrow!",          "say": "Bronze medal today. Gold tomorrow!"},
-    {"id": "n1", "kind": "spoken", "text": "Julia. This is your father speaking. Is the homework done?", "say": "Julia. This is your father speaking. Is the homework done?"},
-    {"id": "n2", "kind": "spoken", "text": "I can do this all day. I'm a computer now. I don't get tired.", "say": "I can do this all day. I'm a computer now. I don't get tired."},
-    {"id": "n3", "kind": "spoken", "text": "Reminder: Smitha arrives soon. The problem set does not solve itself.", "say": "Reminder. Smeetha arrives soon. The problem set does not solve itself."},
-    {"id": "n4", "kind": "spoken", "text": "Fun fact: this song stops when the homework is finished.", "say": "Fun fact. This song stops when the homework is finished."},
-    {"id": "n5", "kind": "spoken", "text": "I'm not mad. I'm just rapping.", "say": "I'm not mad. [chuckle] I'm just rapping."},
-    {"id": "n6", "kind": "spoken", "text": "Have you tried reading the problem? Just an idea.", "say": "Have you tried reading the problem? Just an idea."},
-    {"id": "n7", "kind": "spoken", "text": "Max and Jacob finished their homework. Probably.", "say": "Max and Jacob finished their homework. Probably."},
-    {"id": "n8", "kind": "spoken", "text": "Your father loves you. Your father also has more verses.", "say": "Your father loves you. Your father also has more verses."},
-    {"id": "proud", "kind": "spoken", "text": "Homework complete! Dad is proud of you. Victory remix unlocked.", "say": "Homework complete! Dad is proud of you. Victory remix, unlocked."}
-  ]
+ "note": "say = what the voice model pronounces, text = what the screen shows. kind rap = one bar on the grid, spoken = free time. voice = who says it. shout = the last word, doubled by the crew.",
+ "voices": {
+  "dad": {
+   "segments": [
+    [
+     "samples/raw/You_got_thenunschoncopention.m4a",
+     0,
+     1.75
+    ],
+    [
+     "samples/raw/Do_your_homework.m4a",
+     0,
+     1.95
+    ],
+    [
+     "samples/raw/Homework.m4a",
+     0,
+     1.35
+    ],
+    [
+     "samples/raw/Smeetha.m4a",
+     1.6,
+     3.55
+    ],
+    [
+     "samples/raw/Do.m4a",
+     0,
+     0.75
+    ],
+    [
+     "samples/raw/You_got_thenunschoncopention.m4a",
+     0,
+     1.75
+    ],
+    [
+     "samples/raw/Do_your_homework.m4a",
+     0,
+     1.95
+    ],
+    [
+     "samples/raw/Homework.m4a",
+     0,
+     1.35
+    ]
+   ]
+  },
+  "dadsung": {
+   "segments": [
+    [
+     "samples/raw/More.m4a",
+     0,
+     11.2
+    ]
+   ]
+  },
+  "lisa": {
+   "segments": [
+    [
+     "samples/raw/Getaway.m4a",
+     0,
+     1.8
+    ],
+    [
+     "samples/raw/Getaway.m4a",
+     0,
+     1.8
+    ],
+    [
+     "samples/raw/Getaway.m4a",
+     0,
+     1.8
+    ]
+   ]
+  }
+ },
+ "lines": [
+  {
+   "id": "r1",
+   "kind": "rap",
+   "voice": "dad",
+   "text": "Yo Julia! Put down the phone",
+   "say": "Yo Julia! Put down the phone!",
+   "shout": "phone"
+  },
+  {
+   "id": "r2",
+   "kind": "rap",
+   "voice": "dad",
+   "text": "That problem set won't solve on its own",
+   "say": "That problem set won't solve on its own!",
+   "shout": "own"
+  },
+  {
+   "id": "r3",
+   "kind": "rap",
+   "voice": "dad",
+   "text": "Five more minutes? That was an hour ago",
+   "say": "Five more minutes? That was an hour ago!",
+   "shout": "ago"
+  },
+  {
+   "id": "r4",
+   "kind": "rap",
+   "voice": "dad",
+   "text": "Your screen time's high and your progress is low",
+   "say": "Your screen time's high and your progress is low!",
+   "shout": "low"
+  },
+  {
+   "id": "r5",
+   "kind": "rap",
+   "voice": "dad",
+   "text": "Scrolling and scrolling, your thumb's getting strong",
+   "say": "Scrolling and scrolling, your thumb's getting strong!",
+   "shout": "strong"
+  },
+  {
+   "id": "r6",
+   "kind": "rap",
+   "voice": "dad",
+   "text": "But the code's not written and the output's wrong",
+   "say": "But the code's not written and the output's wrong!",
+   "shout": "wrong"
+  },
+  {
+   "id": "r7",
+   "kind": "rap",
+   "voice": "dad",
+   "text": "I asked you nicely, not once, but thrice",
+   "say": "I asked you nicely, not once, but thrice!",
+   "shout": "thrice"
+  },
+  {
+   "id": "r8",
+   "kind": "rap",
+   "voice": "dad",
+   "text": "Now Dad is rapping, so pay the price",
+   "say": "Now Dad is rapping, so pay the price!",
+   "shout": "price"
+  },
+  {
+   "id": "r9",
+   "kind": "rap",
+   "voice": "dad",
+   "text": "USACO Bronze is coming up fast",
+   "say": "You-sah-co Bronze is coming up fast!",
+   "shout": "fast"
+  },
+  {
+   "id": "r10",
+   "kind": "rap",
+   "voice": "dad",
+   "text": "Ten test cases and you've got to pass",
+   "say": "Ten test cases and you've got to pass!",
+   "shout": "pass"
+  },
+  {
+   "id": "r11",
+   "kind": "rap",
+   "voice": "dad",
+   "text": "Farmer John's cows are counting on you",
+   "say": "Farmer John's cows are counting on you!",
+   "shout": "you"
+  },
+  {
+   "id": "r12",
+   "kind": "rap",
+   "voice": "dad",
+   "text": "Bessie's stuck till your loop gets through",
+   "say": "Bessie's stuck till your loop gets through!",
+   "shout": "through"
+  },
+  {
+   "id": "r13",
+   "kind": "rap",
+   "voice": "dad",
+   "text": "Read the problem, then read it twice",
+   "say": "Read the problem, then read it twice!",
+   "shout": "twice"
+  },
+  {
+   "id": "r14",
+   "kind": "rap",
+   "voice": "dad",
+   "text": "Off by one? Take your dad's advice",
+   "say": "Off by one? Take your dad's advice!",
+   "shout": "advice"
+  },
+  {
+   "id": "r15",
+   "kind": "rap",
+   "voice": "dad",
+   "text": "Time limit exceeded? Don't you cry",
+   "say": "Time limit exceeded? Don't you cry!",
+   "shout": "cry"
+  },
+  {
+   "id": "r16",
+   "kind": "rap",
+   "voice": "dad",
+   "text": "“It works on my machine” won't fly",
+   "say": "It works on my machine won't fly!",
+   "shout": "fly"
+  },
+  {
+   "id": "r17",
+   "kind": "rap",
+   "voice": "dad",
+   "text": "Smitha's coming at the top of the hour",
+   "say": "Smeetha's coming at the top of the hour!",
+   "shout": "hour"
+  },
+  {
+   "id": "r18",
+   "kind": "rap",
+   "voice": "dad",
+   "text": "Show her that problem set, show her your power",
+   "say": "Show her that problem set, show her your power!",
+   "shout": "power"
+  },
+  {
+   "id": "r19",
+   "kind": "rap",
+   "voice": "dad",
+   "text": "Max and Jacob, they can wait",
+   "say": "Max and Jacob, they can wait!",
+   "shout": "wait"
+  },
+  {
+   "id": "r20",
+   "kind": "rap",
+   "voice": "dad",
+   "text": "Those group chat memes are second rate",
+   "say": "Those group chat memes are second rate!",
+   "shout": "rate"
+  },
+  {
+   "id": "r21",
+   "kind": "rap",
+   "voice": "dad",
+   "text": "The turtle is slow, but he gets it done",
+   "say": "The turtle is slow, but he gets it done!",
+   "shout": "done"
+  },
+  {
+   "id": "r22",
+   "kind": "rap",
+   "voice": "dad",
+   "text": "Be like the turtle, then go have fun",
+   "say": "Be like the turtle, then go have fun!",
+   "shout": "fun"
+  },
+  {
+   "id": "r23",
+   "kind": "rap",
+   "voice": "dad",
+   "text": "And when you're finished, here's the deal",
+   "say": "And when you're finished, here's the deal!",
+   "shout": "deal"
+  },
+  {
+   "id": "r24",
+   "kind": "rap",
+   "voice": "dad",
+   "text": "You still got to read Quicksilver, for real",
+   "say": "You still got to read Quicksilver, for real!",
+   "shout": "real"
+  },
+  {
+   "id": "win1",
+   "kind": "rap",
+   "voice": "dad",
+   "text": "Homework's done, look at you go!",
+   "say": "Homework's done! Look at you go!",
+   "shout": "go"
+  },
+  {
+   "id": "win2",
+   "kind": "rap",
+   "voice": "dad",
+   "text": "Bronze today, gold tomorrow!",
+   "say": "Bronze medal today! Gold tomorrow!",
+   "shout": "tomorrow"
+  },
+  {
+   "id": "a1",
+   "kind": "spoken",
+   "voice": "lisa",
+   "text": "Dad. Please. Stop.",
+   "say": "Dad! Please, stop!"
+  },
+  {
+   "id": "a2",
+   "kind": "spoken",
+   "voice": "lisa",
+   "text": "Nobody asked for this!",
+   "say": "Nobody asked for this!"
+  },
+  {
+   "id": "a3",
+   "kind": "spoken",
+   "voice": "lisa",
+   "text": "Okay, that one was kind of good.",
+   "say": "Okay, that one was kind of good."
+  },
+  {
+   "id": "a4",
+   "kind": "spoken",
+   "voice": "lisa",
+   "text": "Just do the homework so he stops!",
+   "say": "Just do the homework, so he stops!"
+  },
+  {
+   "id": "n1",
+   "kind": "spoken",
+   "voice": "dad",
+   "text": "Julia. This is your father speaking. Is the homework done?",
+   "say": "Julia. This is your father speaking. Is the homework done?"
+  },
+  {
+   "id": "n2",
+   "kind": "spoken",
+   "voice": "dad",
+   "text": "I can do this all day. I'm a computer now. I don't get tired.",
+   "say": "I can do this all day. I'm a computer now. I don't get tired."
+  },
+  {
+   "id": "n3",
+   "kind": "spoken",
+   "voice": "dad",
+   "text": "Reminder: Smitha arrives soon. The problem set does not solve itself.",
+   "say": "Reminder. Smeetha arrives soon. The problem set does not solve itself."
+  },
+  {
+   "id": "n4",
+   "kind": "spoken",
+   "voice": "dad",
+   "text": "Fun fact: this song stops when the homework is finished.",
+   "say": "Fun fact. This song stops when the homework is finished."
+  },
+  {
+   "id": "n5",
+   "kind": "spoken",
+   "voice": "dad",
+   "text": "I'm not mad. I'm just rapping.",
+   "say": "I'm not mad. [chuckle] I'm just rapping."
+  },
+  {
+   "id": "n6",
+   "kind": "spoken",
+   "voice": "dad",
+   "text": "Have you tried reading the problem? Just an idea.",
+   "say": "Have you tried reading the problem? Just an idea."
+  },
+  {
+   "id": "n7",
+   "kind": "spoken",
+   "voice": "dad",
+   "text": "Max and Jacob finished their homework. Probably.",
+   "say": "Max and Jacob finished their homework. Probably."
+  },
+  {
+   "id": "n8",
+   "kind": "spoken",
+   "voice": "dad",
+   "text": "Your father loves you. Your father also has more verses.",
+   "say": "Your father loves you. Your father also has more verses."
+  },
+  {
+   "id": "proud",
+   "kind": "spoken",
+   "voice": "dad",
+   "text": "Homework complete! Dad is proud of you. Victory remix unlocked.",
+   "say": "Homework complete! Dad is proud of you. Victory remix, unlocked."
+  }
+ ]
 }

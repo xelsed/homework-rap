@@ -5,7 +5,7 @@
 Reads samples/raw/*.m4a, samples/private/*.mp4 (audio only) and tools/generated/*.wav.
 Writes audio/*.m4a|flac and audio/manifest.json. Nothing here plays sound.
 """
-import os, sys, json, glob, wave
+import hashlib, os, sys, json, glob, wave
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import dsp
@@ -35,6 +35,70 @@ def put(id, x, text=None, lead=None, lossless=False, lazy=False):
     if lead: e["lead"] = lead
     if lazy: e["lazy"] = True
     files[id] = e
+
+
+def voice_ref(name):
+    """The real recordings a cloned voice is built from, joined with short gaps."""
+    parts = []
+    for f, a, b in lyrics["voices"][name]["segments"]:
+        x = dsp.load(os.path.join(ROOT, f))[int(a * SR): int(b * SR)]
+        parts += [x / (np.abs(x).max() + 1e-9) * 0.9, np.zeros(int(0.2 * SR), np.float32)]
+    return np.concatenate(parts)
+
+
+_cl, _voices, _asr = None, {}, None
+def vc(x, name):
+    """Re-voice a recording as another person (cached on disk: it takes a few seconds per line)."""
+    global _cl
+    os.makedirs(os.path.join(GEN, "vc"), exist_ok=True)
+    key = hashlib.sha1(np.asarray(x, np.float32).tobytes() + name.encode() + json.dumps(lyrics["voices"][name]).encode()).hexdigest()[:16]
+    path = os.path.join(GEN, "vc", key + ".npy")
+    if os.path.exists(path): return np.load(path)
+    if _cl is None:
+        from clone_voice import Cloner
+        _cl = Cloner()
+    if name not in _voices: _voices[name] = _cl.voice(voice_ref(name))
+    y = _cl.convert(x, _voices[name]); np.save(path, y); return y
+
+
+def heard(x, text):
+    """What a speech recogniser makes of it, and how close that is to the intended words (0-1)."""
+    global _asr
+    import difflib, re
+    if _asr is None:
+        from faster_whisper import WhisperModel
+        _asr = WhisperModel("small", device="cpu", compute_type="int8")
+    x16 = np.interp(np.arange(int(len(x) * 16000 / SR)) * SR / 16000, np.arange(len(x)), x).astype(np.float32)
+    segs, _ = _asr.transcribe(x16, language="en", condition_on_previous_text=False)
+    h = " ".join(g.text.strip() for g in segs); n = lambda t: re.sub(r"[^a-z ]", "", t.lower()).split()
+    return h, difflib.SequenceMatcher(None, n(text), n(h)).ratio()
+
+
+def nsyl(word):
+    import re
+    w = re.sub(r"[^a-z]", "", word.lower()); n = len(re.findall(r"[aeiouy]+", w))
+    return max(1, n - (1 if w.endswith("e") and n > 1 else 0))
+
+
+def rapify(x, shout, steps=16, crew_voice="lisa", **snap):
+    """Spoken line -> old-school rap bar: on the grid, chanted pitch, accents on the beats,
+    and the rhyme word shouted by the crew (pitch-shifted copies plus a family voice)."""
+    kw = dict(g_lo=0.7, g_hi=1.2, max_k0=4, slow_pen=1.2, fast_pen=0.4, rhyme=0.6); kw.update(snap)
+    y, info = dsp.snap(x, STEP, steps, **kw)
+    grid = info.get("grid") or [LEAD]
+    q = [int(round((g - LEAD) / STEP)) for g in grid]
+    n = min(len(grid), nsyl(shout)); first = len(grid) - n
+    acc = [i for i, k in enumerate(q) if k % 4 == 0 or i >= first]
+    y = dsp.chant(y, [g - 0.03 for g in grid], acc, median_hz=125)
+    y = dsp.accent(y, grid, [4.5 if i >= first else 3.0 if i in acc else 0.0 for i in range(len(grid))])
+    s0 = max(0, int((grid[first] - 0.035) * SR)); seg = y[s0:].copy()
+    y[s0:] += dsp.crew(seg)
+    if crew_voice:
+        fam = vc(y[: s0 + len(seg)], crew_voice)[s0:]; d = int(0.02 * SR); m = min(len(fam), len(seg) - d)
+        if m > 0: y[s0 + d: s0 + d + m] += 0.6 * dsp.polish(fam[:m], 0.14)
+    y = dsp.slapback(dsp.compress(dsp.drive(dsp.polish(y), 1.5)))
+    info["shout_at"] = q[first]; info["q"] = q
+    return dsp.fade(dsp.polish(y, 0.15), 0.003, 0.05), info
 
 
 # ---------- 1. what key is Dad singing in? ----------
@@ -104,11 +168,12 @@ def sung(id, x, text, steps):
     return x, y
 
 
-i = 0; raw_m3 = None
+i = 0; raw_m3 = None; RAWS = {}
 for k, (id, n, text) in enumerate(SUNG):
     a = W[i]["s"] - 0.10; last = W[i + n - 1]["e"]
     b = min(last + 0.30, W[i + n]["s"] + 0.02) if i + n < len(W) else last + 0.7
     x, y = sung(id, cut(mini, a, b), text, 32)
+    RAWS[id] = x
     if id == "m3": raw_m3 = x
     i += n
 MW = words["More.m4a"]["words"]            # "So do your work for Smitha, finish your problem sets," / "get everything done, or it'll be too late..."
@@ -121,7 +186,41 @@ qs = raw("Quicksilver")                    # "I don't mean to be a jerk, but whe
 sung("q1", dsp.trim(qs), "I don't mean to be a jerk, but when you're done it's gonna irk you that you gotta read Quicksilver", 32)
 sung("v_smitha", dsp.trim(cut(sm1, 0, 2.9)), "So do your work for Smitha!", 16)
 put("raw_m3", dsp.trim(raw_m3), "As sung, before snapping")
-put("ref_dad", dsp.polish(cut(more, lyrics["voice_ref"]["start"], min(lyrics["voice_ref"]["end"], 6.4))), "The real recording the voice model listened to")
+put("ref_dad", dsp.polish(voice_ref("dad")[: int(7.6 * SR)]), "The real clips the voice model listened to")
+
+# ---------- 3b. Dad's real singing, chopped into double-time rap ----------
+# Each two-bar sung line is squeezed into one bar, re-voiced from his singing voice into his speaking voice
+# (voice conversion keeps his words and timing), then chanted and shouted like the AI bars.
+for did, mid in (("d1", "m3"), ("d2", "m9"), ("d3", "m7"), ("d4", "m8")):
+    text = dict((a, c) for a, _, c in SUNG)[mid]; x = RAWS[mid]
+    fast, _ = dsp.snap(x, STEP, 16, g_lo=0.45, g_hi=0.95, max_k0=1, slow_pen=1.2, fast_pen=0.1, rhyme=0.6)
+    conv = dsp.polish(vc(fast, "dad"))
+    h0, m0 = heard(fast, text); h1, m1 = heard(conv, text)
+    use = conv if m1 >= 0.6 else fast
+    y, info = rapify(dsp.trim(use), text.split()[-1], g_lo=0.85, g_hi=1.15)
+    put(did, y, text, lead=LEAD)
+    t, _ = dsp.hard_tune(y, ROOT_HZ, bounds=[g - 0.03 for g in info["grid"]], lo=80, hi=480); put(did + "_t", t, text, lead=LEAD, lazy=True)
+    f = dsp.f0_track(y, 70, 420)[1]; f = f[f > 0]
+    log.append(f"{did:6s} from {mid}: {len(x)/SR:.2f}s -> one bar; words kept: squeezed {m0:.2f}, re-voiced {m1:.2f} ({'re-voiced' if use is conv else 'squeezed only'}) pitch {np.median(f) if len(f) else 0:.0f} Hz; syllables at steps {info['q']}  heard: {h1}")
+
+# real-voice stutters, the sampler trick: "Home-home-home-homework!"
+def stutter(x, piece, at=(0, 2, 4), full=6):
+    n = int(LEAD * SR + (full * STEP) * SR) + len(x); y = np.zeros(n, np.float32)
+    p = dsp.fade(x[: int(piece * SR)].copy(), 0.002, 0.02)
+    for k in at:
+        i = int((LEAD + k * STEP) * SR) - int(0.02 * SR); y[i:i + len(p)] += p
+    i = int((LEAD + full * STEP) * SR) - int(0.02 * SR); y[i:i + len(x)] += x
+    return y
+hw = dsp.polish(dsp.trim(cut(raw("Homework"), 0, 1.40), 0.02)); put("chop_homework", stutter(hw, 0.16), "Home-home-home-HOMEWORK!", lead=LEAD)
+us = dsp.polish(dsp.trim(cut(raw("You_got_thenunschoncopention"), 0, 1.80), 0.02)); put("chop_usaco", stutter(us, 0.17, at=(0, 2, 3), full=4), "You-you-you've got the USACO competition!", lead=LEAD)
+sm = dsp.polish(dsp.trim(cut(raw("Smeetha"), 1.55, 3.60), 0.02)); put("chop_smeetha", stutter(sm, 0.15, at=(0, 1, 2, 4), full=6), "S-s-s-SMEETHA!", lead=LEAD)
+
+# real drum hits (public domain, from the Sonic Pi sample set) under the synth drums
+for id, name, n in (("drum_kick", "drum_heavy_kick", 0.35), ("drum_snare", "drum_snare_hard", 0.35), ("drum_hat", "drum_cymbal_closed", 0.12)):
+    p = os.path.join(ROOT, "tools", "downloaded", "drums", name + ".flac")
+    if os.path.exists(p):
+        x = dsp.load(p); a = int(np.argmax(np.abs(x) > 0.02 * np.abs(x).max())); x = x[max(0, a - 24): a + int(n * SR)]
+        put(id, dsp.fade(x / (np.abs(x).max() + 1e-9) * 0.9, 0.0005, 0.03), lossless=True)
 
 # ---------- 4. AI lines (generated by make_ai_lines.py) ----------
 missing = []
@@ -132,14 +231,14 @@ for ln in lyrics["lines"]:
         x = np.frombuffer(w.readframes(w.getnframes()), "<i2").astype(np.float32) / 32768
     x = dsp.trim(x)
     if ln["kind"] == "rap":
-        x = dsp.polish(dsp.squeeze_silence(x, 0.08))
-        y, info = dsp.snap(x, STEP, 16, g_lo=0.7, g_hi=1.15, max_k0=6, slow_pen=1.2, fast_pen=0.4, rhyme=0.5)
+        x = dsp.polish(dsp.squeeze_silence(x, 0.06))
+        y, info = rapify(x, ln.get("shout") or ln["text"].split()[-1])
         put(ln["id"], y, ln["text"], lead=LEAD)
-        t, used = dsp.hard_tune(y, ROOT_HZ, bounds=[g - 0.03 for g in info["grid"]], lo=110, hi=480)
+        t, used = dsp.hard_tune(y, ROOT_HZ, bounds=[g - 0.03 for g in info["grid"]], lo=80, hi=480)
         put(ln["id"] + "_t", t, ln["text"], lead=LEAD, lazy=True)
-        log.append(f"{ln['id']:6s} in {len(x)/SR:4.2f}s speed x{1/info['g']:.2f} start step {info['k0']} syllables {info['syl']} pinned {info['pinned']} uses {info['steps_used']:4.1f}/16 steps  after {dsp.grid_error_ms(y, STEP)}ms")
+        log.append(f"{ln['id']:6s} in {len(x)/SR:4.2f}s speed x{1/info['g']:.2f} syllables at steps {info['q']} shout on step {info['shout_at']}  off-grid {dsp.grid_error_ms(y, STEP)}ms")
     else:
-        x = dsp.polish(x); put(ln["id"], x, ln["text"]); log.append(f"{ln['id']:6s} spoken {len(x)/SR:4.2f}s")
+        x = dsp.polish(x); put(ln["id"], x, ln["text"]); log.append(f"{ln['id']:6s} spoken {len(x)/SR:4.2f}s ({ln.get('voice', 'dad')})")
 
 # ---------- 5. instruments made from the voice ----------
 yell = raw("Smethaaaaa")
@@ -183,7 +282,9 @@ demos = [
     dict(title="Tune the band to Dad", text=f"It measured every note Dad sang. They wander, so it picked the closest fit, {key['minor_tonic']} minor and {abs(key['cents_off'])} cents {'sharp' if key['cents_off'] > 0 else 'flat'}, and tuned the bass and keys to him. The second button is the robot option: each syllable pulled flat onto the nearest note of that scale.",
          steps=[dict(id="m2", label="Real Dad", beat=True, bars=2), dict(id="m2_t", label="Autotuned", beat=True, bars=2)]),
     dict(title="New words in an old voice", text="A voice model on this laptop listened to a few seconds of Dad and now says sentences he never recorded. A second model wrote down what each take said; takes with wrong words were thrown away. These are AI vocals.",
-         steps=[dict(id="ref_dad", label="Real Dad"), dict(id="l1", label="AI Dad", beat=True, bars=1)]),
+         steps=[dict(id="ref_dad", label="Real Dad"), dict(id="r1", label="AI Dad", beat=True, bars=1)]),
+    dict(title="Singing turned into rap", text="Dad's real two-bar sung line is squeezed into one bar, then a model re-voices it: his words and timing, moved from his singing voice to his speaking voice. Last, the pitch is flattened into a chant and the rhyme word is doubled by a crew made from copies of him and a family voice.",
+         steps=[dict(id="raw_m3", label="As sung"), dict(id="d1", label="As rap", beat=True, bars=1)]),
     dict(title="One yell becomes a keyboard", text="The steadiest three quarters of a second of the long yell is looped and played faster or slower to make notes.",
          steps=[dict(id="clip_smeethalong", label="The yell"), dict(id="inst_smeetha", label="As a tune", notes=[0, 3, 7, 12, 10, 7, 3, 0])]),
     dict(title="Mouth drums", text="The quiet layer under the drums is cut from the recordings: a 'D' slowed down for the kick, an 'S' for the snare and hi-hat.",

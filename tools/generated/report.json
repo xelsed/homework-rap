@@ -1,164 +1,198 @@
 {
- "l1": {
-  "take": 0,
-  "match": 1.0,
-  "dur": 2.72,
-  "heard": "Yo Julia, put the phone down."
- },
- "l2": {
+ "r1": {
   "take": 1,
   "match": 1.0,
+  "voice_match": 0.78,
+  "dur": 2.6,
+  "heard": "Yo, Julia. Put down the phone."
+ },
+ "r2": {
+  "take": 1,
+  "match": 1.0,
+  "voice_match": 0.78,
+  "dur": 2.48,
+  "heard": "That problem set won't solve on its own."
+ },
+ "r5": {
+  "take": 2,
+  "match": 1.0,
+  "voice_match": 0.74,
+  "dur": 2.96,
+  "heard": "Scrolling and scrolling, your thumb's getting strong."
+ },
+ "r6": {
+  "take": 0,
+  "match": 1.0,
+  "voice_match": 0.76,
+  "dur": 2.6,
+  "heard": "But the code's not written and the output's wrong."
+ },
+ "r3": {
+  "take": 1,
+  "match": 1.0,
+  "voice_match": 0.79,
+  "dur": 3.0,
+  "heard": "Five more minutes? That was an hour ago."
+ },
+ "r4": {
+  "take": 0,
+  "match": 0.842,
+  "voice_match": 0.84,
+  "dur": 3.2,
+  "heard": "Your screen time is high and your progress is low."
+ },
+ "r7": {
+  "take": 1,
+  "match": 1.0,
+  "voice_match": 0.8,
+  "dur": 3.12,
+  "heard": "I asked you nicely, not once, but thrice!"
+ },
+ "r8": {
+  "take": 0,
+  "match": 1.0,
+  "voice_match": 0.75,
   "dur": 2.88,
-  "heard": "Dad's on the mic, and he's back in town."
+  "heard": "Now dad is rapping, so pay the price."
  },
- "l3": {
-  "take": 1,
-  "match": 0.8,
-  "dur": 2.24,
-  "heard": "bronze divisions coming up first"
- },
- "l4": {
-  "take": 1,
-  "match": 1.0,
-  "dur": 2.12,
-  "heard": "Every test case, you gotta pass!"
- },
- "l5": {
+ "r9": {
   "take": 0,
-  "match": 1.0,
-  "dur": 2.68,
-  "heard": "Smitha's coming in an hour flat."
+  "match": 0.769,
+  "voice_match": 0.71,
+  "dur": 3.36,
+  "heard": "You suck-o! Bronze is coming up fast!"
  },
- "l6": {
-  "take": 0,
-  "match": 1.0,
-  "dur": 2.84,
-  "heard": "No more snacks, no more group chat."
- },
- "l7": {
+ "r10": {
   "take": 1,
-  "match": 1.0,
-  "dur": 2.4,
-  "heard": "Max and Jacob, they can wait!"
- },
- "l8": {
-  "take": 0,
-  "match": 1.0,
-  "dur": 2.56,
-  "heard": "Fix your bugs, it's getting late."
- },
- "l9": {
-  "take": 1,
-  "match": 1.0,
-  "dur": 2.56,
-  "heard": "Check your loops and check them twice."
- },
- "l10": {
-  "take": 1,
-  "match": 1.0,
-  "dur": 2.64,
-  "heard": "Off by one, take my advice."
- },
- "l11": {
-  "take": 0,
-  "match": 1.0,
+  "match": 0.933,
+  "voice_match": 0.8,
   "dur": 2.88,
-  "heard": "AI solves it fast, that's true."
+  "heard": "10 test cases, and you've got to pass!"
  },
- "l12": {
-  "take": 0,
-  "match": 1.0,
-  "dur": 2.4,
-  "heard": "But the AI isn't you!"
- },
- "l13": {
+ "r11": {
   "take": 1,
   "match": 1.0,
+  "voice_match": 0.77,
+  "dur": 2.76,
+  "heard": "Farmer John's cows are counting on you."
+ },
+ "r12": {
+  "take": 0,
+  "match": 1.0,
+  "voice_match": 0.72,
+  "dur": 2.32,
+  "heard": "Bessie's stuck till your loop gets through."
+ },
+ "r13": {
+  "take": 1,
+  "match": 1.0,
+  "voice_match": 0.8,
+  "dur": 2.48,
+  "heard": "Read the problem, then read it twice."
+ },
+ "r14": {
+  "take": 0,
+  "match": 1.0,
+  "voice_match": 0.78,
+  "dur": 2.92,
+  "heard": "Off by one, take your dad's advice."
+ },
+ "r15": {
+  "take": 0,
+  "match": 1.0,
+  "voice_match": 0.76,
   "dur": 2.36,
-  "heard": "Stop the scrolling, hit the books."
+  "heard": "Time limit exceeded? Don't you cry."
  },
- "l14": {
+ "r16": {
+  "take": 0,
+  "match": 0.8,
+  "voice_match": 0.73,
+  "dur": 2.36,
+  "heard": "It works on my machine, it will fly!"
+ },
+ "r17": {
+  "take": 0,
+  "match": 0.875,
+  "voice_match": 0.81,
+  "dur": 3.08,
+  "heard": "Smitha's coming at the cop of the hour!"
+ },
+ "r18": {
   "take": 0,
   "match": 1.0,
+  "voice_match": 0.75,
   "dur": 2.88,
-  "heard": "Your dad's a rapper, how's that look?"
+  "heard": "Show her that problem set, show her your power."
  },
- "l15": {
+ "r19": {
   "take": 0,
   "match": 1.0,
+  "voice_match": 0.78,
+  "dur": 2.0,
+  "heard": "Max and Jacob, they can wait."
+ },
+ "r20": {
+  "take": 0,
+  "match": 1.0,
+  "voice_match": 0.71,
+  "dur": 2.44,
+  "heard": "Those group chat memes are second rate."
+ },
+ "r21": {
+  "take": 0,
+  "match": 1.0,
+  "voice_match": 0.74,
   "dur": 3.0,
-  "heard": "Do the work, and I'll end this song."
+  "heard": "The turtle is slow, but he gets it done."
  },
- "l16": {
+ "r22": {
   "take": 0,
   "match": 1.0,
-  "dur": 2.8,
-  "heard": "Or I'll keep rapping all night long"
+  "voice_match": 0.75,
+  "dur": 2.6,
+  "heard": "Be like the turtle, then go have fun."
  },
- "win1": {
+ "r23": {
   "take": 0,
   "match": 1.0,
-  "dur": 3.0,
-  "heard": "Homework's done. Look at you go."
+  "voice_match": 0.75,
+  "dur": 2.64,
+  "heard": "And when you're finished, here's the deal!"
  },
- "win2": {
-  "take": 1,
-  "match": 1.0,
-  "dur": 3.24,
-  "heard": "Bronze medal today, gold tomorrow."
+ "r24": {
+  "take": 0,
+  "match": 0.875,
+  "voice_match": 0.75,
+  "dur": 2.96,
+  "heard": "I still got to read Quicksilver, for real!"
  },
- "n1": {
+ "a1": {
   "take": 0,
   "match": 1.0,
-  "dur": 3.56,
-  "heard": "Julia, this is your father speaking. Is the homework done?"
+  "voice_match": 0.62,
+  "dur": 2.44,
+  "heard": "Dad, please stop!"
  },
- "n2": {
+ "a2": {
   "take": 0,
   "match": 1.0,
-  "dur": 5.4,
-  "heard": "I can do this all day! I'm a computer now! I don't get tired!"
+  "voice_match": 0.51,
+  "dur": 1.8,
+  "heard": "Nobody asked for this!"
  },
- "n3": {
-  "take": 1,
-  "match": 1.0,
-  "dur": 5.0,
-  "heard": "Reminder, Smitha arrives soon. The problem set does not solve itself."
- },
- "n4": {
+ "a3": {
   "take": 0,
   "match": 1.0,
-  "dur": 3.48,
-  "heard": "Fun fact, this song stops when the homework is finished."
+  "voice_match": 0.56,
+  "dur": 2.52,
+  "heard": "Okay, that one was kind of good."
  },
- "n5": {
+ "a4": {
   "take": 0,
   "match": 1.0,
-  "dur": 3.68,
-  "heard": "I'm not mad, I'm just rapping."
- },
- "n6": {
-  "take": 0,
-  "match": 1.0,
-  "dur": 3.24,
-  "heard": "Have you tried reading the problem? Just an idea."
- },
- "n7": {
-  "take": 0,
-  "match": 1.0,
-  "dur": 3.16,
-  "heard": "Max and Jacob finished their homework, probably."
- },
- "n8": {
-  "take": 0,
-  "match": 1.0,
-  "dur": 4.12,
-  "heard": "Your father loves you, your father also has more verses."
- },
- "proud": {
-  "take": 1,
-  "match": 1.0,
-  "dur": 3.88,
-  "heard": "Homework complete. Dad is proud of you. Victory remix unlocked!"
+  "voice_match": 0.57,
+  "dur": 2.68,
+  "heard": "Just do the homework, so he stops!"
  }
 }
