@@ -32,5 +32,15 @@
 - [x] Arrangement: singing cut from 32 bars to 6; 57 bars in all
 - [x] Nags and victory lines in the new voice; bars with a wrong word redone
 - [x] Second pass on the lyrics and jokes (debugging couplet, mic-drop ending, two new nags)
-- [ ] Listen and tune: voice likeness, flow, loudness of the crew, which bars to redo
+- [ ] Listen and tune: voice likeness, flow, loudness of the crew, which bars to redo (needs the owner's ears)
 - [ ] Try it on the real iPhone 12
+
+## Version 3: the icon skin (plan in plans/v3-icon-skin/PLAN.md)
+
+- [x] Phase 0: word timing in the manifest; the lyric lights up word by word in the classic look
+- [ ] Phase 1: icon set and the stamp shelf on the 24 rap bars (open with ?skin=icons)
+- [ ] Phase 2: band rail, instruments as school supplies hitting on the beat
+- [ ] Phase 3: icons on the rest of the song (hook, sung bridge, chopped verse, family lines)
+- [ ] Phase 4: pad and beat-lab stickers
+- [ ] Phase 5: nags and victory
+- [ ] Phase 6: in-app switch, polish, checks on the real phone
